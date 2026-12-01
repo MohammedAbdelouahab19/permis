@@ -1,0 +1,81 @@
+# Permis B — prototype web (HTML/CSS/JS)
+
+Prototype dyal app l-code de la route (permis B) bach n-testiw l-UX qbel ma ndiroha b Flutter.
+
+## Tlanci l-app
+
+```powershell
+powershell -ExecutionPolicy Bypass -File app\tools\serve.ps1
+```
+Moraha 7ell `http://localhost:8080/` f Firefox (ola ay navigateur). Ila 7elliti `index.html` direct (double-clic) tahiya khdama.
+
+## Structure
+
+```
+app/
+  index.html          page wa7da (SPA)
+  css/styles.css      design tokens (couleurs, radius...) -> ThemeData f Flutter
+  js/app.js           Store (localStorage) + logique quiz + écrans
+  data/series.json    SOURCE dyal les questions (hada li ghadi ykhdem bih Flutter)
+  data/series.js      généré mn series.json (bach l-app tkhdem b file://)
+  data/signs.js       les plaques (52 علامة) mrsoumin b SVG + groupes (خطر، منع، إجبار...)
+  data/lessons.js     les cours (9 دروس) b blocks: p / h / list / tip / warn / signs
+  assets/video1/      tsawer dyal kol so2al (q01.jpg ... q20.jpg)
+  tools/build-data.ps1  y3awed ygénéré series.js + "video N/questions video N.txt"
+  tools/serve.ps1       serveur local sghir (bla Node/Python)
+```
+
+Ila bddelti chi 7aja f `series.json`, run:
+```powershell
+powershell -ExecutionPolicy Bypass -File app\tools\build-data.ps1
+```
+
+## Format dyal so2al (series.json)
+
+```json
+{
+  "id": 3, "time": "2:16", "timeSec": 136, "answerTimeSec": 167,
+  "image": "assets/video1/q03.jpg",
+  "question": "...",
+  "answers": [{ "n": 1, "text": "..." }],
+  "correct": [2, 4],
+  "explanation": "..."
+}
+```
+`correct` dima liste, 7it kayn so2alat fihom 2 ajwiba s7a7.
+
+## Les écrans
+
+- **Accueil**: l-user kaykhtar l-qism: الامتحانات · الدروس · علامات المرور · امتحان العلامات · أخطائي (+ الإعدادات f l-header). Thème **fatih (light) par défaut**.
+- **الامتحانات (Tests)**: les séries, mode امتحان (30 tanya l kol so2al, 1-4 + تصحيح + موافق) w mode تدريب (correction + charh + lien l-video).
+- **Natija**: score /20 (najja7 ≥ 16), review dyal kol so2al, "3awed l-ghaltin".
+- **الدروس (Cours)**: dorouss qsar, kol dars fih l-plaques li 3endhom 3ela9a.
+- **علامات المرور (Les plaques)**: 6 groupes → grille → détail dyal l-3alama (smiya b l-3arbia + français + charh).
+- **امتحان العلامات**: 10 3alamat 3achwa2iya, 4 ikhtiyarat (ola ghir groupe wa7ed).
+- **أخطائي**: les questions w les plaques li ghlatti fihom, b bouton "راجع".
+- **الملف (Profil)**: f l-awel l-user kaysawb profil (smiya + icône). Momkin bzaf dyal les profils f nafs l-telephone, kol wa7ed b les résultats dyalo.
+- **Dashboard dyal l-profil**: نقاط + المستوى, الجاهزية للامتحان (%) + statut (ما بديتيش / مازال بعيد / فالطريق / قريب توجد / واجد للامتحان), "شنو خاصك باش تنجح", graphique dyal les examens, نقاط الضعف, w mastery dyal kol mawdou3 (مواضيع الامتحان + أنواع العلامات).
+- **امتحان مخصص**: 20 so2al mkhtarin 3la 7sab l-a5ta2 w l-mawadi3 d3ifa w les questions jdad (fih 7ta les plaques).
+- Back dyal navigateur/telephone khdam (history).
+
+### Kifach kat7seb الجاهزية
+- Kol jawab kayt2ajjel (`items`: a5er 5 dyal l-mo7awalat l kol so2al/3alama). Mastery = moyenne dyal a5er 3.
+- `knowledge` = moyenne dyal mastery 3la ga3 les questions + les plaques (li ma jarrbtich = 0).
+- Score = 50% moyenne dyal a5er 5 examens b l-wa9t + 40% knowledge + 10% dorouss. Bla examen, score max 60%.
+- **واجد** ghir ila: ≥ 3 examens, najja7 f 2 men a5er 3, moyenne ≥ 80%, knowledge ≥ 70%, w 7ta mawdou3 dyal l-imti7an ta7t 70%.
+- Kol so2al f `series.json` 3ndo `topic`: priority, signs, speed, infractions, driver, vehicle.
+
+Tlanci b Python 3la Mac: `python3 -m http.server 8080` men dossier `app/`.
+
+## Mapping l Flutter
+
+| Web | Flutter |
+|---|---|
+| `series.json` | `assets/` + classes `Series`, `Question`, `Answer` |
+| `Store` (localStorage) | `shared_preferences` |
+| `P` (clés `permis.p.<id>.*`) | box/table wa7ed l kol profil (Hive / sqflite) |
+| `readiness()`, `topicStats()`, `buildCustom()` | service Dart pur (testable) |
+| state dyal quiz f `app.js` | `ChangeNotifier` / Riverpod / Bloc |
+| `VIEWS` (home, tests, quiz, results, review, lessons, lesson, signs, sign-group, sign, signs-quiz, signs-result, mistakes, settings) | Widgets (screens) + `Navigator` |
+| `data/signs.js` (svg strings) | assets `.svg` + `flutter_svg` |
+| CSS variables | `ThemeData` (light + dark) |
