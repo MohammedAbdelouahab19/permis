@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16307a">
+  <title>Permis B</title>
+  <script>
+    // Light is the default theme; only switch if the user picked something else (avoids a dark flash).
+    try {
+      var t = JSON.parse(localStorage.getItem('permis.theme') || '"light"');
+      if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { /* storage blocked: stay light */ }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=6">
+</head>
+<body>
+  <div class="phone">
+    <main id="app" aria-live="polite"></main>
+  </div>
+
+  <script src="data/series.js?v=6"></script>
+  <script src="data/signs.js?v=6"></script>
+  <script src="data/lessons.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
+</body>
+</html>
