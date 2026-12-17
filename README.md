@@ -67,6 +67,23 @@ powershell -ExecutionPolicy Bypass -File app\tools\build-data.ps1
 
 Tlanci b Python 3la Mac: `python3 -m http.server 8080` men dossier `app/`.
 
+## Les questions (20 vidéos de la chaîne)
+
+Pipeline f `tools/youtube/` (Mac):
+
+```bash
+cd tools/youtube && npm install
+node scrape.mjs list 20        # out/videos.json  (a5er 20 vidéo)
+node scrape.mjs transcripts    # out/transcripts/<id>.json
+```
+- `curated/<youtubeId>.json`: les questions mkhtarin men l-transcription (so2al, ajwiba, jawab s7i7, charh, **topic**).
+  `needsImage: true` = so2al khass bih tswira dyal l-video (kaytsenna l-fichier dyal l-video). `skip: true` = so2al m3awed f video okhra.
+- `python3 build-series.py` -> `app/data/series.json` + `series.js`: categories, questions, **séries dyal 40 so2al** (32 bach tnja7).
+- Tsawer: 7ett les MP4 (YouTube Studio → Télécharger) f `videos/` w dir `python3 attach-frames.py` mn ba3d `build-series.py`.
+
+Categories (topic): priority, signs, speed, overtaking, parking, lights, infractions, driver, safety, vehicle, admin.
+F l-app: "الامتحانات" fiha les séries + "حسب نوع السؤال" (série dyal 40 so2al men nafs l-category) + stats f l-profil.
+
 ## Mapping l Flutter
 
 | Web | Flutter |

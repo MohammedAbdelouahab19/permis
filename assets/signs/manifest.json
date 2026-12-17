@@ -1,0 +1,499 @@
+{
+ "curve-right": {
+  "file": "MA road sign 101.1.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_101.1.svg",
+  "size": 6767
+ },
+ "curve-left": {
+  "file": "MA road sign 101.2.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_101.2.svg",
+  "size": 4939
+ },
+ "double-curve": {
+  "file": "MA road sign 101.3.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_101.3.svg",
+  "size": 5080
+ },
+ "double-curve-left": {
+  "file": "MA road sign 101.4.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_101.4.svg",
+  "size": 5075
+ },
+ "slope": {
+  "file": "MA road sign 102.1.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_102.1.svg",
+  "size": 9633
+ },
+ "climb": {
+  "file": "MA road sign 102.2.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_102.2.svg",
+  "size": 9491
+ },
+ "narrow": {
+  "file": "MA road sign 103.1.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_103.1.svg",
+  "size": 4986
+ },
+ "narrow-right": {
+  "file": "MA road sign 103.2.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_103.2.svg",
+  "size": 4835
+ },
+ "narrow-left": {
+  "file": "MA road sign 103.3.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_103.3.svg",
+  "size": 4849
+ },
+ "cassis": {
+  "file": "MA road sign 107.1.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_107.1.svg",
+  "size": 5093
+ },
+ "bump": {
+  "file": "MA road sign 107.2.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_107.2.svg",
+  "size": 4949
+ },
+ "slippery": {
+  "file": "MA road sign 108.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_108.svg",
+  "size": 6930
+ },
+ "gravel": {
+  "file": "MA road sign 110.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_110.svg",
+  "size": 7620
+ },
+ "rocks": {
+  "file": "MA road sign 111.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_111.svg",
+  "size": 5732
+ },
+ "pedestrians": {
+  "file": "MA road sign 112.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_112.svg",
+  "size": 7971
+ },
+ "children": {
+  "file": "MA road sign 113.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_113.svg",
+  "size": 6539
+ },
+ "cyclists": {
+  "file": "MA road sign 114.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_114.svg",
+  "size": 8449
+ },
+ "animals": {
+  "file": "MA road sign 115.1.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_115.1.svg",
+  "size": 5886
+ },
+ "wild-animals": {
+  "file": "MA road sign 116.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_116.svg",
+  "size": 5681
+ },
+ "lights": {
+  "file": "MA road sign 118.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_118.svg",
+  "size": 5618
+ },
+ "wind": {
+  "file": "MA road sign 120.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_120.svg",
+  "size": 5804
+ },
+ "two-way": {
+  "file": "MA road sign 121.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_121.svg",
+  "size": 5191
+ },
+ "other-danger": {
+  "file": "MA road sign 122.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_122.svg",
+  "size": 5140
+ },
+ "level-barrier": {
+  "file": "MA road sign 123.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_123.svg",
+  "size": 5535
+ },
+ "level-train": {
+  "file": "MA road sign 124.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_124.svg",
+  "size": 6272
+ },
+ "tramway": {
+  "file": "MA road sign 125.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_125.svg",
+  "size": 6569
+ },
+ "works": {
+  "file": "MA road sign 903.svg",
+  "artist": "EthanL13",
+  "license": "Public domain",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_903.svg",
+  "size": 6372
+ },
+ "crossroads": {
+  "file": "MA road sign 203.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_203.svg",
+  "size": 4920
+ },
+ "roundabout-warning": {
+  "file": "MA road sign 205.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_205.svg",
+  "size": 5712
+ },
+ "stop": {
+  "file": "MA road sign 201 (Arabic).svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_201_(Arabic).svg",
+  "size": 7207
+ },
+ "stop-latin": {
+  "file": "MA road sign 201 (Latin).svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_201_(Latin).svg",
+  "size": 7625
+ },
+ "yield": {
+  "file": "MA road sign 202.1.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_202.1.svg",
+  "size": 4379
+ },
+ "priority-intersection": {
+  "file": "MA road sign 204.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_204.svg",
+  "size": 4960
+ },
+ "priority-road": {
+  "file": "MA road sign 206.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_206.svg",
+  "size": 4761
+ },
+ "end-priority": {
+  "file": "MA road sign 207.svg",
+  "artist": "EthanL13",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_207.svg",
+  "size": 5560
+ },
+ "yield-oncoming": {
+  "file": "MA road sign 322.3.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_322.3.svg",
+  "size": 4145
+ },
+ "priority-oncoming": {
+  "file": "France road sign C18.svg",
+  "artist": "Gigillo83",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_C18.svg",
+  "size": 2545
+ },
+ "no-entry": {
+  "file": "France road sign B1.svg",
+  "artist": "Roulex_45",
+  "license": "CC BY-SA 3.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B1.svg",
+  "size": 4098
+ },
+ "closed": {
+  "file": "France road sign B0.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B0.svg",
+  "size": 1048
+ },
+ "speed-60": {
+  "file": "MA road sign 323 (60).svg",
+  "artist": "EthanL13",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_323_(60).svg",
+  "size": 6939
+ },
+ "no-overtake": {
+  "file": "France road sign B3.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B3.svg",
+  "size": 4937
+ },
+ "no-right": {
+  "file": "France road sign B2b.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B2b.svg",
+  "size": 3361
+ },
+ "no-left": {
+  "file": "France road sign B2a.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 3.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B2a.svg",
+  "size": 3360
+ },
+ "no-uturn": {
+  "file": "France road sign B2c.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B2c.svg",
+  "size": 3528
+ },
+ "no-horn": {
+  "file": "France road sign B16.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B16.svg",
+  "size": 1870
+ },
+ "no-trucks": {
+  "file": "France road sign B8.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B8.svg",
+  "size": 2930
+ },
+ "height": {
+  "file": "MA road sign 316.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_316.svg",
+  "size": 394480
+ },
+ "no-parking": {
+  "file": "France road sign B6a1.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B6a1.svg",
+  "size": 11505
+ },
+ "no-stopping": {
+  "file": "France road sign B6d.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B6d.svg",
+  "size": 11779
+ },
+ "end-all": {
+  "file": "France road sign B31.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 3.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B31.svg",
+  "size": 1284
+ },
+ "end-speed": {
+  "file": "France road sign B33 (50).svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B33_(50).svg",
+  "size": 7069
+ },
+ "end-overtake": {
+  "file": "France road sign B34.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B34.svg",
+  "size": 4027
+ },
+ "go-straight": {
+  "file": "MA road sign 342.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_342.svg",
+  "size": 3125
+ },
+ "go-right": {
+  "file": "MA road sign 343.1.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_343.1.svg",
+  "size": 2945
+ },
+ "go-left": {
+  "file": "MA road sign 343.2.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_343.2.svg",
+  "size": 3055
+ },
+ "keep-right": {
+  "file": "MA road sign 341.2.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_341.2.svg",
+  "size": 2904
+ },
+ "keep-left": {
+  "file": "MA road sign 341.1.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_341.1.svg",
+  "size": 3109
+ },
+ "turn-right-before": {
+  "file": "MA road sign 340.1.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_340.1.svg",
+  "size": 2706
+ },
+ "roundabout": {
+  "file": "MA road sign 346.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_346.svg",
+  "size": 3808
+ },
+ "min-30": {
+  "file": "France road sign B25 (30).svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B25_(30).svg",
+  "size": 5525
+ },
+ "bike": {
+  "file": "France road sign B22a.svg",
+  "artist": "Roulex 45",
+  "license": "CC BY-SA 4.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_B22a.svg",
+  "size": 5635
+ },
+ "parking": {
+  "file": "France road sign C1a.svg",
+  "artist": "Roulex_45",
+  "license": "CC BY-SA 3.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_C1a.svg",
+  "size": 4343
+ },
+ "hospital": {
+  "file": "MA road sign 402.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_402.svg",
+  "size": 5032
+ },
+ "one-way": {
+  "file": "France road sign C12.svg",
+  "artist": "Roulex 45 self-made from source above",
+  "license": "CC BY-SA 3.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_C12.svg",
+  "size": 1999
+ },
+ "dead-end": {
+  "file": "France road sign C13a.svg",
+  "artist": "Roulex 45 self-made from source above",
+  "license": "CC BY-SA 3.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_C13a.svg",
+  "size": 1638
+ },
+ "crossing": {
+  "file": "MA road sign 405.svg",
+  "artist": "EthanL13",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_405.svg",
+  "size": 9439
+ },
+ "motorway": {
+  "file": "MA road sign 418.svg",
+  "artist": "EthanL13",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_418.svg",
+  "size": 5162
+ },
+ "end-motorway": {
+  "file": "MA road sign 419.svg",
+  "artist": "EthanL13",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_419.svg",
+  "size": 4956
+ },
+ "bus-stop": {
+  "file": "France road sign C6.svg",
+  "artist": "Roulex_45",
+  "license": "CC BY-SA 3.0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:France_road_sign_C6.svg",
+  "size": 3196
+ },
+ "taxi": {
+  "file": "MA road sign 404.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_404.svg",
+  "size": 19449
+ },
+ "first-aid": {
+  "file": "MA road sign 440.svg",
+  "artist": "มองโกเลีย๔๔",
+  "license": "CC0",
+  "desc_url": "https://commons.wikimedia.org/wiki/File:MA_road_sign_440.svg",
+  "size": 4234
+ }
+}
