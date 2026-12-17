@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="104.24583mm"
+   height="91.831497mm"
+   viewBox="0 0 104.24584 91.831496"
+   version="1.1"
+   id="svg15593"
+   inkscape:version="1.0.1 (3bc2e813f5, 2020-09-07)"
+   sodipodi:docname="MA road sign 111.svg">
+  <defs
+     id="defs15587" />
+  <sodipodi:namedview
+     id="base"
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1.0"
+     inkscape:pageopacity="0.0"
+     inkscape:pageshadow="2"
+     inkscape:zoom="3.959798"
+     inkscape:cx="3.891655"
+     inkscape:cy="52.554377"
+     inkscape:document-units="mm"
+     inkscape:current-layer="layer1"
+     inkscape:document-rotation="0"
+     showgrid="false"
+     inkscape:window-width="1431"
+     inkscape:window-height="1033"
+     inkscape:window-x="32"
+     inkscape:window-y="0"
+     inkscape:window-maximized="0" />
+  <metadata
+     id="metadata15590">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title />
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <g
+     inkscape:label="Layer 1"
+     inkscape:groupmode="layer"
+     id="layer1"
+     transform="translate(-77.562027,-145.02193)">
+    <g
+       id="g16190"
+       transform="matrix(6.630913,0,0,6.630913,-436.74501,-816.60589)">
+      <g
+         id="g938"
+         transform="matrix(0.35277777,0,0,-0.35277777,93.082659,157.47834)">
+        <path
+           d="m 0,0 -19.603,33.837 -0.18,0.241 -0.181,0.241 -0.241,0.243 -0.302,0.18 -0.242,0.181 -0.362,0.061 -0.3,0.119 h -0.362 -0.363 l -0.302,-0.119 -0.301,-0.061 -0.302,-0.181 -0.301,-0.18 -0.241,-0.243 -0.181,-0.241 -0.182,-0.241 L -43.488,0 l -0.06,-0.121 -0.061,-0.121 -0.059,-0.18 -0.061,-0.121 v -0.181 l -0.06,-0.18 v -0.182 -0.181 l 0.06,-0.482 0.12,-0.483 0.241,-0.421 0.302,-0.363 0.362,-0.302 0.423,-0.24 0.481,-0.122 0.483,-0.061 h 39.206 0.482 l 0.484,0.183 0.421,0.24 0.362,0.302 0.301,0.363 0.242,0.421 0.121,0.483 0.06,0.482 v 0.181 0.182 l -0.06,0.119 v 0.18 l -0.061,0.183 -0.06,0.12 -0.06,0.181 z"
+           style="fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:none"
+           id="path940" />
+      </g>
+      <g
+         id="g942"
+         transform="matrix(0.35277777,0,0,-0.35277777,93.082659,157.47834)">
+        <path
+           d="m 0,0 -19.603,33.837 -0.18,0.241 -0.181,0.241 -0.241,0.243 -0.302,0.18 -0.242,0.181 -0.362,0.061 -0.3,0.119 h -0.362 -0.363 l -0.302,-0.119 -0.301,-0.061 -0.302,-0.181 -0.301,-0.18 -0.241,-0.243 -0.181,-0.241 -0.182,-0.241 L -43.488,0 l -0.06,-0.121 -0.061,-0.121 -0.059,-0.18 -0.061,-0.121 v -0.181 l -0.06,-0.18 v -0.182 -0.181 l 0.06,-0.482 0.12,-0.483 0.241,-0.421 0.302,-0.363 0.362,-0.302 0.423,-0.24 0.481,-0.122 0.483,-0.061 h 39.206 0.482 l 0.484,0.183 0.421,0.24 0.362,0.302 0.301,0.363 0.242,0.421 0.121,0.483 0.06,0.482 v 0.181 0.182 l -0.06,0.119 v 0.18 l -0.061,0.183 -0.06,0.12 -0.06,0.181 z"
+           style="fill:none;stroke:#000000;stroke-width:0.413;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:22.926;stroke-dasharray:none;stroke-opacity:1"
+           id="path944" />
+      </g>
+      <g
+         id="g946"
+         transform="matrix(0.35277777,0,0,-0.35277777,77.975269,157.60618)">
+        <path
+           d="m 0,0 19.603,33.837 c 0.301,0.544 0.904,0.905 1.568,0.905 0.663,0 1.206,-0.361 1.508,-0.905 L 42.221,0.061 c 0.181,-0.303 0.241,-0.603 0.241,-0.904 0,-1.027 -0.783,-1.81 -1.809,-1.81 H 1.507 c -0.964,0 -1.748,0.783 -1.748,1.749 0,0.362 0.06,0.662 0.241,0.904"
+           style="fill:#e63128;fill-opacity:1;fill-rule:evenodd;stroke:none"
+           id="path948" />
+      </g>
+      <g
+         id="g950"
+         transform="matrix(0.35277777,0,0,-0.35277777,78.507116,158.03209)">
+        <path
+           d="m 0,0 h 39.145 c 0.181,0 0.362,0.183 0.362,0.364 0,0.06 -0.06,0.06 -0.06,0.12 L 19.904,34.321 c -0.06,0.12 -0.181,0.181 -0.242,0.181 -0.119,0 -0.239,-0.061 -0.3,-0.181 L -0.241,0.484 C -0.302,0.424 -0.302,0.364 -0.302,0.303 -0.302,0.122 -0.181,0 0,0"
+           style="fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:none"
+           id="path952" />
+      </g>
+      <g
+         id="g954"
+         transform="matrix(0.35277777,0,0,-0.35277777,83.14579,157.28674)">
+        <path
+           d="m 0,0 h -2.292 l -0.181,1.206 h -1.025 l -0.544,-0.664 0.423,-0.603 h -1.387 l -0.302,0.904 -1.206,-0.301 0.181,-0.724 h -5.006 V -0.906 H 0 Z M 0,1.326 V 0.542 L -0.302,1.267 Z M 0,8.022 V 6.875 h -0.664 z m 0,4.463 V 11.52 H -0.664 Z M 0,11.52 v 0.965 L 0.181,12.847 0.603,12.485 0.181,11.58 Z M 0,6.875 V 8.022 L 0.543,9.108 1.085,8.022 0.965,6.936 Z M 2.534,2.172 V 0.542 L 2.111,0 H 2.534 V -0.906 H 0 V 0 H 0.181 L 0,0.542 v 0.784 z m 0,14.897 V 13.571 H 1.749 l -0.664,1.326 z m 0,-3.498 v 3.498 l 0.361,0.664 H 3.921 L 3.8,15.018 2.895,14.476 v -0.905 z m 0,-13.029 v 1.63 0.059 L 3.076,1.446 Z M 4.162,-0.906 H 2.533 V 0 h 1.629 z m 0,20.628 -0.422,-0.602 -0.483,0.843 0.905,1.69 z m 0,-20.628 H 24.67 L 9.409,25.453 8.505,22.376 9.229,21.17 8.867,16.707 7.661,15.38 6.756,9.831 5.067,7.54 4.343,1.748 5.851,0 H 4.162 Z M 4.523,22.376 5.067,22.075 5.006,19.783 4.282,19.904 4.162,19.722 v 1.931 z"
+           style="fill:#000000;fill-opacity:1;fill-rule:evenodd;stroke:none"
+           id="path956" />
+      </g>
+    </g>
+  </g>
+</svg>

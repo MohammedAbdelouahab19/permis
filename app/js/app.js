@@ -14,14 +14,17 @@
 
   const CONFIG = {
     secondsPerQuestion: 30, // exam mode timer
-    passRatio: 0.8,         // 16/20 (same ratio as 32/40 in the real exam)
+    passRatio: 0.8,         // 32/40 like the real exam (overridden by series.json passMark/examSize)
+    examSize: 40,
+    coverageTarget: 200,    // questions+signs to have tried before "knowledge" counts fully
     signsQuizLength: 10,
     customExamLength: 20,
     weakBelow: 0.7,         // a topic under 70% mastery is a weakness
     xpPerLevel: 200,
   };
 
-  const DATA = window.PERMIS_DATA || { series: [] };
+  const DATA = window.PERMIS_DATA || { questions: [], series: [], categories: [], videos: [] };
+  if (DATA.passMark && DATA.examSize) { CONFIG.passRatio = DATA.passMark / DATA.examSize; CONFIG.examSize = DATA.examSize; }
   const SIGNS = window.PERMIS_SIGNS || { groups: [], signs: [] };
   const LESSONS = window.PERMIS_LESSONS || [];
   const app = document.getElementById('app');
@@ -100,8 +103,7 @@
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
   const pct = (x) => Math.round(x * 100);
-  const ytLink = (series, sec) => `https://www.youtube.com/watch?v=${series.source.videoId}&t=${Math.max(0, sec)}s`;
-  const getSeries = (id) => DATA.series.find((s) => s.id === id);
+  const ytLink = (youtubeId, sec) => `https://www.youtube.com/watch?v=${youtubeId}&t=${Math.max(0, sec)}s`;
   const getSign = (id) => SIGNS.signs.find((s) => s.id === id);
   const getGroup = (id) => SIGNS.groups.find((g) => g.id === id);
   const getLesson = (id) => LESSONS.find((l) => l.id === id);
@@ -148,10 +150,16 @@
   applyTheme(Store.get('theme', 'light'));
 
   /* ---------------- Question bank (series questions + generated sign questions) ---------------- */
-  const QBANK = DATA.series.flatMap((s) => s.questions.map((q) => ({ ...q, uid: `q:${s.id}:${q.id}`, seriesId: s.id })));
+  // Every question has a category (topic); series are lists of 40 question ids.
+  const VIDEOS = Object.fromEntries((DATA.videos || []).map((v) => [v.key, v]));
+  const QBANK = (DATA.questions || []).map((q) => ({ ...q, uid: `q:${q.id}`, youtubeId: VIDEOS[q.video]?.youtubeId }));
+  const QBY = Object.fromEntries(QBANK.map((q) => [q.id, q]));
+  const SERIES = (DATA.series || []).map((s) => ({ ...s, qs: s.questions.map((id) => QBY[id]).filter(Boolean) }));
+  const getSeries = (id) => SERIES.find((s) => s.id === id);
+  const videoLabel = (keys) => keys.map((k) => VIDEOS[k]?.number).filter(Boolean).map((n) => 'س' + n).join('، ');
 
   function signOptions(s) {
-    const ok = (x) => x.id !== s.id && x.name !== s.name;
+    const ok = (x) => x.id !== s.id && x.name !== s.name && !(s.family && x.family === s.family); // never two signs with the same meaning
     const same = shuffle(SIGNS.signs.filter((x) => ok(x) && x.group === s.group)).slice(0, 2);
     const others = shuffle(SIGNS.signs.filter((x) => ok(x) && !same.includes(x)));
     return shuffle([s.id, ...same.concat(others).slice(0, 3).map((d) => d.id)]);
@@ -168,14 +176,9 @@
   }
 
   /* ---------------- Topics (what we measure the learner on) ---------------- */
-  const EXAM_TOPICS = [
-    { id: 'priority', title: 'الأسبقية', lesson: 'priority' },
-    { id: 'signs', title: 'العلامات والإشارات', lesson: null },
-    { id: 'speed', title: 'السرعة والمسافات', lesson: 'speed' },
-    { id: 'infractions', title: 'المخالفات والعقوبات', lesson: 'points' },
-    { id: 'driver', title: 'السائق: الكحول، الدوا والعيا', lesson: 'alcohol' },
-    { id: 'vehicle', title: 'الميكانيك والمركبة', lesson: 'safety' },
-  ];
+  const TOPIC_LESSON = { priority: 'priority', speed: 'speed', overtaking: 'overtaking', parking: 'parking', lights: 'lights',
+    infractions: 'points', driver: 'alcohol', safety: 'safety', vehicle: 'safety', admin: 'points' };
+  const EXAM_TOPICS = (DATA.categories || []).map((c) => ({ ...c, lesson: TOPIC_LESSON[c.id] || null }));
   const ALL_TOPICS = [
     ...EXAM_TOPICS.map((t) => ({ ...t, kind: 'exam', uids: QBANK.filter((q) => q.topic === t.id).map((q) => q.uid) })),
     ...SIGNS.groups.map((g) => ({ id: 'sign:' + g.id, title: g.title, kind: 'sign', uids: SIGNS.signs.filter((s) => s.group === g.id).map((s) => 's:' + s.id) })),
@@ -235,8 +238,11 @@
     const last5 = exams.slice(-5);
     const examAvg = last5.length ? avg(last5.map((h) => h.score / h.total)) : null;
     const passedLast3 = exams.slice(-3).filter((h) => h.score / h.total >= CONFIG.passRatio).length;
-    const knowledge = avg(ALL_UIDS.map((u) => itemMastery(items[u]) ?? 0)); // unseen counts as 0
     const seen = ALL_UIDS.filter((u) => items[u]).length;
+    const accuracy = seen ? avg(ALL_UIDS.filter((u) => items[u]).map((u) => itemMastery(items[u]))) : 0;
+    const target = Math.min(ALL_UIDS.length, CONFIG.coverageTarget);
+    const coverage = Math.min(1, seen / target);
+    const knowledge = accuracy * (0.5 + 0.5 * coverage); // accurate AND has practised enough questions
     const read = P.get('lessons.read', []).filter((id) => getLesson(id)).length;
     const lessonsPct = LESSONS.length ? read / LESSONS.length : 1;
     const stats = topicStats();
@@ -260,10 +266,10 @@
     if (examAvg != null && examAvg < CONFIG.passRatio) needs.push({ text: `طلع المعدل ديال آخر الامتحانات لـ${pct(CONFIG.passRatio)}% (دابا ${pct(examAvg)}%).`, act: 'custom', btn: 'امتحان مخصص' });
     else if (exams.length >= 3 && passedLast3 < 2) needs.push({ text: 'نجح فـ2 من آخر 3 امتحانات على الأقل.', act: 'tests', btn: 'امتحان' });
     weak.slice(0, 3).forEach((t) => needs.push({ text: `حسن «${t.title}» (${pct(t.mastery)}% دابا، الهدف ${pct(CONFIG.weakBelow)}%).`, act: 'practice', id: t.id, btn: 'تدرب' }));
-    if (seen < ALL_UIDS.length) needs.push({ text: `مازال ${ALL_UIDS.length - seen} سؤال/علامة ما جربتيهمش.`, act: 'custom', btn: 'جرب' });
+    if (seen < target) needs.push({ text: `جرب ${target - seen} سؤال/علامة آخرين على الأقل (جربتي ${seen} من ${ALL_UIDS.length}).`, act: 'tests', btn: 'سلسلة' });
     if (read < LESSONS.length) needs.push({ text: `قرا ${LESSONS.length - read} دروس باقيين.`, act: 'lessons', btn: 'الدروس' });
 
-    return { key, value, ...STATUS[key], needs, exams, examAvg, knowledge, seen, stats, weak, read };
+    return { key, value, ...STATUS[key], needs, exams, examAvg, knowledge, accuracy, seen, stats, weak, read };
   }
 
   const level = (xp) => ({ n: Math.floor(xp / CONFIG.xpPerLevel) + 1, progress: (xp % CONFIG.xpPerLevel) / CONFIG.xpPerLevel });
@@ -318,9 +324,16 @@
   }
 
   function startSeries(seriesId, mode, replace = false) {
-    let qs = QBANK.filter((q) => q.seriesId === seriesId);
+    let qs = getSeries(seriesId).qs.slice();
     if (Store.get('shuffle', false)) qs = shuffle(qs);
     launchQuiz(qs, mode, { type: 'series', seriesId }, getSeries(seriesId).title, replace);
+  }
+
+  // Series made of one category (type of question): up to 40 random questions of that type.
+  function startCategory(id, mode, replace = false) {
+    const t = getTopic(id);
+    const qs = shuffle(QBANK.filter((q) => q.topic === id)).slice(0, CONFIG.examSize);
+    launchQuiz(qs, mode, { type: 'category', id }, `سلسلة: ${t.title}`, replace);
   }
 
   // Custom exam: wrong answers first, then weak topics, then never-tried questions.
@@ -345,7 +358,7 @@
     const t = getTopic(id);
     if (!t) return;
     if (t.kind === 'sign') { startSignsQuiz(SIGNS.signs.filter((s) => 'sign:' + s.group === id), replace); return; }
-    let qs = shuffle(QBANK.filter((q) => q.topic === id));
+    let qs = shuffle(QBANK.filter((q) => q.topic === id)).slice(0, 20);
     if (id === 'signs') qs = qs.concat(shuffle(SIGNS.signs).slice(0, 5).map(signQuestion));
     launchQuiz(qs, 'train', { type: 'topic', id }, `تدريب: ${t.title}`, replace);
   }
@@ -406,7 +419,7 @@
     const total = state.questions.length;
     const score = state.questions.filter((q) => state.answers[q.uid]?.ok).length;
     const src = state.source;
-    if (src.type === 'series' && total === getSeries(src.seriesId).questions.length) {
+    if (src.type === 'series' && total === getSeries(src.seriesId).qs.length) {
       const key = `stats.${src.seriesId}.${state.mode}`;
       const prev = P.get(key, { best: null, attempts: 0, last: null });
       P.set(key, { best: Math.max(prev.best ?? 0, score), attempts: prev.attempts + 1, last: score });
@@ -420,6 +433,7 @@
     if (s.type === 'series') startSeries(s.seriesId, state.mode, true);
     else if (s.type === 'custom') launchQuiz(buildCustom().questions, state.mode, s, state.title, true);
     else if (s.type === 'topic') practiceTopic(s.id, true);
+    else if (s.type === 'category') startCategory(s.id, state.mode, true);
     else launchQuiz(shuffle(state.questions), state.mode, s, state.title, true);
   }
 
@@ -469,6 +483,7 @@
     'profile-form': viewProfileForm,
     profiles: viewProfiles,
     custom: viewCustom,
+    category: viewCategory,
   };
 
   function render() {
@@ -514,7 +529,7 @@
     const tip = r.needs[0]?.text || r.text;
 
     const tiles = [
-      { act: 'tests', ic: 'tests', c: '#2448b8', title: 'الامتحانات', sub: 'Séries / Tests', meta: `${DATA.series.length} سلسلة · ${nQuestions} سؤال`, primary: true },
+      { act: 'tests', ic: 'tests', c: '#2448b8', title: 'الامتحانات', sub: 'Séries / Tests', meta: `${SERIES.length} سلسلة · ${nQuestions} سؤال · ${EXAM_TOPICS.length} أنواع`, primary: true },
       { act: 'custom', ic: 'target', c: '#d6336c', title: 'امتحان مخصص', sub: 'Examen personnalisé', meta: r.weak.length ? `${r.weak.length} نقاط ضعف` : 'على حساب المستوى ديالك' },
       { act: 'lessons', ic: 'book', c: '#0b9a55', title: 'الدروس', sub: 'Cours', meta: `${r.read}/${LESSONS.length} درس مقروء` },
       { act: 'signs', ic: 'sign', c: '#e8590c', title: 'علامات المرور', sub: 'Les plaques', meta: `${SIGNS.signs.length} علامة` },
@@ -736,45 +751,55 @@
 
   /* ---------------- Tests (series list) ---------------- */
   function viewTests() {
-    const cards = DATA.series.map((s) => {
+    const stats = Object.fromEntries(topicStats().map((t) => [t.id, t]));
+    const need = Math.round(CONFIG.examSize * CONFIG.passRatio);
+    const rows = SERIES.map((s, i) => {
       const ex = P.get(`stats.${s.id}.exam`, { best: null, attempts: 0 });
       const tr = P.get(`stats.${s.id}.train`, { best: null, attempts: 0 });
-      const n = s.questions.length;
+      const n = s.qs.length;
+      const state = ex.best == null ? '' : ex.best >= Math.round(n * CONFIG.passRatio) ? 'passed' : 'failed';
       return `
-      <article class="card series-card">
-        <div class="series-head">
-          <img class="series-thumb" src="${esc(s.questions[0].image)}" alt="">
-          <div>
-            <h2 class="series-title">${esc(s.title)}</h2>
-            <div class="series-meta">${n} سؤال · صنف ${esc(s.category)} · ${esc(s.source.channel)}</div>
-          </div>
+      <article class="series-row ${state}">
+        <span class="num">${i + 1}</span>
+        <div class="grow">
+          <b>${esc(s.title)}</b>
+          <small>${n} سؤال${s.videos?.length ? ` · ${esc(videoLabel(s.videos))}` : ''}${ex.best != null ? ` · أحسن نتيجة <span class="lvl-text ${state === 'passed' ? 'good' : 'weak'}">${ex.best}/${n}</span>` : ''}${ex.attempts + tr.attempts ? ` · ${ex.attempts + tr.attempts} محاولات` : ''}</small>
         </div>
-        <div class="stats">
-          <div class="stat"><b>${ex.best ?? '—'}${ex.best != null ? `<small>/${n}</small>` : ''}</b><span>أحسن نتيجة</span></div>
-          <div class="stat"><b>${ex.attempts + tr.attempts}</b><span>محاولات</span></div>
-          <div class="stat"><b>${Math.round(n * CONFIG.passRatio)}/${n}</b><span>باش تنجح</span></div>
+        <div class="row-btns">
+          <button class="btn btn-primary btn-sm" data-act="start" data-series="${esc(s.id)}" data-mode="exam">امتحان</button>
+          <button class="btn btn-ghost btn-sm" data-act="start" data-series="${esc(s.id)}" data-mode="train">تدريب</button>
         </div>
-        <div class="modes">
-          <button class="btn btn-primary mode-btn" data-act="start" data-series="${esc(s.id)}" data-mode="exam">
-            امتحان<small>${CONFIG.secondsPerQuestion} ثانية لكل سؤال</small>
-          </button>
-          <button class="btn btn-ghost mode-btn" data-act="start" data-series="${esc(s.id)}" data-mode="train">
-            تدريب<small>التصحيح والشرح مباشرة</small>
-          </button>
-        </div>
-        <a class="btn btn-ghost btn-block" href="${esc(s.source.url)}" target="_blank" rel="noopener">▶ شوف الفيديو كامل</a>
       </article>`;
+    }).join('');
+
+    const cats = EXAM_TOPICS.map((c) => {
+      const t = stats[c.id];
+      const total = QBANK.filter((q) => q.topic === c.id).length;
+      if (!total) return '';
+      const m = t?.mastery;
+      const lvl = m == null ? 'none' : m < 0.5 ? 'weak' : m < CONFIG.weakBelow ? 'mid' : m < 0.9 ? 'good' : 'top';
+      return `
+      <button class="cat-card" data-act="category" data-id="${esc(c.id)}">
+        <b>${esc(c.title)}</b>
+        ${fr(c.fr)}
+        <span class="cat-meta"><span>${total} سؤال</span><span class="m-val lvl-${lvl}">${m == null ? 'جديد' : pct(m) + '%'}</span></span>
+        <span class="m-track"><i class="lvl-${lvl}" style="width:${m == null ? 0 : Math.max(3, pct(m))}%"></i></span>
+      </button>`;
     }).join('');
 
     return `
       ${topbar('الامتحانات')}
       <section class="content">
-        ${cards || '<div class="card">ما كاين حتى سلسلة.</div>'}
+        <div class="callout info"><b>بحال الامتحان الحقيقي:</b> ${CONFIG.examSize} سؤال فكل سلسلة، وخاصك ${need} جواب صحيح على الأقل باش تنجح.</div>
         <button class="banner pink" data-act="custom">
           <span class="tile-icon">${icon('target', 24)}</span>
           <span class="grow"><b>امتحان مخصص ليك</b><small>أسئلة مختارة على حساب نقاط الضعف ديالك</small></span>
           <span class="chev">${icon('fwd', 20)}</span>
         </button>
+        <h2 class="section-title">حسب نوع السؤال</h2>
+        <div class="cat-grid">${cats}</div>
+        <h2 class="section-title">السلاسل (${SERIES.length})</h2>
+        <div class="list">${rows || '<div class="card">ما كاين حتى سلسلة.</div>'}</div>
         <h3 class="section-title">كيفاش خدام</h3>
         <ul class="card tips">
           <li>ختار الجواب (أو الأجوبة) بالضغط على الرقم.</li>
@@ -782,6 +807,33 @@
           <li>يمكن يكونو جوج أجوبة صحاح فنفس السؤال.</li>
           <li>فالكلافيي: 1-4 للاختيار، Enter = موافق، Backspace = تصحيح.</li>
         </ul>
+      </section>`;
+  }
+
+  function viewCategory() {
+    const t = getTopic(state.id);
+    const qs = QBANK.filter((q) => q.topic === state.id);
+    const st = topicStats().find((x) => x.id === state.id);
+    const items = P.get('items', {});
+    const wrong = qs.filter((q) => items[q.uid]?.at(-1) === 0).length;
+    return `
+      ${topbar(esc(t.title))}
+      <section class="content">
+        <div class="card custom-hero">
+          <h2>${esc(t.title)}</h2>
+          ${fr(t.fr)}
+          <div class="kpis three">
+            <div class="kpi"><b>${qs.length}</b><span>سؤال فهاد النوع</span></div>
+            <div class="kpi"><b>${st?.seen || 0}</b><span>جربتيهم</span></div>
+            <div class="kpi"><b>${st?.mastery == null ? '—' : pct(st.mastery) + '%'}</b><span>المستوى</span></div>
+          </div>
+          <p class="muted">${qs.length > CONFIG.examSize ? `كل مرة كناخدو ${CONFIG.examSize} سؤال عشوائي من هاد النوع.` : 'السلسلة فيها جميع الأسئلة ديال هاد النوع.'}${wrong ? ` غلطتي ف${wrong} منهم آخر مرة.` : ''}</p>
+        </div>
+        <div class="modes">
+          <button class="btn btn-primary mode-btn" data-act="start-category" data-id="${esc(t.id)}" data-mode="exam">امتحان<small>${CONFIG.secondsPerQuestion} ثانية لكل سؤال</small></button>
+          <button class="btn btn-ghost mode-btn" data-act="start-category" data-id="${esc(t.id)}" data-mode="train">تدريب<small>التصحيح والشرح مباشرة</small></button>
+        </div>
+        ${t.lesson ? `<button class="btn btn-ghost btn-block" data-act="lesson" data-id="${esc(t.lesson)}">${icon('book', 18)} قرا الدرس ديال هاد النوع</button>` : ''}
       </section>`;
   }
 
@@ -805,6 +857,7 @@
 
   function qMedia(q, num, zoom = true) {
     if (q.svg) return `<div class="sign-hero"><span class="sign-svg">${q.svg}</span></div>`;
+    if (!q.image) return '';
     return `
       <div class="q-media">
         <img src="${esc(q.image)}" alt="صورة السؤال ${num}" ${zoom ? 'data-act="zoom"' : ''}>
@@ -814,8 +867,7 @@
   }
 
   const videoBtn = (q) => {
-    const s = q.seriesId && getSeries(q.seriesId);
-    return s ? `<a class="btn btn-ghost" href="${ytLink(s, q.answerTimeSec)}" target="_blank" rel="noopener">▶ الشرح فالفيديو (${esc(q.time)})</a>` : '';
+    return q.youtubeId ? `<a class="btn btn-ghost" href="${ytLink(q.youtubeId, q.answerTimeSec)}" target="_blank" rel="noopener">▶ الشرح فالفيديو (${esc(q.time)})</a>` : '';
   };
 
   function viewQuiz() {
@@ -1079,6 +1131,7 @@
       <div class="sign-hero"><span class="sign-svg">${s.svg}</span></div>
       <section class="content">
         <div class="card sign-info">
+          <span class="sign-code"><bdi>${esc(s.code)}</bdi></span>
           <h2>${esc(s.name)}</h2>
           ${fr(s.fr)}
           <p>${esc(s.desc)}</p>
@@ -1174,7 +1227,7 @@
           <h2 class="section-title">أسئلة الامتحانات (${questions.length})</h2>
           <div class="list">${questions.map((q) => `
             <div class="list-item mistake-row">
-              <img class="series-thumb" src="${esc(q.image)}" alt="">
+              ${q.image ? `<img class="series-thumb" src="${esc(q.image)}" alt="">` : `<span class="num">${icon('tests', 20)}</span>`}
               <span class="grow"><b>${esc(q.question)}</b><small>${esc(getTopic(q.topic)?.title || '')}</small></span>
             </div>`).join('')}
           </div>` : ''}
@@ -1209,6 +1262,11 @@
           <div class="grow"><b>خلط ترتيب الأسئلة</b><small class="muted">فالامتحانات والتدريب</small></div>
           <button class="switch" role="switch" aria-checked="${shuffleOn}" data-act="shuffle" aria-label="خلط ترتيب الأسئلة"><i></i></button>
         </div>
+        <details class="card credits">
+          <summary><b>مصدر صور العلامات</b><small class="muted">العلامات الرسمية ديال المغرب</small></summary>
+          <p class="muted small">الصور من Wikimedia Commons (ملفات «MA road sign»، والعلامات اللي هي نفسها ففرنسا من ملفات «France road sign»)، تحت تراخيص CC BY-SA 3.0 / 4.0 وCC0 والملكية العامة.</p>
+          <ul>${SIGNS.signs.map((x) => `<li><a href="${esc(x.credit.url)}" target="_blank" rel="noopener"><bdi>${esc(x.credit.file)}</bdi></a> — <bdi>${esc(x.credit.author || '—')}</bdi> · <bdi>${esc(x.credit.license)}</bdi></li>`).join('')}</ul>
+        </details>
         <button class="btn btn-ghost btn-block text-bad" data-act="reset">مسح التقدم ديال «${esc(me.name)}»</button>
         <p class="muted small center">هاد التطبيق للتعلم. القواعد الرسمية هي اللي فمدونة السير (القانون 52.05).</p>
       </section>`;
@@ -1286,6 +1344,8 @@
       case 'custom': go({ screen: 'custom', build: buildCustom() }); break;
       case 'start-custom': launchQuiz(state.build.questions, el.dataset.mode, { type: 'custom' }, 'امتحان مخصص'); break;
       case 'practice': practiceTopic(id); break;
+      case 'category': go({ screen: 'category', id }); break;
+      case 'start-category': startCategory(id, el.dataset.mode); break;
       // lessons
       case 'lesson': markRead(id); go({ screen: 'lesson', id }); break;
       case 'lesson-step': markRead(id); state.id = id; render(); break;

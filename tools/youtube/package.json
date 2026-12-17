@@ -1,0 +1,13 @@
+{
+  "name": "permis-youtube-scraper",
+  "private": true,
+  "type": "module",
+  "description": "Scrapes the channel's latest videos: list and transcripts (uses the installed Google Chrome).",
+  "scripts": {
+    "list": "node scrape.mjs list",
+    "transcripts": "node scrape.mjs transcripts"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

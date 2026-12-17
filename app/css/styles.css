@@ -637,3 +637,36 @@ body {
 .ring .bar { stroke: var(--rc, var(--brand-2)); }
 .s-new .ring, .ring.s-new { --rc: var(--muted); }
 .s-far .ring { --rc: var(--bad); } .s-progress .ring { --rc: var(--warn); } .s-close .ring { --rc: var(--brand-2); } .s-ready .ring { --rc: var(--ok); }
+
+/* ===== Official sign images ===== */
+.sign-svg img { width: 100%; height: 100%; object-fit: contain; display: block; user-select: none; -webkit-user-drag: none; }
+.sign-code { display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; margin-bottom: 6px; }
+.credits summary { cursor: pointer; display: flex; flex-direction: column; gap: 2px; list-style: none; }
+.credits summary::-webkit-details-marker { display: none; }
+.credits summary small { font-size: 13px; }
+.credits p { margin: 10px 0 6px; line-height: 1.7; }
+.credits ul { margin: 0; padding-inline-start: 18px; font-size: 12px; line-height: 1.8; color: var(--muted); max-height: 260px; overflow: auto; }
+.credits a { color: var(--brand-2); }
+.logo img { width: 100%; height: 100%; object-fit: contain; }
+
+/* ===== Series list & categories (v4) ===== */
+.series-row {
+  display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px;
+  background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); box-shadow: var(--card-shadow);
+}
+.series-row b { display: block; font-size: 15px; font-weight: 800; }
+.series-row small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.series-row.passed .num { background: var(--ok-soft); color: var(--ok); }
+.series-row.failed .num { background: var(--bad-soft); color: var(--bad); }
+.row-btns { display: flex; flex-direction: column; gap: 6px; flex: none; }
+.row-btns .btn { min-width: 74px; }
+.cat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cat-card {
+  display: flex; flex-direction: column; gap: 4px; text-align: start; padding: 12px; border-radius: 16px;
+  background: var(--surface); border: 1px solid color-mix(in srgb, var(--line) 75%, transparent); box-shadow: var(--card-shadow);
+}
+.cat-card b { font-size: 14.5px; font-weight: 800; line-height: 1.4; }
+.cat-card .fr { font-size: 11.5px; }
+.cat-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.cat-card:active, .series-row:active { transform: scale(.99); }
+.q-media img { aspect-ratio: 16 / 9; object-fit: contain; object-position: center; background: #000; }

@@ -25,7 +25,7 @@ window.PERMIS_LESSONS = [
       { t: 'h', text: 'شكون اللي كيغلب؟ (من الأقوى للأضعف)' },
       { t: 'list', items: ['أوامر شرطي المرور.', 'الأضواء.', 'العلامات.', 'القواعد العامة (الأسبقية لليمين).'] },
       { t: 'h', text: 'العلامات اللي كتبدل القاعدة' },
-      { t: 'signs', ids: ['stop', 'yield', 'priority-intersection', 'priority-road', 'end-priority', 'crossroads'] },
+      { t: 'signs', ids: ['stop', 'yield', 'priority-intersection', 'priority-road', 'end-priority', 'crossroads', 'roundabout-warning'] },
       { t: 'list', items: [
         'قف: وقفة كاملة عند الخط، ومن بعد عطي الأسبقية للجميع.',
         'أفسح الطريق: عطي الأسبقية، وما خاصكش توقف إلا كانت الطريق خاوية.',
@@ -46,7 +46,7 @@ window.PERMIS_LESSONS = [
       { t: 'h', text: 'السرعة القصوى العامة' },
       { t: 'list', items: ['داخل المدار الحضري: 60 كلم/س.', 'خارج المدار الحضري: 100 كلم/س.', 'فالطريق السيار: 120 كلم/س.'] },
       { t: 'p', text: 'هاد الأرقام كتبدل إلا كانت علامة كتحدد سرعة أخرى.' },
-      { t: 'signs', ids: ['speed-60', 'end-60', 'min-30', 'motorway'] },
+      { t: 'signs', ids: ['speed-60', 'end-speed', 'min-30', 'motorway'] },
       { t: 'h', text: 'مسافة الأمان' },
       { t: 'p', text: 'خلي بينك وبين العربة اللي قدامك جوج ثواني على الأقل. ملي كتكون الطريق مبلولة ولا الرؤية ضعيفة، كبر هاد المسافة.' },
       { t: 'h', text: 'مسافة التوقف' },
@@ -74,7 +74,7 @@ window.PERMIS_LESSONS = [
         'ملي كاين خط متصل فالوسط.',
         'فالبلاصة اللي فيها علامة ممنوع التجاوز.',
       ] },
-      { t: 'signs', ids: ['no-overtake', 'end-overtake', 'double-curve', 'narrow'] },
+      { t: 'signs', ids: ['no-overtake', 'end-overtake', 'double-curve', 'narrow', 'yield-oncoming', 'priority-oncoming'] },
       { t: 'tip', text: 'إلا كان شي واحد بغا يتجاوزك: بقا على اليمين وما تزيدش فالسرعة.' },
     ],
   },
@@ -83,7 +83,7 @@ window.PERMIS_LESSONS = [
     summary: 'الفرق بيناتهم والبلايص الممنوعة.',
     blocks: [
       { t: 'p', text: 'التوقف (arrêt) هو أنك تحبس الطوموبيل شوية باش يطلع ولا ينزل شي واحد ولا تحمل حاجة، والسائق باقي فيها ولا قريب منها. الوقوف (stationnement) هو أنك تخلي الطوموبيل محبوسة مدة أطول.' },
-      { t: 'signs', ids: ['no-parking', 'no-stopping', 'parking'] },
+      { t: 'signs', ids: ['no-parking', 'no-stopping', 'parking', 'bus-stop', 'taxi'] },
       { t: 'h', text: 'فين ممنوع التوقف والوقوف؟' },
       { t: 'list', items: [
         'فوق ممر الراجلين وفوق الرصيف.',
