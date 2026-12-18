@@ -1,0 +1,8 @@
+{
+  "name": "permis-tts",
+  "private": true,
+  "type": "module",
+  "description": "Question audio with Gemini text-to-speech (Google AI Studio API key), saved as small mp3 files.",
+  "scripts": { "tts": "node gemini-tts.mjs" },
+  "dependencies": { "lamejs": "1.2.1" }
+}

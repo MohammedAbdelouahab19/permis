@@ -275,6 +275,7 @@ const questions = kept.map(({ q, id, i, key, jpg }) => {
   return {
     id, video: key, n: i + 1, time: fmt(q.t), timeSec: q.t, answerTimeSec: q.tAns || q.t,
     image: fs.existsSync(file) ? rel : null, question: q.question,
+    audio: fs.existsSync(`${APP}/assets/audio/${id}.mp3`) ? `assets/audio/${id}.mp3` : undefined, // made by tools/tts
     answers: q.answers.map((text, k) => ({ n: k + 1, text })), correct: [...q.correct].sort(), explanation: q.explanation, topic: q.topic,
   };
 });

@@ -1,0 +1,17 @@
+{
+ "name": "Permis B",
+ "short_name": "Permis B",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#eef4ef",
+ "theme_color": "#0e6b4a",
+ "icons": [
+  {
+   "src": "assets/signs/yield.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
+  }
+ ]
+}
