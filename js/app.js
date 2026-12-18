@@ -34,6 +34,7 @@
   if (DATA.passMark && DATA.examSize) { CONFIG.passRatio = DATA.passMark / DATA.examSize; CONFIG.examSize = DATA.examSize; }
   const SIGNS = window.PERMIS_SIGNS || { groups: [], signs: [] };
   const LESSONS = window.PERMIS_LESSONS || [];
+  const RULES = window.PERMIS_RULES || [];
   const app = document.getElementById('app');
 
   /* ---------------- Store (never throws) ---------------- */
@@ -150,6 +151,8 @@
     phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2v.5h5V16c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+    car: '<path d="M5 16.5V12l1.8-4.6A2 2 0 0 1 8.7 6h6.6a2 2 0 0 1 1.9 1.4L19 12v4.5"/><path d="M4 12h16v4.5H4z"/><circle cx="7.5" cy="17.5" r="1.6"/><circle cx="16.5" cy="17.5" r="1.6"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
     trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/>',
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
@@ -771,12 +774,17 @@
     settings: viewSettings,
     profile: viewProfile,
     'profile-form': viewProfileForm,
+    rules: viewRules,
+    'rule-deck': viewRuleDeck,
+    'drive-play': viewDrivePlay,
     profiles: viewProfiles,
   };
 
   // kind: 'forward' | 'back' | 'step' | 'step-back' | 'none' (new page, no motion) | 'reveal' | undefined (refresh in place)
+  let game = null;
   function render(kind, scrollY = 0) {
     stopTimer();
+    game?.destroy(); game = null;
     if (!activeProfile() && state.screen !== 'welcome') state = welcome();
     const html = (VIEWS[state.screen] || viewHome)();
     const slide = (kind === 'forward' || kind === 'back') && app.hasChildNodes() && canAnimate();
@@ -794,6 +802,7 @@
     if (step) stepContent(kind, oldProgress);
     if (kind === 'reveal') app.querySelector('.feedback')?.scrollIntoView({ block: 'nearest', behavior: fullMotion() ? 'smooth' : 'auto' });
     if (state.screen === 'settings') paintOffline();
+    if (state.screen === 'drive-play') mountGame();
   }
 
   /* ---------------- Small components ---------------- */
@@ -888,7 +897,7 @@
 
   /* ---------------- Home ---------------- */
   // The three doors of the app. Each one opens a page of big colored cards.
-  const HUB_COLORS = { exams: '#0e6b4a', learn: '#c98a12', me: '#cf6a43' };
+  const HUB_COLORS = { exams: '#0e6b4a', learn: '#c98a12', drive: '#3e5ba8', me: '#cf6a43' };
   function hubs() {
     const r = readiness();
     const m = mistakeQuestions();
@@ -906,10 +915,15 @@
       learn: {
         title: L('التعلم', 'التعلّم'), ic: 'book', sub: `${r.read}/${LESSONS.length} ${L('دروس', 'دروس')}`,
         cards: [
-          { act: 'lessons', ic: 'book', c: '#c98a12', title: L('الدروس', 'الدروس'), value: `${r.read}/${LESSONS.length}`, wide: true },
+          { act: 'rules', ic: 'bulb', c: '#c98a12', title: L('القواعد الذهبية', 'القواعد الذهبية'), value: RULES.reduce((n, d) => n + d.cards.length, 0), wide: true },
+          { act: 'lessons', ic: 'book', c: '#0e6b4a', title: L('الدروس', 'الدروس'), value: `${r.read}/${LESSONS.length}` },
           { act: 'signs', ic: 'sign', c: '#d94449', title: L('علامات المرور', 'إشارات المرور'), value: SIGNS.signs.length },
-          { act: 'signs-quiz', ic: 'bolt', c: '#8e5bd0', title: L('امتحان سريع', 'اختبار سريع'), value: signsBest != null ? `${signsBest}/${CONFIG.signsQuizLength}` : '' },
+          { act: 'signs-quiz', ic: 'bolt', c: '#8e5bd0', title: L('امتحان سريع', 'اختبار سريع'), value: signsBest != null ? `${signsBest}/${CONFIG.signsQuizLength}` : '', wide: true },
         ],
+      },
+      drive: {
+        title: L('السوق', 'القيادة'), ic: 'car', sub: `${driveStars()}/${DRIVE_LEVELS().length * 3} ★`,
+        cards: DRIVE_LEVELS().map((lv, i) => ({ act: 'drive', id: lv.id, ic: lv.ic, c: lv.c, title: lv.title, value: '★'.repeat(P.get('drive.best', {})[lv.id] || 0) || '', wide: i === 0 })),
       },
       me: {
         title: L('ديالي', 'حسابي'), ic: 'user', sub: mistakes ? `${mistakes} ${L('غلط', 'خطأ')}` : r.label,
@@ -960,6 +974,8 @@
           <button class="btn btn-gold btn-block" data-act="open-series" data-id="${esc(nx.id)}">${icon('play', 18, 2.2)} ${nxBest != null ? L('عاود', 'أعد') : L('ابدا', 'ابدأ')}</button>
         </div>
 
+        ${ruleOfDay()}
+
         <button class="card ready-card s-${r.key}" data-act="profile">
           ${ring(r.value, { size: 'sm' })}
           <span class="grow">
@@ -980,7 +996,7 @@
         ${largeTitle(h.title)}
         <div class="hub-grid">
           ${h.cards.map((c) => `
-            <button class="hub-card ${c.wide ? 'wide' : ''}" style="--c:${c.c}" data-act="${c.act}">
+            <button class="hub-card ${c.wide ? 'wide' : ''}" style="--c:${c.c}" data-act="${c.act}" ${c.id ? `data-id="${c.id}"` : ''}>
               <span class="hub-ico">${icon(c.ic, 24, 2)}</span>
               <span class="hub-bg" aria-hidden="true">${icon(c.ic, 120, 1.4)}</span>
               <b>${c.title}</b>
@@ -988,6 +1004,97 @@
             </button>`).join('')}
         </div>
       </section>`;
+  }
+
+  /* ---------------- Golden rules: one short rule per card, swipe like the review ---------------- */
+  const deckFor = (topic) => RULES.find((d) => d.topics.includes(topic) || (topic?.startsWith('sign:') && d.id === 'signs'));
+  const signsRow = (ids) => (ids?.length ? `<div class="rule-signs">${ids.map(getSign).filter(Boolean).map((s) => `<span class="sign-svg">${s.svg}</span>`).join('')}</div>` : '');
+
+  function ruleOfDay() {
+    const all = RULES.flatMap((d) => d.cards.map((c, i) => ({ d, c, i })));
+    if (!all.length) return '';
+    const { d, c, i } = all[Math.floor(Date.now() / 864e5) % all.length];
+    return `
+      <button class="card rule-today" style="--c:${d.color}" data-act="rule-deck" data-id="${d.id}" data-pos="${i}">
+        <span class="hub-ico">${icon('bulb', 22, 2)}</span>
+        <span class="grow"><small>${L('قاعدة اليوم', 'قاعدة اليوم')} · ${esc(d.title)}</small><b>${esc(c.title)}</b><span>${esc(c.rule)}</span></span>
+      </button>`;
+  }
+
+  function viewRules() {
+    return `
+      ${nav(L('القواعد الذهبية', 'القواعد الذهبية'), { collapsible: true })}
+      <section class="page">
+        ${largeTitle(L('القواعد الذهبية', 'القواعد الذهبية'))}
+        <div class="hub-grid">
+          ${RULES.map((d, i) => `
+            <button class="hub-card ${i === 0 ? 'wide' : ''}" style="--c:${d.color}" data-act="rule-deck" data-id="${d.id}">
+              <span class="hub-ico">${icon(d.icon, 24, 2)}</span>
+              <span class="hub-bg" aria-hidden="true">${icon(d.icon, 120, 1.4)}</span>
+              <b>${esc(d.title)}</b>
+              <span class="hub-val"><bdi>${d.cards.length}</bdi></span>
+            </button>`).join('')}
+        </div>
+      </section>`;
+  }
+
+  function viewRuleDeck() {
+    const d = RULES.find((x) => x.id === state.id);
+    const { list, pos } = state;
+    const c = d.cards[list[pos]];
+    return `
+      ${nav(esc(d.title), { cls: 'solid' })}
+      <section class="page">
+        <div class="deck rule-card" id="deck" style="--c:${d.color}">
+          <div class="rule-top"><span class="hub-ico">${icon(d.icon, 20, 2)}</span><span class="rule-n"><bdi>${pos + 1} / ${list.length}</bdi></span></div>
+          ${c.big ? `<div class="rule-big"><b><bdi>${esc(c.big)}</bdi></b><small>${esc(c.unit || '')}</small></div>` : ''}
+          ${signsRow(c.signs)}
+          <h2>${esc(c.title)}</h2>
+          <p class="rule-text">${esc(c.rule)}</p>
+          ${c.trick ? `<div class="rule-trick">${icon('bulb', 20, 2)}<span><b>${L('حيلة', 'طريقة للحفظ')}</b>${esc(c.trick)}</span></div>` : ''}
+        </div>
+      </section>
+      <div class="bottom-bar">
+        <div class="pager">
+          <button class="round-btn" data-act="review-step" data-d="-1" aria-label="${L('اللي قبل', 'السابق')}" ${pos === 0 ? 'disabled' : ''}>${icon('back', 22, 2.4)}</button>
+          <div class="dots">${list.map((_, k) => `<i class="${k === pos ? 'on' : ''}"></i>`).join('')}</div>
+          <button class="round-btn" data-act="review-step" data-d="1" aria-label="${L('اللي من بعد', 'التالي')}" ${pos === list.length - 1 ? 'disabled' : ''}>${icon('fwd', 22, 2.4)}</button>
+        </div>
+      </div>`;
+  }
+
+  /* ---------------- السوق: small games for the practical test (js/drive.js) ---------------- */
+  const DRIVE_LEVELS = () => [
+    { id: 'creneau', ic: 'car', c: '#3e5ba8', title: L('الكرينو', 'الركن الموازي'), goal: L('دخل باللور بين جوج طوموبيلات.', 'ادخل إلى الخلف بين سيارتين.') },
+    { id: 'bay', ic: 'flag', c: '#1b8a8f', title: L('البلاصة باللور', 'الركن العمودي'), goal: L('دخل باللور للبلاصة الخاوية.', 'ادخل إلى الخلف في المكان الفارغ.') },
+    { id: 'hill', ic: 'motion', c: '#cf6a43', title: L('الطلعة', 'الانطلاق في العقبة'), goal: L('طلع بلا ما تطفا ولا ترجع اللور.', 'اصعد دون أن يتوقف المحرك أو ترجع إلى الخلف.') },
+  ];
+  const driveStars = () => Object.values(P.get('drive.best', {})).reduce((a, b) => a + b, 0);
+
+  function viewDrivePlay() {
+    const lv = DRIVE_LEVELS().find((x) => x.id === state.id);
+    return `
+      ${nav(esc(lv.title), { cls: 'solid' })}
+      <section class="page drive-page">
+        <p class="drive-goal">${icon('flag', 16, 2.4)} ${esc(lv.goal)}</p>
+        <div class="game" id="game"></div>
+      </section>`;
+  }
+
+  function mountGame() {
+    const el = document.getElementById('game');
+    if (!el || !window.DriveGame) return;
+    const levels = DRIVE_LEVELS();
+    const i = levels.findIndex((x) => x.id === state.id);
+    game = window.DriveGame.mount(el, state.id, {
+      L,
+      icon,
+      onWin(stars) {
+        const best = P.get('drive.best', {});
+        if ((best[state.id] || 0) < stars) { best[state.id] = stars; P.set('drive.best', best); }
+      },
+      next: levels[i + 1] ? () => go({ screen: 'drive-play', id: levels[i + 1].id }, true) : null,
+    });
   }
 
   /* ---------------- Profile: create / edit ---------------- */
@@ -1237,6 +1344,7 @@
   }
 
   function feedbackCard(q, res, { review = false } = {}) {
+    const deck = !res.ok && deckFor(q.topic);
     const late = res.timedOut && !res.chosen.length;
     const cls = res.ok ? 'ok' : late ? 'time' : 'bad';
     const head = res.ok ? L('صحيح', 'صحيح') : late ? L('سالا الوقت', 'انتهى الوقت') : L('غالط', 'خطأ');
@@ -1245,6 +1353,7 @@
       <div class="card feedback ${cls}">
         <div class="feedback-head">${badge(res.ok ? 'check' : late ? 'clock' : 'close')}<div><b>${head}</b><small>${yours}${L('الصحيح', 'الصحيح')}: ${q.correct.join(' و ')}</small></div></div>
         ${q.explanation ? `<p>${esc(q.explanation)}</p>` : ''}
+        ${deck ? `<button class="btn btn-tinted btn-sm rule-link" data-act="rule-deck" data-id="${deck.id}">${icon('bulb', 16, 2.2)} ${L('القاعدة الذهبية', 'القاعدة الذهبية')}</button>` : ''}
       </div>`;
   }
 
@@ -1415,9 +1524,10 @@
       </div>`;
   }
 
+  const DECKS = ['review', 'rule-deck'];
   function reviewStep(d) {
     const to = state.pos + d;
-    if (state.screen !== 'review' || to < 0 || to >= state.list.length) return false;
+    if (!DECKS.includes(state.screen) || to < 0 || to >= state.list.length) return false;
     state.pos = to;
     render(d > 0 ? 'step' : 'step-back');
     return true;
@@ -1428,7 +1538,7 @@
   let dragged = false;
   app.addEventListener('pointerdown', (e) => {
     const deck = e.target.closest('#deck');
-    if (!deck || state.screen !== 'review' || e.button > 0) return;
+    if (!deck || !DECKS.includes(state.screen) || e.button > 0) return;
     if (e.pointerType === 'mouse') e.preventDefault();
     drag = { x: e.clientX, y: e.clientY, deck, id: e.pointerId, on: false, dx: 0 };
   });
@@ -1779,6 +1889,9 @@
       case 'back': back(); break;
       case 'home': goHome(); break;
       case 'hub': go({ screen: 'hub', id }); break;
+      case 'rules': go({ screen: 'rules' }); break;
+      case 'rule-deck': { const d = RULES.find((x) => x.id === id); if (d) go({ screen: 'rule-deck', id, list: d.cards.map((_, k) => k), pos: Number(el.dataset.pos) || 0 }); break; }
+      case 'drive': go({ screen: 'drive-play', id }); break;
       case 'tests': go({ screen: 'tests' }); break;
       case 'sign-series': go({ screen: 'sign-series' }); break;
       case 'lessons': go({ screen: 'lessons' }); break;
@@ -1881,7 +1994,7 @@
       const opt = state.items[state.index].options[Number(e.key) - 1];
       if (/^[1-4]$/.test(e.key) && opt) { pickSign(opt); e.preventDefault(); }
       else if (e.key === 'Enter' && state.picked) { nextSign(); e.preventDefault(); }
-    } else if (state.screen === 'review') {
+    } else if (DECKS.includes(state.screen)) {
       if (e.key === 'ArrowLeft') { reviewStep(1); e.preventDefault(); }
       else if (e.key === 'ArrowRight') { reviewStep(-1); e.preventDefault(); }
     }
