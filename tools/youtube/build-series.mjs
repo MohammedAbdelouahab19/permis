@@ -235,6 +235,27 @@ console.log(`look-alike pairs inside a series: ${mix.reduce((s, b) => s + b.redu
   + `max from one video: ${Math.max(...mix.map((b) => Math.max(...[...Map.groupBy(b, (x) => x.key).values()].map((l) => l.length))))}, `
   + `questions used twice: ${[...uses.values()].filter((n) => n > 1).length}`);
 
+/* ---- sign series: only the "signs" category (signs and road situations), SIZE questions each ----
+ * Dealt like the mixed series, then the short ones are filled with sign questions used once already. */
+const signPool = shuffle(kept.filter((x) => x.q.topic === 'signs'));
+const NS = Math.ceil(signPool.length / SIZE);
+const sbins = Array.from({ length: NS }, () => []);
+signPool.forEach((x, i) => sbins[i % NS].push(x));
+const suses = new Map(signPool.map((x) => [x.id, 1]));
+for (const bin of sbins) {
+  while (bin.length < SIZE) {
+    const pick = shuffle(signPool.filter((x) => !bin.includes(x) && !x.q.doubt && !bin.some((y) => alike(x, y))))
+      .sort((p, q) => suses.get(p.id) - suses.get(q.id))[0];
+    if (!pick) throw new Error('cannot fill a sign series');
+    suses.set(pick.id, suses.get(pick.id) + 1); bin.push(pick);
+  }
+}
+const signSeries = sbins.map((bin, k) => {
+  const ids = shuffle(bin.slice()).map((x) => x.id);
+  return { id: `sg${String(k + 1).padStart(2, '0')}-${hash([...ids].sort().join())}`, title: `سلسلة العلامات ${k + 1}`, questions: ids };
+});
+console.log(`${signSeries.length} sign series of ${SIZE} from ${signPool.length} sign questions, used twice: ${[...suses.values()].filter((n) => n > 1).length}`);
+
 /* ---- write ---- */
 const per = {}; kept.forEach((x) => { per[x.q.topic] = (per[x.q.topic] || 0) + 1; });
 console.log(`${vids.length} videos, ${all.length} questions read, ${dups.length} duplicates removed -> ${kept.length} questions`);
@@ -257,8 +278,8 @@ const questions = kept.map(({ q, id, i, key, jpg }) => {
     answers: q.answers.map((text, k) => ({ n: k + 1, text })), correct: [...q.correct].sort(), explanation: q.explanation, topic: q.topic,
   };
 });
-const data = { version: 2, passMark: 32, examSize: SIZE, categories: CATEGORIES.map(([id, title, fr]) => ({ id, title, fr })), videos: vids, questions, series };
+const data = { version: 2, passMark: 32, examSize: SIZE, categories: CATEGORIES.map(([id, title, fr]) => ({ id, title, fr })), videos: vids, questions, series, signSeries };
 fs.writeFileSync(`${APP}/data/series.json`, JSON.stringify(data, null, 1));
 fs.writeFileSync(`${APP}/data/series.js`, '// AUTO-GENERATED from series.json by tools/youtube/build-series.mjs - do not edit by hand\n'
   + `window.PERMIS_DATA = ${JSON.stringify(data)};\n`);
-console.log(`${questions.length} questions, ${series.length} series written`);
+console.log(`${questions.length} questions, ${series.length} series, ${signSeries.length} sign series written`);
