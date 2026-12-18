@@ -2,10 +2,10 @@
  * - Pictures, signs and audio (assets/): taken from the cache first, kept until the app removes them.
  *   They are saved the first time they are shown, or all at once from the settings ("download").
  * - The app itself (html, css, js, data): from the network first so updates arrive, the cache when offline. */
-const SHELL = 'permis-shell-v15';
+const SHELL = 'permis-shell-v16';
 const MEDIA = 'permis-media-v1';
-const CORE = ['./', 'index.html', 'manifest.webmanifest', 'css/styles.css?v=15', 'js/app.js?v=15',
-  'data/series.js?v=15', 'data/signs.js?v=15', 'data/lessons.js?v=15'];
+const CORE = ['./', 'index.html', 'manifest.webmanifest', 'css/styles.css?v=16', 'js/app.js?v=16',
+  'data/series.js?v=16', 'data/signs.js?v=16', 'data/lessons.js?v=16'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

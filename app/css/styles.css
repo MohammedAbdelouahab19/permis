@@ -551,3 +551,34 @@ button.row:active, a.row:active { background: var(--fill-2); transition: none; }
 .q-media img { cursor: zoom-in; }
 @keyframes pop-in { from { opacity: 0; transform: scale(.94); } }
 :root[data-motion="soft"] .q-media img, :root[data-motion="soft"] .sign-hero .sign-svg, :root[data-motion="soft"] .app-icon, :root[data-motion="soft"] .avatar.xl { animation: none; }
+
+/* ===== Home doors and their pages: big colored buttons ===== */
+.hub-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.hub-tile {
+  --c: var(--tint); position: relative; overflow: hidden; border-radius: 20px; padding: 14px 12px 12px; min-height: 124px;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 2px; text-align: start;
+  background: var(--c); color: #fff; box-shadow: 0 10px 24px color-mix(in srgb, var(--c) 30%, transparent);
+  transition: transform .25s var(--pop);
+}
+.hub-tile::before { content: ""; position: absolute; inset-inline-end: -26px; top: -26px; width: 84px; height: 84px; border-radius: 50%; background: rgba(255, 255, 255, .14); }
+.hub-tile .hub-ico { position: absolute; top: 12px; inset-inline-start: 12px; }
+.hub-tile b { font-size: 17px; font-weight: 700; line-height: 1.25; }
+.hub-tile small { font-size: 12px; opacity: .85; line-height: 1.3; }
+.hub-tile:active, .hub-card:active { transform: scale(.95); }
+.hub-ico { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: rgba(255, 255, 255, .2); }
+
+.hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hub-card {
+  --c: var(--tint); position: relative; overflow: hidden; border-radius: 22px; padding: 16px; min-height: 150px;
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 4px; text-align: start;
+  background: var(--c); color: #fff; box-shadow: 0 12px 28px color-mix(in srgb, var(--c) 30%, transparent);
+  transition: transform .25s var(--pop); animation: pop-in .5s var(--pop) both;
+}
+.hub-card.wide { grid-column: 1 / -1; min-height: 140px; }
+.hub-card:nth-child(2) { animation-delay: .05s; } .hub-card:nth-child(3) { animation-delay: .1s; }
+.hub-card .hub-ico { position: absolute; top: 16px; inset-inline-start: 16px; }
+.hub-bg { position: absolute; inset-inline-end: -22px; bottom: -26px; opacity: .14; pointer-events: none; }
+.hub-card b { font-size: 19px; font-weight: 700; line-height: 1.25; position: relative; }
+.hub-val { position: absolute; top: 18px; inset-inline-end: 16px; display: inline-flex; align-items: center; gap: 4px;
+  font-size: 15px; font-weight: 700; padding: 4px 11px; border-radius: 99px; background: rgba(255, 255, 255, .22); unicode-bidi: isolate; white-space: nowrap; }
+:root[data-motion="soft"] .hub-card { animation: none; }
