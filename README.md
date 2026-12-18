@@ -132,7 +132,7 @@ F l-app: "الامتحانات" fiha les séries + "حسب نوع السؤال" 
 | `P` (clés `permis.p.<id>.*`) | box/table wa7ed l kol profil (Hive / sqflite) |
 | `readiness()`, `topicStats()`, `buildCustom()` | service Dart pur (testable) |
 | state dyal quiz f `app.js` | `ChangeNotifier` / Riverpod / Bloc |
-| `VIEWS` (welcome, home, tests, sign-series, intro, quiz, results, review, lessons, lesson, signs, sign-group, sign, signs-quiz, signs-result, mistakes, settings, profile, profiles, profile-form) | Widgets (screens, Cupertino) + `Navigator` |
+| `VIEWS` (welcome, home, hub, tests, sign-series, intro, quiz, results, review, lessons, lesson, signs, sign-group, sign, signs-quiz, signs-result, mistakes, settings, profile, profiles, profile-form) | Widgets (screens, Cupertino) + `Navigator` |
 | `Voice` (mp3 mn Gemini, sinon speechSynthesis) | `just_audio` + `flutter_tts` |
 | `L()` (darija / arabic) | `intl` + fichiers `.arb` |
 | `sw.js` (cache offline) | assets f l-app (déjà offline) |

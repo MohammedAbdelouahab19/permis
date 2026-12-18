@@ -116,7 +116,6 @@
   const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
   const pct = (x) => Math.round(x * 100);
-  const ytLink = (youtubeId, sec) => `https://www.youtube.com/watch?v=${youtubeId}&t=${Math.max(0, sec)}s`;
   const getSign = (id) => SIGNS.signs.find((s) => s.id === id);
   const getGroup = (id) => SIGNS.groups.find((g) => g.id === id);
   const getLesson = (id) => LESSONS.find((l) => l.id === id);
@@ -212,8 +211,7 @@
   applyTheme(Store.get('theme', 'light'));
 
   /* ---------------- Question bank (series questions + generated sign questions) ---------------- */
-  const VIDEOS = Object.fromEntries((DATA.videos || []).map((v) => [v.key, v]));
-  const QBANK = (DATA.questions || []).map((q) => ({ ...q, uid: `q:${q.id}`, youtubeId: VIDEOS[q.video]?.youtubeId }));
+  const QBANK = (DATA.questions || []).map((q) => ({ ...q, uid: `q:${q.id}` }));
   const QBY = Object.fromEntries(QBANK.map((q) => [q.id, q]));
   const toSeries = (kind) => (s, i) => ({ ...s, kind, num: i + 1, qs: s.questions.map((id) => QBY[id]).filter(Boolean) });
   const SERIES = (DATA.series || []).map(toSeries('mixed'));
@@ -755,6 +753,7 @@
   const VIEWS = {
     welcome: viewWelcome,
     home: viewHome,
+    hub: viewHub,
     tests: viewTests,
     'sign-series': viewSignSeries,
     intro: viewIntro,
@@ -888,15 +887,48 @@
   }
 
   /* ---------------- Home ---------------- */
-  function viewHome() {
-    const me = activeProfile();
+  // The three doors of the app. Each one opens a page of big colored cards.
+  const HUB_COLORS = { exams: '#0e6b4a', learn: '#c98a12', me: '#cf6a43' };
+  function hubs() {
     const r = readiness();
     const m = mistakeQuestions();
     const mistakes = m.questions.length + m.signs.length;
+    const signsBest = P.get('signs.best', null);
+    return {
+      exams: {
+        title: L('الامتحانات', 'الامتحانات'), ic: 'tests', sub: `${SERIES.length + SIGN_SERIES.length} ${L('سلسلة', 'سلسلة')}`,
+        cards: [
+          { act: 'tests', ic: 'tests', c: '#0e6b4a', title: L('السلاسل', 'السلاسل'), value: SERIES.length, wide: true },
+          { act: 'sign-series', ic: 'sign', c: '#1b8a8f', title: L('سلاسل العلامات', 'سلاسل الإشارات'), value: SIGN_SERIES.length },
+          { act: 'custom', ic: 'target', c: '#cf6a43', title: L('امتحان على قدك', 'امتحان على مقاسك'), value: r.weak.length || '' },
+        ],
+      },
+      learn: {
+        title: L('التعلم', 'التعلّم'), ic: 'book', sub: `${r.read}/${LESSONS.length} ${L('دروس', 'دروس')}`,
+        cards: [
+          { act: 'lessons', ic: 'book', c: '#c98a12', title: L('الدروس', 'الدروس'), value: `${r.read}/${LESSONS.length}`, wide: true },
+          { act: 'signs', ic: 'sign', c: '#d94449', title: L('علامات المرور', 'إشارات المرور'), value: SIGNS.signs.length },
+          { act: 'signs-quiz', ic: 'bolt', c: '#8e5bd0', title: L('امتحان سريع', 'اختبار سريع'), value: signsBest != null ? `${signsBest}/${CONFIG.signsQuizLength}` : '' },
+        ],
+      },
+      me: {
+        title: L('ديالي', 'حسابي'), ic: 'user', sub: mistakes ? `${mistakes} ${L('غلط', 'خطأ')}` : r.label,
+        cards: [
+          { act: 'profile', ic: 'chart', c: '#cf6a43', title: L('التحليل ديالي', 'تحليلي'), value: `${r.value}%`, wide: true },
+          { act: 'mistakes', ic: 'redo', c: '#3e5ba8', title: L('أخطائي', 'أخطائي'), value: mistakes || '' },
+          { act: 'profiles', ic: 'users', c: '#1b8a8f', title: L('الملفات', 'الملفات'), value: profiles().length },
+        ],
+      },
+    };
+  }
+
+  function viewHome() {
+    const me = activeProfile();
+    const r = readiness();
     const nx = nextSeries();
     const nxBest = P.get(`stats.${nx.id}.exam`, null)?.best;
     const date = new Date().toLocaleDateString('ar-MA', { weekday: 'long', day: 'numeric', month: 'long' });
-    const signsBest = P.get('signs.best', null);
+    const H = hubs();
 
     return `
       ${nav(L('الرئيسية', 'الرئيسية'), {
@@ -910,14 +942,14 @@
           ${largeTitle(L(`مرحبا، ${esc(me.name)}`, `مرحبًا، ${esc(me.name)}`))}
         </div>
 
-        <button class="card ready-card s-${r.key}" data-act="profile">
-          ${ring(r.value, { size: 'sm' })}
-          <span class="grow">
-            <span class="ready-top"><b>${L('الجاهزية', 'الجاهزية')}</b>${statusPill(r)}</span>
-            <p>${esc(r.text)}</p>
-          </span>
-          <span class="chev">${icon('fwd', 18, 2.4)}</span>
-        </button>
+        <nav class="hub-tiles">
+          ${Object.entries(H).map(([id, h]) => `
+            <button class="hub-tile" style="--c:${HUB_COLORS[id]}" data-act="hub" data-id="${id}">
+              <span class="hub-ico">${icon(h.ic, 26, 2)}</span>
+              <b>${h.title}</b>
+              <small>${esc(h.sub)}</small>
+            </button>`).join('')}
+        </nav>
 
         <div class="card next-card hero-card">
           <div class="next-top">
@@ -928,22 +960,33 @@
           <button class="btn btn-gold btn-block" data-act="open-series" data-id="${esc(nx.id)}">${icon('play', 18, 2.2)} ${nxBest != null ? L('عاود', 'أعد') : L('ابدا', 'ابدأ')}</button>
         </div>
 
-        ${section(L('الامتحانات', 'الامتحانات'), group(`
-          ${row({ act: 'tests', ic: 'tests', color: 'var(--tint)', title: L('السلاسل', 'السلاسل'), value: SERIES.length })}
-          ${row({ act: 'sign-series', ic: 'sign', color: 'var(--gold)', title: L('سلاسل العلامات', 'سلاسل الإشارات'), value: SIGN_SERIES.length })}
-          ${row({ act: 'custom', ic: 'target', color: 'var(--terracotta)', title: L('امتحان على قدك', 'امتحان على مقاسك'), value: r.weak.length || null })}
-        `, 'icons'))}
+        <button class="card ready-card s-${r.key}" data-act="profile">
+          ${ring(r.value, { size: 'sm' })}
+          <span class="grow">
+            <span class="ready-top"><b>${L('الجاهزية', 'الجاهزية')}</b>${statusPill(r)}</span>
+            <p>${esc(r.text)}</p>
+          </span>
+          <span class="chev">${icon('fwd', 18, 2.4)}</span>
+        </button>
+      </section>`;
+  }
 
-        ${section(L('التعلم', 'التعلّم'), group(`
-          ${row({ act: 'lessons', ic: 'book', color: 'var(--teal)', title: L('الدروس', 'الدروس'), value: `${r.read}/${LESSONS.length}` })}
-          ${row({ act: 'signs', ic: 'sign', color: 'var(--red)', title: L('علامات المرور', 'إشارات المرور'), value: SIGNS.signs.length })}
-          ${row({ act: 'signs-quiz', ic: 'bolt', color: 'var(--purple)', title: L('امتحان العلامات السريع', 'اختبار الإشارات السريع'), value: signsBest != null ? `${signsBest}/${CONFIG.signsQuizLength}` : null })}
-        `, 'icons'))}
-
-        ${section(L('ديالي', 'حسابي'), group(`
-          ${row({ act: 'mistakes', ic: 'redo', color: 'var(--indigo)', title: L('أخطائي', 'أخطائي'), value: mistakes || null })}
-          ${row({ act: 'profile', ic: 'chart', color: 'var(--green)', title: L('التحليل ديالي', 'تحليلي') })}
-        `, 'icons'))}
+  // A door: big colored cards, the first one across the whole width.
+  function viewHub() {
+    const h = hubs()[state.id];
+    return `
+      ${nav(h.title, { collapsible: true })}
+      <section class="page">
+        ${largeTitle(h.title)}
+        <div class="hub-grid">
+          ${h.cards.map((c) => `
+            <button class="hub-card ${c.wide ? 'wide' : ''}" style="--c:${c.c}" data-act="${c.act}">
+              <span class="hub-ico">${icon(c.ic, 24, 2)}</span>
+              <span class="hub-bg" aria-hidden="true">${icon(c.ic, 120, 1.4)}</span>
+              <b>${c.title}</b>
+              ${c.value !== '' && c.value != null ? `<span class="hub-val"><bdi>${c.value}</bdi></span>` : ''}
+            </button>`).join('')}
+        </div>
       </section>`;
   }
 
@@ -1186,7 +1229,6 @@
   }
 
   const topicTag = (q) => `<span class="q-topic">${esc(getTopic(q.topic)?.title || '')}</span>`;
-  const videoBtn = (q) => (q.youtubeId ? `<a class="btn btn-plain" href="${ytLink(q.youtubeId, q.answerTimeSec)}" target="_blank" rel="noopener">${icon('play', 16, 2)} ${L('الشرح فالفيديو', 'الشرح بالفيديو')}</a>` : '');
   const speakerBtn = () => `<button class="nav-icon ${Voice.on() ? '' : 'off'} ${Voice.speaking ? 'speaking' : ''}" id="speaker" data-act="voice-toggle" aria-label="${L('الصوت', 'الصوت')}" ${Voice.available() ? '' : 'hidden'}>${icon(Voice.on() ? 'sound' : 'mute', 24, 1.9)}</button>`;
 
   function paintSpeaker() {
@@ -1203,7 +1245,6 @@
       <div class="card feedback ${cls}">
         <div class="feedback-head">${badge(res.ok ? 'check' : late ? 'clock' : 'close')}<div><b>${head}</b><small>${yours}${L('الصحيح', 'الصحيح')}: ${q.correct.join(' و ')}</small></div></div>
         ${q.explanation ? `<p>${esc(q.explanation)}</p>` : ''}
-        ${videoBtn(q)}
       </div>`;
   }
 
@@ -1737,6 +1778,7 @@
     switch (act) {
       case 'back': back(); break;
       case 'home': goHome(); break;
+      case 'hub': go({ screen: 'hub', id }); break;
       case 'tests': go({ screen: 'tests' }); break;
       case 'sign-series': go({ screen: 'sign-series' }); break;
       case 'lessons': go({ screen: 'lessons' }); break;
