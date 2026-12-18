@@ -20,7 +20,7 @@ app/
   data/series.js      généré mn series.json (bach l-app tkhdem b file://)
   data/signs.js       les plaques (52 علامة) mrsoumin b SVG + groupes (خطر، منع، إجبار...)
   data/lessons.js     les cours (9 دروس) b blocks: p / h / list / tip / warn / signs
-  assets/video1/      tsawer dyal kol so2al (q01.jpg ... q20.jpg)
+  assets/videos/      tsawer dyal les questions (dossier l kol vidéo: q01.jpg, q02.jpg...)
   tools/build-data.ps1  y3awed ygénéré series.js + "video N/questions video N.txt"
   tools/serve.ps1       serveur local sghir (bla Node/Python)
 ```
@@ -54,32 +54,48 @@ powershell -ExecutionPolicy Bypass -File app\tools\build-data.ps1
 - **امتحان العلامات**: 10 3alamat 3achwa2iya, 4 ikhtiyarat (ola ghir groupe wa7ed).
 - **أخطائي**: les questions w les plaques li ghlatti fihom, b bouton "راجع".
 - **الملف (Profil)**: f l-awel l-user kaysawb profil (smiya + icône). Momkin bzaf dyal les profils f nafs l-telephone, kol wa7ed b les résultats dyalo.
-- **Dashboard dyal l-profil**: نقاط + المستوى, الجاهزية للامتحان (%) + statut (ما بديتيش / مازال بعيد / فالطريق / قريب توجد / واجد للامتحان), "شنو خاصك باش تنجح", graphique dyal les examens, نقاط الضعف, w mastery dyal kol mawdou3 (مواضيع الامتحان + أنواع العلامات).
+- **Dashboard dyal l-profil**: نقاط + المستوى, الجاهزية للامتحان (%) + statut + ch7al mn catégorie مزيان / متوسط / عيان / باقي, "شنو خاصك تريقل", graphique dyal les examens, نقاط الضعف, w mastery dyal kol mawdou3 (مواضيع الامتحان + أنواع العلامات).
 - **امتحان مخصص**: 20 so2al mkhtarin 3la 7sab l-a5ta2 w l-mawadi3 d3ifa w les questions jdad (fih 7ta les plaques).
 - Back dyal navigateur/telephone khdam (history).
 
 ### Kifach kat7seb الجاهزية
 - Kol jawab kayt2ajjel (`items`: a5er 5 dyal l-mo7awalat l kol so2al/3alama). Mastery = moyenne dyal a5er 3.
-- `knowledge` = moyenne dyal mastery 3la ga3 les questions + les plaques (li ma jarrbtich = 0).
-- Score = 50% moyenne dyal a5er 5 examens b l-wa9t + 40% knowledge + 10% dorouss. Bla examen, score max 60%.
-- **واجد** ghir ila: ≥ 3 examens, najja7 f 2 men a5er 3, moyenne ≥ 80%, knowledge ≥ 70%, w 7ta mawdou3 dyal l-imti7an ta7t 70%.
-- Kol so2al f `series.json` 3ndo `topic`: priority, signs, speed, infractions, driver, vehicle.
+- Kol catégorie (11 dyal les questions + 6 dyal les plaques) 3ndha niveau (`topicLevel()`): ما جربتيش / عاد بديتي / عيان (<50%) / متوسط (<80%) / مزيان (≥80%) / ممتاز (≥90%).
+  "مزيان" khassha ness dyal les questions dyal l-catégorie mjarrbin (`enoughRatio`, 3la l-a9al `enoughMin`), machi ghir jawab wa7ed.
+- % = moyenne dyal les catégories (mastery × ch7al jarrbti mn l-catégorie).
+- **راك مزيان، واجد** ghir ila ga3 les catégories مزيان/ممتاز, w moyenne dyal a5er 5 examens b l-wa9t (ila kaynin) ≥ 80%.
+- Statuts: ما بديتيش, عاد بديتي (< 30 so2al), باقي عيان (< 50%), متوسط (< 70%), غادي مزيان, قريب توجد, واجد. L-ma9souma "شنو خاصك تريقل" katsemmi les catégories d3ifa.
+- Kol so2al f `series.json` 3ndo `topic` (11 catégorie, chouf lte7t).
+
+### Les animations
+- `render('forward' | 'back')`: l-page l-9dima katkhrej w l-jdida katdkhel (RTL). `render('step')`: ghir l-contenu kayt7errek (so2al, dars, 3alama).
+- Bla `motion` f les réglages, kantb3o l-appareil (`prefers-reduced-motion` -> fade khfif). L-user y9der ybeddel mn الإعدادات > انيماسيون كاملة.
 
 Tlanci b Python 3la Mac: `python3 -m http.server 8080` men dossier `app/`.
 
-## Les questions (20 vidéos de la chaîne)
+## Les questions (1409 so2al mn 113 vidéo dyal la chaîne)
 
-Pipeline f `tools/youtube/` (Mac):
+Pipeline f `tools/youtube/` (Windows / Mac, khass Node + Chrome):
 
 ```bash
 cd tools/youtube && npm install
-node scrape.mjs list 20        # out/videos.json  (a5er 20 vidéo)
-node scrape.mjs transcripts    # out/transcripts/<id>.json
+node scrape.mjs list           # out/videos.json  (ga3 les vidéos)
+node scrape.mjs transcripts    # out/transcripts/<id>.json + .txt
+node scrape.mjs storyboards    # out/storyboards/<id>/  (tsawer sghar dyal l-aperçu, 320x180)
+node slides.mjs                # out/slides/<id>/  (slide l kol so2al + planches)
+# mn ba3d: curated/<id>.json, b les règles li f CURATE.md
+node build-series.mjs --check  # kay7seb w kay3ti out/review.json, bla ma yktb walo
+node build-series.mjs          # app/data/series.json + series.js + tsawer
 ```
-- `curated/<youtubeId>.json`: les questions mkhtarin men l-transcription (so2al, ajwiba, jawab s7i7, charh, **topic**).
-  `needsImage: true` = so2al khass bih tswira dyal l-video (kaytsenna l-fichier dyal l-video). `skip: true` = so2al m3awed f video okhra.
-- `python3 build-series.py` -> `app/data/series.json` + `series.js`: categories, questions, **séries dyal 40 so2al** (32 bach tnja7).
-- Tsawer: 7ett les MP4 (YouTube Studio → Télécharger) f `videos/` w dir `python3 attach-frames.py` mn ba3d `build-series.py`.
+- `curated/<youtubeId>.json`: les questions dyal kol vidéo. `doubt` = so2al khass chi wa7ed yt2akked mnno, `skip: true` = m7eyyed,
+  `photoOnly: true` = nkhelliw ghir l-photo (l-ktaba dyal slide katbeyyen l-jawab).
+- `build-series.mjs` kay7eyyed l-mkerrer (nafs l-photo + text 9rib + nafs l-jawab) w kaykhlli les id dyal les questions kima homa.
+- **Les séries** b7al l-imti7an l-7a9i9i: 40 so2al (32 bach tnja7), kol série fiha ga3 les catégories b nafs n-nisba dyal la banque
+  (~10 3alamat, 5 mokhalafat, 4-5 mécanique, 3-4 watha2i9...), mn 30+ vidéo, bla jouj as2ila kaychbhou l b3dhom, w l-mawdou3 ma kayt3awedch
+  mor b3dou. Kol so2al kayn f série wa7da 3la l-a9al. L-id dyal série fih hash dyal l-contenu (ila tbeddlat, l-best score l-9dim ma kayb9ach).
+- **Beddel tswira**: 7ett tswira jdida f `app/assets/videos/<vidéo>/qNN.jpg` b nafs smiya. Le script ma kaymss7ch fichier li kayn.
+- Tsawer l-7aliyin mo2a99atin: homa mn les vidéos dyal la chaîne (watermark) -> khasshom ytbeddlou ola l-idn dyal moul la chaîne 9bel publication.
+- Ma dakhlinch: les vidéos dyal bus, camion, moto, w l-vidéo dyal les plaques (dars, bla so2al).
 
 Categories (topic): priority, signs, speed, overtaking, parking, lights, infractions, driver, safety, vehicle, admin.
 F l-app: "الامتحانات" fiha les séries + "حسب نوع السؤال" (série dyal 40 so2al men nafs l-category) + stats f l-profil.

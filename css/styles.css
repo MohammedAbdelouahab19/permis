@@ -240,9 +240,8 @@ img { display: block; max-width: 100%; }
 }
 .lightbox img { max-height: 100%; border-radius: 8px; }
 
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
-}
+/* data-motion is set by app.js: device setting, or the switch in the app settings */
+:root[data-motion="soft"] *, :root[data-motion="soft"] *::before, :root[data-motion="soft"] *::after { transition: none !important; animation: none !important; }
 
 /* ===== Shared bits ===== */
 .ico { display: block; flex: none; }
@@ -670,3 +669,45 @@ body {
 .cat-meta { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
 .cat-card:active, .series-row:active { transform: scale(.99); }
 .q-media img { aspect-ratio: 16 / 9; object-fit: contain; object-position: center; background: #000; }
+
+/* ===== Motion (v5) ===== */
+.phone { position: relative; overflow-x: clip; }
+@media (min-width: 560px) { .phone { overflow: hidden; overflow: clip; } } /* clip keeps the sticky bars working */
+.page-out { position: absolute; inset-inline: 0; overflow: hidden; pointer-events: none; z-index: 4; will-change: transform; }
+.page-out > div { display: flex; flex-direction: column; }
+
+@keyframes ring-in { from { stroke-dashoffset: var(--len); } }
+@keyframes grow-in { from { width: 0; } }
+@keyframes bar-in { from { height: 0; } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(12px); } }
+.fill-in .ring .bar { --len: 264; animation: ring-in .9s .15s cubic-bezier(.22, 1, .36, 1) backwards; }
+.fill-in .score-ring .bar { --len: 440; animation: ring-in 1s .2s cubic-bezier(.22, 1, .36, 1) backwards; }
+.fill-in .m-track i, .fill-in .xp-track i { animation: grow-in .8s .15s cubic-bezier(.22, 1, .36, 1) backwards; }
+.fill-in .hbar i { animation: bar-in .7s .15s cubic-bezier(.22, 1, .36, 1) backwards; }
+.feedback { scroll-margin-bottom: 16px; }
+.answers + .feedback { animation: rise-in .3s cubic-bezier(.32, .72, 0, 1); }
+.lightbox { animation: rise-in .2s ease-out; }
+
+/* ===== Level per category (v5) ===== */
+.s-start { --rc: var(--muted); } .s-track { --rc: var(--brand-2); }
+.s-start .ring { --rc: var(--muted); } .s-track .ring { --rc: var(--brand-2); }
+.tally { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.tally span {
+  display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px;
+  font-size: 12.5px; font-weight: 700; color: var(--text); background: color-mix(in srgb, var(--tc) 12%, var(--surface));
+  border-bottom: 3px solid var(--tc);
+}
+.tally b { font-size: 20px; line-height: 1.3; font-weight: 800; }
+.tally .zero { opacity: .5; }
+.t-good { --tc: var(--ok); } .t-mid { --tc: var(--warn); } .t-weak { --tc: var(--bad); } .t-start { --tc: var(--muted); }
+.lvl-start { color: var(--muted); } i.lvl-start { background: var(--muted); }
+.needs .dot.lvl-weak { background: var(--bad); } .needs .dot.lvl-mid { background: var(--warn); }
+.needs .dot.lvl-start, .needs .dot.lvl-none { background: var(--muted); }
+.kpi span[class^="lvl-"] { font-weight: 800; }
+.kpi span.lvl-weak { color: var(--bad); } .kpi span.lvl-mid { color: #c77700; } .kpi span.lvl-good { color: var(--brand-2); } .kpi span.lvl-top { color: var(--ok); }
+:root[data-theme="dark"] .kpi span.lvl-mid { color: var(--warn); }
+.list-item small .m-val { font-size: 12.5px; }
+.q-topic {
+  align-self: flex-start; padding: 3px 11px; border-radius: 99px; font-size: 12.5px; font-weight: 800;
+  color: var(--brand-2); background: var(--brand-soft); margin-bottom: -6px;
+}

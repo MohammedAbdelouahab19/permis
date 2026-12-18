@@ -7,6 +7,7 @@
  *   P       -> per-profile storage ("permis.p.<id>.<key>")  => Flutter: one box per profile
  *   Stats   -> mastery / readiness computed from answers    => Flutter: a pure Dart service
  *   Nav     -> screen stack + browser history (back works)  => Flutter: Navigator
+ *   Motion  -> page push / question step animations         => Flutter: PageRouteBuilder
  *   Views   -> one render function per screen               => Flutter: one Widget per screen
  */
 (() => {
@@ -16,10 +17,14 @@
     secondsPerQuestion: 30, // exam mode timer
     passRatio: 0.8,         // 32/40 like the real exam (overridden by series.json passMark/examSize)
     examSize: 40,
-    coverageTarget: 200,    // questions+signs to have tried before "knowledge" counts fully
     signsQuizLength: 10,
     customExamLength: 20,
-    weakBelow: 0.7,         // a topic under 70% mastery is a weakness
+    weakBelow: 0.8,         // a category under 80% (the real pass mark) still needs work
+    judgeFrom: 3,           // answers needed in a category before calling it weak
+    enoughRatio: 0.5,       // share of a category to have tried before calling it good...
+    enoughMin: 5,           // ...at least this many (or all of it, for tiny categories)...
+    enoughMax: 30,          // ...and never more than this, however big the category is
+    levelFrom: 30,          // questions tried before giving an overall level
     xpPerLevel: 200,
   };
 
@@ -156,7 +161,7 @@
   const QBY = Object.fromEntries(QBANK.map((q) => [q.id, q]));
   const SERIES = (DATA.series || []).map((s) => ({ ...s, qs: s.questions.map((id) => QBY[id]).filter(Boolean) }));
   const getSeries = (id) => SERIES.find((s) => s.id === id);
-  const videoLabel = (keys) => keys.map((k) => VIDEOS[k]?.number).filter(Boolean).map((n) => 'س' + n).join('، ');
+  const videoLabel = (keys) => keys.map((k) => VIDEOS[k]).filter(Boolean).map((v) => v.label || (v.number ? 'س' + v.number : '')).filter(Boolean).join('، ');
 
   function signOptions(s) {
     const ok = (x) => x.id !== s.id && x.name !== s.name && !(s.family && x.family === s.family); // never two signs with the same meaning
@@ -205,14 +210,31 @@
   /* ---------------- Stats & readiness ---------------- */
   const itemMastery = (h) => (h && h.length ? avg(h.slice(-3)) : null);
 
+  // How good is the learner in one category? A good level needs enough questions tried, not one lucky answer.
+  const LEVEL_WORD = { none: 'ما جربتيش', start: 'عاد بديتي', weak: 'عيان', mid: 'متوسط', good: 'مزيان', top: 'ممتاز' };
+  function topicLevel(mastery, seen, total, enough) {
+    if (!seen) return 'none';
+    if (seen < Math.min(CONFIG.judgeFrom, total)) return 'start';
+    if (mastery < 0.5) return 'weak';
+    if (mastery < CONFIG.weakBelow) return 'mid';
+    if (seen < enough) return 'start';
+    return mastery < 0.9 ? 'good' : 'top';
+  }
+
   function topicStats() {
     const items = P.get('items', {});
     return ALL_TOPICS.map((t) => {
       const ms = t.uids.map((u) => itemMastery(items[u])).filter((m) => m != null);
-      return { ...t, seen: ms.length, total: t.uids.length, mastery: ms.length ? avg(ms) : null };
+      const total = t.uids.length;
+      const seen = ms.length;
+      const mastery = seen ? avg(ms) : null;
+      const enough = Math.min(total, CONFIG.enoughMax, Math.max(CONFIG.enoughMin, Math.ceil(total * CONFIG.enoughRatio)));
+      return { ...t, seen, total, mastery, enough, level: topicLevel(mastery, seen, total, enough) };
     });
   }
-  const weakTopics = (stats) => stats.filter((t) => t.mastery != null && t.mastery < CONFIG.weakBelow).sort((a, b) => a.mastery - b.mastery);
+  const isWeak = (t) => t.level === 'weak' || t.level === 'mid';
+  const isGood = (t) => t.level === 'good' || t.level === 'top';
+  const weakTopics = (stats) => stats.filter(isWeak).sort((a, b) => a.mastery - b.mastery);
 
   function streak() {
     const days = new Set(P.get('days', []));
@@ -224,82 +246,150 @@
   }
 
   const STATUS = {
-    new: { label: 'ما بديتيش', text: 'دوز أول امتحان باش نعرفو المستوى ديالك.' },
-    far: { label: 'مازال بعيد', text: 'خاصك تخدم بزاف: ابدا بالدروس والعلامات.' },
-    progress: { label: 'فالطريق', text: 'كتقدم مزيان، كمل على نقاط الضعف.' },
-    close: { label: 'قريب توجد', text: 'باقي ليك شوية! ركز على اللي تحت.' },
-    ready: { label: 'واجد للامتحان', text: 'المستوى ديالك كافي باش تنجح. بالتوفيق!' },
+    new: 'ما بديتيش', start: 'عاد بديتي', far: 'باقي عيان', progress: 'متوسط',
+    track: 'غادي مزيان', close: 'قريب توجد', ready: 'راك مزيان، واجد',
   };
+  const nQ = (n) => (n === 1 ? 'سؤال واحد' : n === 2 ? 'جوج أسئلة' : n <= 10 ? `${n} أسئلة` : `${n} سؤال`);
+  const names = (list, n = 3) => list.slice(0, n).map((t) => `«${t.title}»`).join('، ');
 
+  // The verdict comes from the categories: ready = a high score in every single one of them.
   function readiness() {
     const items = P.get('items', {});
-    const hist = P.get('history', []);
-    const exams = hist.filter((h) => h.mode === 'exam' && h.total >= 10);
+    const exams = P.get('history', []).filter((h) => h.mode === 'exam' && h.total >= 10);
     const last5 = exams.slice(-5);
     const examAvg = last5.length ? avg(last5.map((h) => h.score / h.total)) : null;
-    const passedLast3 = exams.slice(-3).filter((h) => h.score / h.total >= CONFIG.passRatio).length;
-    const seen = ALL_UIDS.filter((u) => items[u]).length;
-    const accuracy = seen ? avg(ALL_UIDS.filter((u) => items[u]).map((u) => itemMastery(items[u]))) : 0;
-    const target = Math.min(ALL_UIDS.length, CONFIG.coverageTarget);
-    const coverage = Math.min(1, seen / target);
-    const knowledge = accuracy * (0.5 + 0.5 * coverage); // accurate AND has practised enough questions
+    const tried = ALL_UIDS.filter((u) => items[u]);
+    const seen = tried.length;
+    const accuracy = seen ? avg(tried.map((u) => itemMastery(items[u]))) : 0;
     const read = P.get('lessons.read', []).filter((id) => getLesson(id)).length;
-    const lessonsPct = LESSONS.length ? read / LESSONS.length : 1;
+
     const stats = topicStats();
     const weak = weakTopics(stats);
-    const weakExam = weak.filter((t) => t.kind === 'exam');
+    const good = stats.filter(isGood);
+    const pending = stats.filter((t) => t.level === 'none' || t.level === 'start'); // not enough answers to judge yet
+    const value = pct(avg(stats.map((t) => (t.mastery ?? 0) * Math.min(1, t.seen / t.enough))));
+    const examsLow = examAvg != null && examAvg < CONFIG.passRatio;
 
-    const score = examAvg == null
-      ? Math.min(0.6, knowledge * 0.8 + lessonsPct * 0.2) // no exam yet: cap, an exam is needed to be "close"
-      : examAvg * 0.5 + knowledge * 0.4 + lessonsPct * 0.1;
-    const value = pct(score);
-
-    let key;
-    if (!seen && !exams.length) key = 'new';
-    else if (exams.length >= 3 && passedLast3 >= 2 && examAvg >= CONFIG.passRatio && knowledge >= 0.7 && !weakExam.length) key = 'ready';
-    else if (value >= 65) key = 'close';
-    else if (value >= 35) key = 'progress';
-    else key = 'far';
+    let key, text;
+    if (!seen) {
+      key = 'new'; text = 'دوز أول امتحان باش نعرفو النيفو ديالك.';
+    } else if (!weak.length && !pending.length && !examsLow) {
+      key = 'ready'; text = 'كتجاوب مزيان فكاع الكاتيجوريات، وتقدر تفوت البيرمي. بالتوفيق!';
+    } else if (seen < CONFIG.levelFrom) {
+      key = 'start'; text = `باقي ليك ${nQ(CONFIG.levelFrom - seen)} باش نعطيوك النيفو ديالك.`;
+    } else if (accuracy < 0.5) {
+      key = 'far'; text = `خاصك تخدم مزيان. بدا بالدروس${weak.length ? `، ومن بعد تدرب على ${names(weak)}` : ''}.`;
+    } else if (accuracy < 0.7) {
+      key = 'progress'; text = weak.length ? `كتقدم، ولكن باقي خاصك تركز على ${names(weak)}.` : 'كتقدم، كمل على باقي الكاتيجوريات.';
+    } else if (value >= 60 && weak.length <= 3) {
+      key = 'close';
+      text = weak.length ? `باقي ليك شوية! من الأحسن تريقل ${names(weak)} قبل ما تفوت البيرمي.`
+        : pending.length ? `باقي ليك شوية! كمل الأسئلة ديال ${names(pending)}.`
+        : `كاع الكاتيجوريات مزيانين. بقا ليك غير تطلع المعدل ديال الامتحانات لـ${pct(CONFIG.passRatio)}%.`;
+    } else {
+      key = 'track';
+      text = weak.length ? `كتجاوب مزيان. من الأحسن تريقل ${names(weak)}، وكمل الكاتيجوريات الآخرين.`
+        : 'كتجاوب مزيان. كمل باقي الكاتيجوريات باش نتأكدو من النيفو ديالك.';
+    }
 
     const needs = [];
-    if (exams.length < 3) needs.push({ text: `دوز ${3 - exams.length === 1 ? 'امتحان واحد كامل' : `${3 - exams.length} امتحانات كاملين`} بالوقت (وضع "امتحان").`, act: 'tests', btn: 'امتحان' });
-    if (examAvg != null && examAvg < CONFIG.passRatio) needs.push({ text: `طلع المعدل ديال آخر الامتحانات لـ${pct(CONFIG.passRatio)}% (دابا ${pct(examAvg)}%).`, act: 'custom', btn: 'امتحان مخصص' });
-    else if (exams.length >= 3 && passedLast3 < 2) needs.push({ text: 'نجح فـ2 من آخر 3 امتحانات على الأقل.', act: 'tests', btn: 'امتحان' });
-    weak.slice(0, 3).forEach((t) => needs.push({ text: `حسن «${t.title}» (${pct(t.mastery)}% دابا، الهدف ${pct(CONFIG.weakBelow)}%).`, act: 'practice', id: t.id, btn: 'تدرب' }));
-    if (seen < target) needs.push({ text: `جرب ${target - seen} سؤال/علامة آخرين على الأقل (جربتي ${seen} من ${ALL_UIDS.length}).`, act: 'tests', btn: 'سلسلة' });
-    if (read < LESSONS.length) needs.push({ text: `قرا ${LESSONS.length - read} دروس باقيين.`, act: 'lessons', btn: 'الدروس' });
+    weak.slice(0, 4).forEach((t) => needs.push({ lvl: t.level, text: `من الأحسن تريقل «${t.title}»: عندك ${pct(t.mastery)}%، والهدف ${pct(CONFIG.weakBelow)}%.`, act: 'practice', id: t.id, btn: 'تدرب' }));
+    pending.slice().sort((a, b) => (b.enough - b.seen) - (a.enough - a.seen)).slice(0, 3)
+      .forEach((t) => needs.push({ lvl: t.level, text: `كمل «${t.title}»: باقي ${nQ(t.enough - t.seen)} باش نعرفو النيفو ديالك.`, act: 'practice', id: t.id, btn: 'تدرب' }));
+    if (examsLow) needs.push({ lvl: 'mid', text: `طلع المعدل ديال الامتحانات بالوقت لـ${pct(CONFIG.passRatio)}% (دابا ${pct(examAvg)}%).`, act: 'tests', btn: 'امتحان' });
+    else if (exams.length < 3) needs.push({ lvl: 'start', text: exams.length ? 'دوز امتحانات آخرين بالوقت باش تتأكد.' : 'دوز امتحان كامل بالوقت باش تولف.', act: 'tests', btn: 'امتحان' });
+    if (read < LESSONS.length) needs.push({ lvl: 'start', text: `قريتي ${read} من ${LESSONS.length} دروس. كمل الباقي.`, act: 'lessons', btn: 'الدروس' });
 
-    return { key, value, ...STATUS[key], needs, exams, examAvg, knowledge, accuracy, seen, stats, weak, read };
+    return { key, value, label: STATUS[key], text, needs, exams, examAvg, accuracy, seen, stats, weak, good, pending, read };
   }
 
   const level = (xp) => ({ n: Math.floor(xp / CONFIG.xpPerLevel) + 1, progress: (xp % CONFIG.xpPerLevel) / CONFIG.xpPerLevel });
+
+  /* ---------------- Motion ----------------
+   * forward/back : the old page slides out while the new one slides in (RTL: the next page comes from the left)
+   * step/step-back : same screen, next question/lesson/sign: only the content moves, the bars stay
+   */
+  const phone = app.parentElement;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Follows the device setting until the user picks one in the app. Without full motion, pages only cross-fade.
+  const fullMotion = () => Store.get('motion', null) ?? !reducedMotion.matches;
+  const canAnimate = () => typeof app.animate === 'function' && !document.hidden;
+  const applyMotion = () => { document.documentElement.dataset.motion = fullMotion() ? 'full' : 'soft'; };
+  applyMotion();
+  reducedMotion.addEventListener?.('change', applyMotion);
+  const EASE = 'cubic-bezier(.32, .72, 0, 1)';
+  let leaving = null;
+
+  // Moves the current page into a frozen, clipped layer that keeps exactly what was on screen.
+  function detachPage() {
+    leaving?.remove();
+    const layer = document.createElement('div');
+    layer.className = 'page-out';
+    layer.inert = true;
+    layer.setAttribute('aria-hidden', 'true');
+    const page = document.createElement('div');
+    page.style.minHeight = app.offsetHeight + 'px';
+    const oldTop = phone.getBoundingClientRect().top;
+    page.append(...app.childNodes);
+    layer.append(page);
+    return { layer, oldTop };
+  }
+
+  function slidePages({ layer, oldTop }, dir) {
+    const top = phone.getBoundingClientRect().top; // after the new page is in and scrolled
+    const y = Math.max(0, top, oldTop);            // where the layer starts in the window
+    layer.style.top = (y - top) + 'px';
+    layer.style.height = (window.innerHeight - y) + 'px';
+    phone.append(layer);
+    layer.scrollTop = y - oldTop;
+    leaving = layer;
+    const full = fullMotion();
+    const from = dir === 'forward' ? -100 : 100;
+    const opts = full ? { duration: 420, easing: EASE } : { duration: 220, easing: 'ease-out' };
+    const shown = { transform: 'none', opacity: 1 };
+    const away = (x) => (full ? { transform: `translate3d(${x}%, 0, 0)`, opacity: 1 } : { transform: 'none', opacity: 0 });
+    app.animate([away(from), shown], opts);
+    const out = layer.animate([shown, away(-from)], { ...opts, fill: 'forwards' });
+    out.onfinish = () => { layer.remove(); if (leaving === layer) leaving = null; };
+  }
+
+  function stepContent(dir, oldProgress) {
+    const x = !fullMotion() ? 0 : dir === 'step' ? -36 : 36;
+    [...app.children].filter((el) => !el.matches('.topbar, .keypad')).forEach((el) => {
+      el.animate([{ transform: `translate3d(${x}px, 0, 0)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: EASE });
+    });
+    const bar = app.querySelector('.progress > i');
+    if (bar && oldProgress && fullMotion()) bar.animate([{ width: oldProgress }, { width: bar.style.width }], { duration: 400, easing: EASE });
+  }
 
   /* ---------------- Navigation (screen stack synced with browser history) ---------------- */
   let state = activeProfile() ? { screen: 'home' } : { screen: 'profile-form', first: true, draft: { avatar: 'car' } };
   let stack = [];
   let goingHome = false;
   let timerId = null;
+  history.scrollRestoration = 'manual'; // we restore it ourselves, in step with the animation
   history.replaceState({ d: 0 }, '');
 
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
 
   function go(next, replace = false) {
     stopTimer();
-    if (!replace) { stack.push(state); history.pushState({ d: stack.length }, ''); }
+    if (!replace) { state.scrollY = window.scrollY; stack.push(state); history.pushState({ d: stack.length }, ''); }
     state = next;
-    render();
+    render('forward');
   }
   function back() { if (stack.length) history.back(); else goHome(); }
   function goHome() {
     stopTimer();
-    if (!stack.length) { state = { screen: 'home' }; render(); return; }
+    if (!stack.length) { state = { screen: 'home' }; render('back'); return; }
     goingHome = true;
     history.go(-stack.length);
   }
-  function resetTo(next) { stopTimer(); stack = []; history.replaceState({ d: 0 }, ''); state = next; render(); }
-  window.addEventListener('popstate', () => {
+  function resetTo(next) { stopTimer(); stack = []; history.replaceState({ d: 0 }, ''); state = next; render('forward'); }
+  window.addEventListener('popstate', (e) => {
     stopTimer();
-    if (goingHome) { goingHome = false; stack = []; state = activeProfile() ? { screen: 'home' } : { screen: 'profile-form', first: true, draft: { avatar: 'car' } }; render(); return; }
+    const motion = e.hasUAVisualTransition ? 'none' : 'back'; // the phone's own swipe-back already animated it
+    if (goingHome) { goingHome = false; stack = []; state = activeProfile() ? { screen: 'home' } : { screen: 'profile-form', first: true, draft: { avatar: 'car' } }; render(motion); return; }
     if (!stack.length) { render(); return; }
     if (state.screen === 'quiz' && !state.leaving && !confirm('بغيتي تخرج من الامتحان؟')) {
       history.pushState({ d: stack.length }, '');
@@ -307,7 +397,7 @@
       return;
     }
     state = stack.pop();
-    render();
+    render(motion, state.scrollY || 0);
   });
 
   /* ---------------- Quiz engine (series, custom, topic, mistakes) ---------------- */
@@ -354,11 +444,17 @@
     return { picks: scored, questions: shuffle(scored.map((c) => c.make())) };
   }
 
+  function needFirst(list, uidOf) {
+    const items = P.get('items', {});
+    const rank = (x) => { const h = items[uidOf(x)]; return !h ? 0 : h.at(-1) === 0 ? 1 : 2; };
+    return shuffle(list).sort((a, b) => rank(a) - rank(b));
+  }
+
   function practiceTopic(id, replace = false) {
     const t = getTopic(id);
     if (!t) return;
     if (t.kind === 'sign') { startSignsQuiz(SIGNS.signs.filter((s) => 'sign:' + s.group === id), replace); return; }
-    let qs = shuffle(QBANK.filter((q) => q.topic === id)).slice(0, 20);
+    let qs = shuffle(needFirst(QBANK.filter((q) => q.topic === id), (q) => q.uid).slice(0, 20));
     if (id === 'signs') qs = qs.concat(shuffle(SIGNS.signs).slice(0, 5).map(signQuestion));
     launchQuiz(qs, 'train', { type: 'topic', id }, `تدريب: ${t.title}`, replace);
   }
@@ -397,7 +493,7 @@
     state.answers[q.uid] = { chosen, ok, timedOut };
     record(q.uid, ok);
     stopTimer();
-    if (state.mode === 'train') { state.revealed = true; render(); }
+    if (state.mode === 'train') { state.revealed = true; render('reveal'); }
     else next();
   }
 
@@ -408,7 +504,7 @@
       state.selection = [];
       state.revealed = false;
       state.timeLeft = CONFIG.secondsPerQuestion;
-      render();
+      render('step');
     } else {
       finish();
     }
@@ -440,8 +536,10 @@
   /* ---------------- Signs quiz (tap to answer) ---------------- */
   function startSignsQuiz(pool, replace = false) {
     if (!pool.length) return;
-    const items = shuffle(pool).slice(0, CONFIG.signsQuizLength).map((s) => ({ id: s.id, options: signOptions(s) }));
-    go({ screen: 'signs-quiz', poolIds: pool.map((s) => s.id), full: pool.length === SIGNS.signs.length, items, index: 0, picked: null, results: [] }, replace);
+    const full = pool.length === SIGNS.signs.length;
+    const list = full ? shuffle(pool) : needFirst(pool, (s) => 's:' + s.id);
+    const items = shuffle(list.slice(0, CONFIG.signsQuizLength)).map((s) => ({ id: s.id, options: signOptions(s) }));
+    go({ screen: 'signs-quiz', poolIds: pool.map((s) => s.id), full, items, index: 0, picked: null, results: [] }, replace);
   }
 
   function pickSign(id) {
@@ -451,12 +549,12 @@
     state.picked = id;
     state.results.push({ id: item.id, ok });
     record('s:' + item.id, ok);
-    render();
+    render('reveal');
   }
 
   function nextSign() {
     if (state.screen !== 'signs-quiz' || !state.picked) return;
-    if (state.index < state.items.length - 1) { state.index++; state.picked = null; render(); return; }
+    if (state.index < state.items.length - 1) { state.index++; state.picked = null; render('step'); return; }
     const score = state.results.filter((r) => r.ok).length;
     if (state.full) P.set('signs.best', Math.max(P.get('signs.best', 0) ?? 0, score));
     addHistory({ kind: 'signs', mode: 'quiz', title: 'امتحان العلامات', score, total: state.items.length });
@@ -486,12 +584,22 @@
     category: viewCategory,
   };
 
-  function render() {
+  // kind: 'forward' | 'back' | 'step' | 'step-back' | 'none' (new page, no motion) | 'reveal' | undefined (refresh in place)
+  function render(kind, scrollY = 0) {
     stopTimer();
     if (!activeProfile() && state.screen !== 'profile-form') state = { screen: 'profile-form', first: true, draft: { avatar: 'car' } };
-    app.innerHTML = (VIEWS[state.screen] || viewHome)();
+    const html = (VIEWS[state.screen] || viewHome)();
+    const slide = (kind === 'forward' || kind === 'back') && app.hasChildNodes() && canAnimate();
+    const step = (kind === 'step' || kind === 'step-back') && canAnimate();
+    const oldProgress = step && app.querySelector('.progress > i')?.style.width;
+    const old = slide ? detachPage() : null;
+    app.innerHTML = html;
+    app.classList.toggle('fill-in', kind === 'forward'); // rings and bars fill up on a new page only
     if (state.screen === 'quiz' && state.mode === 'exam' && !state.revealed) startTimer();
-    window.scrollTo(0, 0);
+    if (kind && kind !== 'reveal') window.scrollTo(0, scrollY);
+    if (slide) slidePages(old, kind);
+    if (step) stepContent(kind, oldProgress);
+    if (kind === 'reveal') app.querySelector('.feedback')?.scrollIntoView({ block: 'nearest', behavior: fullMotion() ? 'smooth' : 'auto' });
   }
 
   /* ---------------- Small components ---------------- */
@@ -507,16 +615,29 @@
   const statusPill = (r) => `<span class="pill s-${r.key}">${r.label}</span>`;
 
   function masteryRow(t) {
-    const m = t.mastery;
-    const lvl = m == null ? 'none' : m < 0.5 ? 'weak' : m < CONFIG.weakBelow ? 'mid' : m < 0.9 ? 'good' : 'top';
-    const word = { none: 'ما جربتيش', weak: 'ضعيف', mid: 'متوسط', good: 'مزيان', top: 'ممتاز' }[lvl];
+    const m = t.mastery, lvl = t.level;
+    const left = t.enough - t.seen;
+    const note = lvl === 'none' ? 'ضغط باش تبدا'
+      : isWeak(t) ? 'من الأحسن تريقل هادي · ضغط باش تتدرب'
+      : lvl === 'start' ? `باقي ${nQ(left)} باش نعرفو النيفو`
+      : 'كمل هكا';
     return `
       <button class="mastery" data-act="practice" data-id="${esc(t.id)}">
-        <span class="m-head"><b>${esc(t.title)}</b><span class="m-val lvl-${lvl}">${m == null ? '—' : pct(m) + '%'} · ${word}</span></span>
+        <span class="m-head"><b>${esc(t.title)}</b><span class="m-val lvl-${lvl}">${m == null ? '' : pct(m) + '% · '}${LEVEL_WORD[lvl]}</span></span>
         <span class="m-track"><i class="lvl-${lvl}" style="width:${m == null ? 0 : Math.max(3, pct(m))}%"></i><em style="inset-inline-start:${pct(CONFIG.weakBelow)}%"></em></span>
-        <small>جربتي ${t.seen}/${t.total} · ضغط باش تتدرب</small>
+        <small>جربتي ${t.seen}/${t.total} · ${note}</small>
       </button>`;
   }
+  // What needs work comes first.
+  const LEVEL_ORDER = ['weak', 'mid', 'start', 'none', 'good', 'top'];
+  const byNeed = (a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level) || (a.mastery ?? 0) - (b.mastery ?? 0);
+
+  const tally = (r) => `
+    <div class="tally" role="list" aria-label="الكاتيجوريات على حساب النيفو">
+      ${[['good', 'مزيان', r.good.length], ['mid', 'متوسط', r.weak.filter((t) => t.level === 'mid').length],
+        ['weak', 'عيان', r.weak.filter((t) => t.level === 'weak').length], ['start', 'باقي', r.pending.length]]
+        .map(([l, w, n]) => `<span role="listitem" class="t-${l}${n ? '' : ' zero'}"><b>${n}</b>${w}</span>`).join('')}
+    </div>`;
 
   /* ---------------- Home: pick a category ---------------- */
   function viewHome() {
@@ -526,7 +647,7 @@
     const nQuestions = QBANK.length;
     const mistakes = (() => { const m = mistakeQuestions(); return m.questions.length + m.signs.length; })();
     const signsBest = P.get('signs.best', null);
-    const tip = r.needs[0]?.text || r.text;
+    const tip = r.text;
 
     const tiles = [
       { act: 'tests', ic: 'tests', c: '#2448b8', title: 'الامتحانات', sub: 'Séries / Tests', meta: `${SERIES.length} سلسلة · ${nQuestions} سؤال · ${EXAM_TOPICS.length} أنواع`, primary: true },
@@ -639,8 +760,8 @@
     const answered = P.get('answered', 0);
     const correct = P.get('correct', 0);
     const passed = r.exams.filter((h) => h.score / h.total >= CONFIG.passRatio).length;
-    const examStats = r.stats.filter((t) => t.kind === 'exam');
-    const signStats = r.stats.filter((t) => t.kind === 'sign');
+    const examStats = r.stats.filter((t) => t.kind === 'exam').sort(byNeed);
+    const signStats = r.stats.filter((t) => t.kind === 'sign').sort(byNeed);
     const recent = r.exams.slice(-10);
     const a = getAvatar(me.avatar);
 
@@ -674,15 +795,17 @@
           <div class="readiness-top">
             ${ring(r.value, { size: 'lg' })}
             <div class="grow">
-              <small class="muted">واش واجد للامتحان؟</small>
+              <small class="muted">واش تقدر تفوت البيرمي؟</small>
               <div>${statusPill(r)}</div>
               <p>${esc(r.text)}</p>
             </div>
           </div>
+          <h3>النيفو ديالك ف${r.stats.length} كاتيجوري</h3>
+          ${tally(r)}
           ${r.needs.length ? `
-          <h3>${r.key === 'ready' ? 'باش تزيد تحسن' : 'شنو خاصك باش تنجح'}</h3>
+          <h3>${r.key === 'ready' ? 'باش تزيد تحسن' : 'شنو خاصك تريقل'}</h3>
           <ul class="needs">
-            ${r.needs.map((n) => `<li><span class="dot"></span><span class="grow">${esc(n.text)}</span>${n.act ? `<button class="btn btn-ghost btn-sm" data-act="${n.act}" ${n.id ? `data-id="${esc(n.id)}"` : ''}>${n.btn}</button>` : ''}</li>`).join('')}
+            ${r.needs.map((n) => `<li><span class="dot lvl-${n.lvl}"></span><span class="grow">${esc(n.text)}</span>${n.act ? `<button class="btn btn-ghost btn-sm" data-act="${n.act}" ${n.id ? `data-id="${esc(n.id)}"` : ''}>${n.btn}</button>` : ''}</li>`).join('')}
           </ul>` : ''}
         </div>
 
@@ -702,15 +825,15 @@
         <div class="card weak-card">
           ${r.weak.length ? `
             <div class="chips">${r.weak.slice(0, 5).map((t) => `<button class="chip" data-act="practice" data-id="${esc(t.id)}">${esc(t.title)} <b>${pct(t.mastery)}%</b></button>`).join('')}</div>
-            <p class="muted small">هادو المواضيع اللي فيهم أقل من ${pct(CONFIG.weakBelow)}% ديال الأجوبة الصحيحة.</p>`
+            <p class="muted small">هادو الكاتيجوريات اللي فيهم أقل من ${pct(CONFIG.weakBelow)}% ديال الأجوبة الصحيحة.</p>`
           : `<p class="muted small">${r.seen ? 'ما عندك حتى نقطة ضعف واضحة دابا. كمل هكا! 💪' : 'جاوب على شي أسئلة باش نعرفو نقاط الضعف ديالك.'}</p>`}
           <button class="btn btn-primary btn-block" data-act="custom">${icon('target', 18)} امتحان مخصص لنقاط الضعف</button>
         </div>
 
-        <h2 class="section-title">مواضيع الامتحان</h2>
+        <h2 class="section-title">كاتيجوريات الأسئلة</h2>
         <div class="card mastery-list">${examStats.map(masteryRow).join('')}</div>
 
-        <h2 class="section-title">علامات المرور</h2>
+        <h2 class="section-title">كاتيجوريات العلامات</h2>
         <div class="card mastery-list">${signStats.map(masteryRow).join('')}</div>
 
         <div class="actions">
@@ -763,7 +886,7 @@
         <span class="num">${i + 1}</span>
         <div class="grow">
           <b>${esc(s.title)}</b>
-          <small>${n} سؤال${s.videos?.length ? ` · ${esc(videoLabel(s.videos))}` : ''}${ex.best != null ? ` · أحسن نتيجة <span class="lvl-text ${state === 'passed' ? 'good' : 'weak'}">${ex.best}/${n}</span>` : ''}${ex.attempts + tr.attempts ? ` · ${ex.attempts + tr.attempts} محاولات` : ''}</small>
+          <small>${n} سؤال${s.videos?.length ? ` · ${esc(videoLabel(s.videos))}` : ` · ${new Set(s.qs.map((q) => q.topic)).size} نوع`}${ex.best != null ? ` · أحسن نتيجة <span class="lvl-text ${state === 'passed' ? 'good' : 'weak'}">${ex.best}/${n}</span>` : ''}${ex.attempts + tr.attempts ? ` · ${ex.attempts + tr.attempts} محاولات` : ''}</small>
         </div>
         <div class="row-btns">
           <button class="btn btn-primary btn-sm" data-act="start" data-series="${esc(s.id)}" data-mode="exam">امتحان</button>
@@ -777,12 +900,12 @@
       const total = QBANK.filter((q) => q.topic === c.id).length;
       if (!total) return '';
       const m = t?.mastery;
-      const lvl = m == null ? 'none' : m < 0.5 ? 'weak' : m < CONFIG.weakBelow ? 'mid' : m < 0.9 ? 'good' : 'top';
+      const lvl = t.level;
       return `
       <button class="cat-card" data-act="category" data-id="${esc(c.id)}">
         <b>${esc(c.title)}</b>
         ${fr(c.fr)}
-        <span class="cat-meta"><span>${total} سؤال</span><span class="m-val lvl-${lvl}">${m == null ? 'جديد' : pct(m) + '%'}</span></span>
+        <span class="cat-meta"><span>${total} سؤال</span><span class="m-val lvl-${lvl}">${m == null ? 'جديد' : `${pct(m)}% · ${LEVEL_WORD[lvl]}`}</span></span>
         <span class="m-track"><i class="lvl-${lvl}" style="width:${m == null ? 0 : Math.max(3, pct(m))}%"></i></span>
       </button>`;
     }).join('');
@@ -824,8 +947,8 @@
           ${fr(t.fr)}
           <div class="kpis three">
             <div class="kpi"><b>${qs.length}</b><span>سؤال فهاد النوع</span></div>
-            <div class="kpi"><b>${st?.seen || 0}</b><span>جربتيهم</span></div>
-            <div class="kpi"><b>${st?.mastery == null ? '—' : pct(st.mastery) + '%'}</b><span>المستوى</span></div>
+            <div class="kpi"><b>${st.seen}</b><span>جربتيهم</span></div>
+            <div class="kpi"><b>${st.mastery == null ? '—' : pct(st.mastery) + '%'}</b><span class="lvl-${st.level}">${LEVEL_WORD[st.level]}</span></div>
           </div>
           <p class="muted">${qs.length > CONFIG.examSize ? `كل مرة كناخدو ${CONFIG.examSize} سؤال عشوائي من هاد النوع.` : 'السلسلة فيها جميع الأسئلة ديال هاد النوع.'}${wrong ? ` غلطتي ف${wrong} منهم آخر مرة.` : ''}</p>
         </div>
@@ -865,6 +988,8 @@
         ${zoom ? '<button class="zoom-hint" data-act="zoom">تكبير 🔍</button>' : ''}
       </div>`;
   }
+
+  const topicTag = (q, revealed) => (q.signId && !revealed ? '' : `<span class="q-topic">${esc(getTopic(q.topic)?.title || '')}</span>`);
 
   const videoBtn = (q) => {
     return q.youtubeId ? `<a class="btn btn-ghost" href="${ytLink(q.youtubeId, q.answerTimeSec)}" target="_blank" rel="noopener">▶ الشرح فالفيديو (${esc(q.time)})</a>` : '';
@@ -907,6 +1032,7 @@
       </header>
       ${qMedia(q, state.index + 1)}
       <section class="content">
+        ${topicTag(q, reveal)}
         <p class="q-text">${esc(q.question)}</p>
         <div class="answers">${answerList(q, reveal ? res.chosen : state.selection, reveal)}</div>
         ${feedback}
@@ -995,6 +1121,7 @@
       ${topbar(`مراجعة السؤال ${i + 1}`)}
       ${qMedia(q, i + 1)}
       <section class="content">
+        ${topicTag(q, true)}
         <p class="q-text">${esc(q.question)}</p>
         <div class="answers">${answerList(q, res.chosen, true)}</div>
         <div class="feedback ${res.ok ? 'ok' : 'bad'}">
@@ -1082,7 +1209,7 @@
       return `
       <button class="list-item group-item" data-act="sign-group" data-id="${esc(g.id)}">
         <span class="sign-svg md">${list[0]?.svg || ''}</span>
-        <span class="grow"><b>${esc(g.title)}</b><small>${fr(g.fr)} · ${list.length} علامة${t?.mastery != null ? ` · <span class="lvl-text ${t.mastery < CONFIG.weakBelow ? 'weak' : 'good'}">${pct(t.mastery)}%</span>` : ''}</small></span>
+        <span class="grow"><b>${esc(g.title)}</b><small>${fr(g.fr)} · ${list.length} علامة${t?.mastery != null ? ` · <span class="m-val lvl-${t.level}">${pct(t.mastery)}% ${LEVEL_WORD[t.level]}</span>` : ''}</small></span>
         <span class="chev">${icon('fwd', 20)}</span>
       </button>`;
     }).join('');
@@ -1262,6 +1389,10 @@
           <div class="grow"><b>خلط ترتيب الأسئلة</b><small class="muted">فالامتحانات والتدريب</small></div>
           <button class="switch" role="switch" aria-checked="${shuffleOn}" data-act="shuffle" aria-label="خلط ترتيب الأسئلة"><i></i></button>
         </div>
+        <div class="card setting">
+          <div class="grow"><b>انيماسيون كاملة</b><small class="muted">الباجات كيدوزو بالسلايد. إلا طفيتيها كيبقى غير fade خفيف</small></div>
+          <button class="switch" role="switch" aria-checked="${fullMotion()}" data-act="motion" aria-label="انيماسيون كاملة"><i></i></button>
+        </div>
         <details class="card credits">
           <summary><b>مصدر صور العلامات</b><small class="muted">العلامات الرسمية ديال المغرب</small></summary>
           <p class="muted small">الصور من Wikimedia Commons (ملفات «MA road sign»، والعلامات اللي هي نفسها ففرنسا من ملفات «France road sign»)، تحت تراخيص CC BY-SA 3.0 / 4.0 وCC0 والملكية العامة.</p>
@@ -1333,7 +1464,7 @@
         break;
       }
       case 'review': go({ ...state, screen: 'review', reviewIndex: Number(el.dataset.i) }); break;
-      case 'review-step': state.reviewIndex = Number(el.dataset.i); render(); break;
+      case 'review-step': { const i = Number(el.dataset.i); const dir = i > state.reviewIndex ? 'step' : 'step-back'; state.reviewIndex = i; render(dir); break; }
       case 'zoom': openLightbox(currentImage()); break;
       case 'train-mistakes': {
         const m = mistakeQuestions();
@@ -1348,17 +1479,18 @@
       case 'start-category': startCategory(id, el.dataset.mode); break;
       // lessons
       case 'lesson': markRead(id); go({ screen: 'lesson', id }); break;
-      case 'lesson-step': markRead(id); state.id = id; render(); break;
+      case 'lesson-step': { const dir = LESSONS.findIndex((x) => x.id === id) > LESSONS.findIndex((x) => x.id === state.id) ? 'step' : 'step-back'; markRead(id); state.id = id; render(dir); break; }
       // signs
       case 'sign-group': go({ screen: 'sign-group', id }); break;
       case 'sign': go({ screen: 'sign', id }); break;
-      case 'sign-step': state.id = id; render(); break;
+      case 'sign-step': { const dir = SIGNS.signs.findIndex((x) => x.id === id) > SIGNS.signs.findIndex((x) => x.id === state.id) ? 'step' : 'step-back'; state.id = id; render(dir); break; }
       case 'signs-quiz': startSignsQuiz(SIGNS.signs); break;
       case 'signs-retry': startSignsQuiz(state.poolIds.map(getSign).filter(Boolean), true); break;
       case 'pick-sign': pickSign(id); break;
       case 'next-sign': nextSign(); break;
       // settings
       case 'shuffle': Store.set('shuffle', !Store.get('shuffle', false)); render(); break;
+      case 'motion': Store.set('motion', !fullMotion()); applyMotion(); render(); break;
       case 'set-theme': Store.set('theme', el.dataset.v); applyTheme(el.dataset.v); render(); break;
       case 'reset': {
         const p = activeProfile();
