@@ -23,6 +23,8 @@ app/
   data/series.js      généré mn series.json (bach l-app tkhdem b file://)
   data/signs.js       les plaques (52 علامة) mrsoumin b SVG + groupes (خطر، منع، إجبار...)
   data/lessons.js     les cours (9 دروس) b blocks: p / h / list / tip / warn / signs
+  data/rules.js       القواعد الذهبية: 9 decks (58 carte), kol carte: qa3ida 9sira + حيلة + plaques ola ra9m kbir
+  js/drive.js         السوق: mini-jeux dyal l-examen pratique (الكرينو، البلاصة باللور، الطلعة), canvas
   assets/videos/      tsawer dyal les questions (dossier l kol vidéo: q01.jpg, q02.jpg...)
   assets/audio/       sout dyal les questions (<id>.mp3), mn tools/tts (ila kayn)
   tools/build-data.ps1  y3awed ygénéré series.js + "video N/questions video N.txt"
@@ -79,6 +81,19 @@ powershell -ExecutionPolicy Bypass -File app\tools\build-data.ps1
 
 Tlanci b Python 3la Mac: `python3 -m http.server 8080` men dossier `app/`.
 
+### القواعد الذهبية
+- Kol carte mtab9a m3a les cours w m3a les réponses dyal la banque (ma kayn walo mn rasna). Swipe b7al l-murāja3a.
+- "قاعدة اليوم" f l-accueil, w bouton "القاعدة الذهبية" f l-feedback mnin katghlat (deck dyal nafs l-catégorie).
+
+### السوق (mini-jeux)
+- الكرينو w البلاصة باللور: voiture mn l-fou9 (modèle bicyclette), volant = slider, pedals قدام / لور (wla les flèches). Darba ola khrouj = khasra. Rbe7 = l-voiture west l-blassa, msta9ima w wa9fa. Les étoiles 3la 7sab 3adad l-7arakat.
+- الطلعة: dbriyaj (slider), بنزين, فران اليد. Kat-tfa ila nzel l-moteur ta7t 520 tr/min, ola ila tle9ti d-dbriyaj b zerba; khasra ila rje3ti l-lor ktar mn 50 cm.
+- Les niveaux t-testaw b simulation (nafs l-physique) bach nt2akdo belli kayt9ddo ytrb7o.
+- Les étoiles f `permis.p.<id>.drive.best`.
+
+### Les catégories dyal l-permis
+- Daba ghir B. Ghadi nzidou les autres (Maroc) mn ba3d: kol catégorie ghadi tkoun 3ndha `series.json` dyalha.
+
 ### Langue
 - `L(darija, arabic)` f `app.js`: kol texte b jouj (الدارجة / العربية), switch f l-accueil w f الإعدادات (`permis.lang`). Les questions b9aw kima homa.
 
@@ -132,9 +147,11 @@ F l-app: "الامتحانات" fiha les séries + "حسب نوع السؤال" 
 | `P` (clés `permis.p.<id>.*`) | box/table wa7ed l kol profil (Hive / sqflite) |
 | `readiness()`, `topicStats()`, `buildCustom()` | service Dart pur (testable) |
 | state dyal quiz f `app.js` | `ChangeNotifier` / Riverpod / Bloc |
-| `VIEWS` (welcome, home, hub, tests, sign-series, intro, quiz, results, review, lessons, lesson, signs, sign-group, sign, signs-quiz, signs-result, mistakes, settings, profile, profiles, profile-form) | Widgets (screens, Cupertino) + `Navigator` |
+| `VIEWS` (welcome, home, hub, rules, rule-deck, drive-play, tests, sign-series, intro, quiz, results, review, lessons, lesson, signs, sign-group, sign, signs-quiz, signs-result, mistakes, settings, profile, profiles, profile-form) | Widgets (screens, Cupertino) + `Navigator` |
 | `Voice` (mp3 mn Gemini, sinon speechSynthesis) | `just_audio` + `flutter_tts` |
 | `L()` (darija / arabic) | `intl` + fichiers `.arb` |
+| `data/rules.js` | json asset + `RuleDeck` / `RuleCard` |
+| `js/drive.js` (canvas) | `flame` (un jeu par niveau) |
 | `sw.js` (cache offline) | assets f l-app (déjà offline) |
 | `data/signs.js` (svg strings) | assets `.svg` + `flutter_svg` |
 | CSS variables | `CupertinoThemeData` (light + dark) |
