@@ -14,13 +14,17 @@ Moraha 7ell `http://localhost:8080/` f Firefox (ola ay navigateur). Ila 7elliti 
 ```
 app/
   index.html          page wa7da (SPA)
-  css/styles.css      design b7al iOS: couleurs système dyal Apple, police système (SF / Segoe UI), listes "inset grouped"
+  css/styles.css      design b7al iOS (listes "inset grouped", police système), couleurs: khdar ghamee9 (#0e6b4a) + dhahbi (#e2a62b),
+                      background b des vagues khfaf kayt7errkou b chwiya (.backdrop f index.html)
+  sw.js               cache offline: tsawer, plaques w sout kayb9aw f t-téléphone (cache-first), l-app network-first
+  manifest.webmanifest  bach tkhdem b7al app (PWA)
   js/app.js           Store (localStorage) + logique quiz + écrans
   data/series.json    SOURCE dyal les questions (hada li ghadi ykhdem bih Flutter)
   data/series.js      généré mn series.json (bach l-app tkhdem b file://)
   data/signs.js       les plaques (52 علامة) mrsoumin b SVG + groupes (خطر، منع، إجبار...)
   data/lessons.js     les cours (9 دروس) b blocks: p / h / list / tip / warn / signs
   assets/videos/      tsawer dyal les questions (dossier l kol vidéo: q01.jpg, q02.jpg...)
+  assets/audio/       sout dyal les questions (<id>.mp3), mn tools/tts (ila kayn)
   tools/build-data.ps1  y3awed ygénéré series.js + "video N/questions video N.txt"
   tools/serve.ps1       serveur local sghir (bla Node/Python)
 ```
@@ -69,10 +73,28 @@ powershell -ExecutionPolicy Bypass -File app\tools\build-data.ps1
 - Kol so2al f `series.json` 3ndo `topic` (11 catégorie, chouf lte7t).
 
 ### Les animations
-- `render('forward')`: l-page l-jdida kattla3 mn lte7t w l-9dima katkhfa. `render('back')`: l-page kathbet l-te7t w li t7taha katrje3. `render('step')`: ghir l-contenu kayt7errek l-jnab (so2al, dars, 3alama).
-- Bla `motion` f les réglages, kantb3o l-appareil (`prefers-reduced-motion` -> fade khfif). L-user y9der ybeddel mn الإعدادات > انيماسيون كاملة.
+- `render('forward')`: l-page l-jdida katdkhol khfifa mn lissar (RTL, b7al iOS) w l-9dima katmchi l-limen. `render('back')`: l-3aks.
+- Tswira (zoom): katkber mn blasstha b wa7ed "pop" khfif (cubic-bezier .34,1.4). Tsawer w les plaques kayban b pop sghir mnin kaybanou. `render('step')`: ghir l-contenu kayt7errek l-jnab (so2al, dars, 3alama).
+- Bla `motion` f les réglages, kantb3o l-appareil (`prefers-reduced-motion` -> fade khfif). L-user y9der ybeddel mn الإعدادات > الحركة. (Ila Windows fih "Effets d'animation" m7biyin, l-app katdir ghir fade.)
 
 Tlanci b Python 3la Mac: `python3 -m http.server 8080` men dossier `app/`.
+
+### Langue
+- `L(darija, arabic)` f `app.js`: kol texte b jouj (الدارجة / العربية), switch f l-accueil w f الإعدادات (`permis.lang`). Les questions b9aw kima homa.
+
+### Offline (tsawer f t-téléphone)
+- `sw.js` kay7fed kol fichier dyal `assets/` l-merra l-wla li kayban. Mnin kat7ell série, tsawer dyalha kayt7mlou 9bel.
+- الإعدادات > حمل التصاور: kay7mel ga3 tsawer + les plaques (1480 fichier) f merra wa7da.
+
+### Sout dyal les questions (Gemini TTS, Google AI Studio)
+```powershell
+cd tools\tts; npm install
+node gemini-tts.mjs --dry          # chouf chnou ghadi yt9ra
+node gemini-tts.mjs --sample 3     # 3 as2ila bach tsme3 9bel
+node gemini-tts.mjs                # ga3 li ma 3ndhomch sout (y9der ytwe9ef w y3awed)
+```
+- L-clé: dirha nta f `tools/tts/.env` (`GEMINI_API_KEY=...`, mn https://aistudio.google.com/apikey). `.env` ma kaytla3ch l git.
+- Kaykteb `app/assets/audio/<id>.mp3` (mono 32 kbps, ~4 Ko/s) w kayzid `audio` f series.json/js. L-app kat9ra l-mp3 ila kayn, sinon sout dyal l-appareil.
 
 ## Les questions (1409 so2al mn 113 vidéo dyal la chaîne)
 
@@ -111,6 +133,8 @@ F l-app: "الامتحانات" fiha les séries + "حسب نوع السؤال" 
 | `readiness()`, `topicStats()`, `buildCustom()` | service Dart pur (testable) |
 | state dyal quiz f `app.js` | `ChangeNotifier` / Riverpod / Bloc |
 | `VIEWS` (welcome, home, tests, sign-series, intro, quiz, results, review, lessons, lesson, signs, sign-group, sign, signs-quiz, signs-result, mistakes, settings, profile, profiles, profile-form) | Widgets (screens, Cupertino) + `Navigator` |
-| `Voice` (speechSynthesis) | `flutter_tts` |
+| `Voice` (mp3 mn Gemini, sinon speechSynthesis) | `just_audio` + `flutter_tts` |
+| `L()` (darija / arabic) | `intl` + fichiers `.arb` |
+| `sw.js` (cache offline) | assets f l-app (déjà offline) |
 | `data/signs.js` (svg strings) | assets `.svg` + `flutter_svg` |
 | CSS variables | `CupertinoThemeData` (light + dark) |

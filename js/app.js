@@ -3,12 +3,13 @@
  *   DATA    -> data/series.json (window.PERMIS_DATA)       => Flutter: assets + model classes
  *   SIGNS   -> data/signs.js   (window.PERMIS_SIGNS)       => Flutter: svg assets + Sign model
  *   LESSONS -> data/lessons.js (window.PERMIS_LESSONS)     => Flutter: json assets + Lesson model
+ *   L()     -> every text in Darija and in Arabic           => Flutter: intl / arb files (ar_MA, ar)
  *   Store   -> localStorage wrapper (global keys)           => Flutter: shared_preferences
  *   P       -> per-profile storage ("permis.p.<id>.<key>")  => Flutter: one box per profile
  *   Stats   -> mastery / readiness computed from answers    => Flutter: a pure Dart service
- *   Voice   -> reads the question aloud (speechSynthesis)   => Flutter: flutter_tts
+ *   Voice   -> recorded audio of the question, else TTS     => Flutter: just_audio + flutter_tts
+ *   Offline -> sw.js caches pictures, signs and audio       => Flutter: assets in the app bundle
  *   Nav     -> screen stack + browser history (back works)  => Flutter: Navigator
- *   Motion  -> page push / question step animations         => Flutter: PageRouteBuilder
  *   Views   -> one render function per screen               => Flutter: one Widget per screen
  */
 (() => {
@@ -50,13 +51,18 @@
     },
   };
 
+  /* ---------------- Language: Darija (default) or Arabic ---------------- */
+  const LANGS = { dar: 'الدارجة', ar: 'العربية' };
+  let lang = Store.get('lang', 'dar');
+  const L = (dar, ar) => (lang === 'ar' ? ar : dar);
+
   /* ---------------- Profiles ----------------
    * A profile is shown as a monogram (first letter of the name) on a color, like iOS Contacts.
-   * The ids are the old avatar ids, so profiles made before keep their place in the list. */
+   * The ids are the old avatar ids, so profiles made before keep their color. */
   const AVATARS = [
-    { id: 'car', c: '#007AFF' }, { id: 'taxi', c: '#FF9500' }, { id: 'moto', c: '#FF3B30' }, { id: 'bus', c: '#34C759' },
-    { id: 'lion', c: '#AF52DE' }, { id: 'fox', c: '#FF2D55' }, { id: 'cat', c: '#5856D6' }, { id: 'panda', c: '#8E8E93' },
-    { id: 'eagle', c: '#A2845E' }, { id: 'star', c: '#30B0C7' }, { id: 'rocket', c: '#00C7BE' }, { id: 'grad', c: '#32ADE6' },
+    { id: 'car', c: '#0E6B4A' }, { id: 'taxi', c: '#E2A62B' }, { id: 'moto', c: '#CF6A43' }, { id: 'bus', c: '#1B8A8F' },
+    { id: 'lion', c: '#8E5BD0' }, { id: 'fox', c: '#D9467A' }, { id: 'cat', c: '#3E5BA8' }, { id: 'panda', c: '#5F6F68' },
+    { id: 'eagle', c: '#A2724E' }, { id: 'star', c: '#1FA463' }, { id: 'rocket', c: '#E5484D' }, { id: 'grad', c: '#2D8FD5' },
   ];
   const getAvatar = (id) => AVATARS.find((a) => a.id === id) || AVATARS[0];
   const profiles = () => Store.get('profiles', []);
@@ -145,15 +151,27 @@
     phone: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     play: '<path d="M8 5.5v13l10.5-6.5z"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20.5h7M10 17h4v3.5h-4z"/>',
+    globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
+    moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
+    shuffle: '<path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.5 0 2.7-1.4 3.7-3M14 9.5c.9-1.5 1.8-2.5 3-2.5h3M18 4.5 20.5 7 18 9.5M18 14.5l2.5 2.5-2.5 2.5"/>',
+    motion: '<path d="M4 8h9M4 12h13M4 16h7"/><path d="m16 5 4 3-4 3"/>',
+    download: '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
+    photo: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/>',
+    star: '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.01"/>',
   };
   const icon = (name, size = 22, sw = 2) => `<svg class="ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
   const avatarEl = (p, cls = 'md') => `<span class="avatar ${cls}" style="--c:${getAvatar(p?.avatar).c}" aria-hidden="true">${monogram(p?.name)}</span>`;
   const badge = (name, size = 16) => `<span class="badge-ico">${icon(name, size, 2.6)}</span>`;
+  const chip = (ic, text) => `<span class="chip">${icon(ic, 15, 2.2)}${text}</span>`;
 
   /* ---------------- Building blocks (iOS: navigation bar, inset grouped lists) ---------------- */
   // collapsible: the page starts with a large title, the bar shows the small one once it is scrolled away.
-  function nav(title, { back = true, backLabel = 'رجوع', collapsible = false, start = '', end = '', cls = '' } = {}) {
-    const left = back ? `<button class="nav-back" data-act="back" aria-label="${backLabel}">${icon('back', 24, 2.4)}<span>${backLabel}</span></button>` : start;
+  function nav(title, { back = true, backLabel = null, collapsible = false, start = '', end = '', cls = '' } = {}) {
+    const label = backLabel ?? L('رجوع', 'رجوع');
+    const left = back ? `<button class="nav-back" data-act="back" aria-label="${label}">${icon('back', 24, 2.4)}<span>${label}</span></button>` : start;
     return `
       <header class="nav ${collapsible ? 'collapsible' : ''} ${cls}">
         <div class="nav-side">${left}</div>
@@ -162,9 +180,9 @@
       </header>`;
   }
   const largeTitle = (t, cls = '') => `<h1 class="large-title ${cls}">${t}</h1>`;
-  const section = (header, body, footer = '', big = false) => `
+  const section = (header, body, footer = '') => `
     <section class="section">
-      ${header ? `<h2 class="section-header${big ? ' big' : ''}">${header}</h2>` : ''}
+      ${header ? `<h2 class="section-header">${header}</h2>` : ''}
       ${body}
       ${footer ? `<p class="section-footer">${footer}</p>` : ''}
     </section>`;
@@ -180,20 +198,20 @@
       </${tag}>`;
   }
   const switchEl = (act, on, label, disabled = false) => `<button class="switch" role="switch" aria-checked="${on}" data-act="${act}" aria-label="${label}" ${disabled ? 'disabled' : ''}><i></i></button>`;
+  const langSeg = () => `<div class="seg" role="group" aria-label="اللغة">${Object.entries(LANGS).map(([k, t]) => `<button data-act="set-lang" data-v="${k}" aria-pressed="${k === lang}">${t}</button>`).join('')}</div>`;
 
   /* ---------------- Theme (light by default) ---------------- */
   const THEMES = ['light', 'dark', 'auto'];
-  const THEME_LABEL = { light: 'فاتح', dark: 'داكن', auto: 'تلقائي' };
+  const themeLabel = (t) => ({ light: L('فاتح', 'فاتح'), dark: L('داكن', 'داكن'), auto: L('أوتوماتيك', 'تلقائي') })[t];
   function applyTheme(t) {
     if (t === 'auto') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', t);
     const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#000000' : '#f2f2f7');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#07130e' : '#eef4ef');
   }
   applyTheme(Store.get('theme', 'light'));
 
   /* ---------------- Question bank (series questions + generated sign questions) ---------------- */
-  // Every question has a category (topic); series are lists of 40 question ids.
   const VIDEOS = Object.fromEntries((DATA.videos || []).map((v) => [v.key, v]));
   const QBANK = (DATA.questions || []).map((q) => ({ ...q, uid: `q:${q.id}`, youtubeId: VIDEOS[q.video]?.youtubeId }));
   const QBY = Object.fromEntries(QBANK.map((q) => [q.id, q]));
@@ -201,6 +219,8 @@
   const SERIES = (DATA.series || []).map(toSeries('mixed'));
   const SIGN_SERIES = (DATA.signSeries || []).map(toSeries('signs'));
   const getSeries = (id) => SERIES.find((s) => s.id === id) || SIGN_SERIES.find((s) => s.id === id);
+  const seriesTitle = (s) => (s.kind === 'signs' ? L(`سلسلة العلامات ${s.num}`, `سلسلة الإشارات ${s.num}`) : L(`السلسلة ${s.num}`, `السلسلة ${s.num}`));
+  const HAS_AUDIO = QBANK.some((q) => q.audio);
 
   function signOptions(s) {
     const ok = (x) => x.id !== s.id && x.name !== s.name && !(s.family && x.family === s.family); // never two signs with the same meaning
@@ -212,7 +232,7 @@
     const opts = signOptions(s);
     return {
       uid: 's:' + s.id, signId: s.id, svg: s.svg, topic: 'sign:' + s.group,
-      question: 'شنو كتعني هاد العلامة؟',
+      question: L('شنو كتعني هاد العلامة؟', 'ماذا تعني هذه الإشارة؟'),
       answers: opts.map((id, k) => ({ n: k + 1, text: getSign(id).name })),
       correct: [opts.indexOf(s.id) + 1],
       explanation: s.desc,
@@ -249,9 +269,12 @@
   /* ---------------- Stats & readiness ---------------- */
   const itemMastery = (h) => (h && h.length ? avg(h.slice(-3)) : null);
 
-  // How good is the learner in one category? A good level needs enough questions tried, not one lucky answer.
+  // A good level needs enough questions tried, not one lucky answer.
   // A category never answered is never called weak: it is simply not tested yet.
-  const LEVEL_WORD = { none: 'مازال ما تيستيتي راسك', start: 'عاد بديتي', weak: 'ضعيف', mid: 'متوسط', good: 'مزيان', top: 'ممتاز' };
+  const levelWord = (l) => ({
+    none: L('مازال ما تيستيتي راسك', 'لم تختبر نفسك بعد'), start: L('عاد بديتي', 'بدأت للتو'), weak: L('ضعيف', 'ضعيف'),
+    mid: L('متوسط', 'متوسط'), good: L('مزيان', 'جيد'), top: L('ممتاز', 'ممتاز'),
+  })[l];
   function topicLevel(mastery, seen, total, enough) {
     if (!seen) return 'none';
     if (seen < Math.min(CONFIG.judgeFrom, total)) return 'start';
@@ -285,11 +308,15 @@
     return n;
   }
 
-  const STATUS = { new: 'ما بديتيش', start: 'عاد بديتي', far: 'بعيد', progress: 'كتقدم', track: 'فالطريق', close: 'قريب', ready: 'واجد' };
-  const nQ = (n) => (n === 1 ? 'سؤال واحد' : n === 2 ? 'جوج أسئلة' : n <= 10 ? `${n} أسئلة` : `${n} سؤال`);
-  const names = (list, n = 3) => list.slice(0, n).map((t) => `«${t.title}»`).join('، ');
+  const statusWord = (k) => ({
+    new: L('ما بديتيش', 'لم تبدأ'), start: L('عاد بديتي', 'بدأت للتو'), far: L('بعيد', 'بعيد'), progress: L('كتقدم', 'تتقدم'),
+    track: L('فالطريق', 'في الطريق'), close: L('قريب', 'قريب'), ready: L('واجد', 'جاهز'),
+  })[k];
+  const nQ = (n) => L(n === 1 ? 'سؤال واحد' : n === 2 ? 'جوج أسئلة' : n <= 10 ? `${n} أسئلة` : `${n} سؤال`,
+    n === 1 ? 'سؤال واحد' : n === 2 ? 'سؤالان' : n <= 10 ? `${n} أسئلة` : `${n} سؤالًا`);
+  const names = (list, n = 2) => list.slice(0, n).map((t) => `«${t.title}»`).join('، ');
 
-  // The verdict comes from the categories: ready = a high score in every single one of them.
+  // The verdict comes from the categories: ready = a high score in every single one of them. Short sentences only.
   function readiness() {
     const items = P.get('items', {});
     const exams = P.get('history', []).filter((h) => h.mode === 'exam' && h.total >= 10);
@@ -305,66 +332,74 @@
     const good = stats.filter(isGood);
     const untested = stats.filter((t) => t.level === 'none');
     const started = stats.filter((t) => t.level === 'start');
-    const pending = untested.concat(started); // not enough answers to judge yet
+    const pending = untested.concat(started);
     const value = pct(avg(stats.map((t) => (t.mastery ?? 0) * Math.min(1, t.seen / t.enough))));
     const examsLow = examAvg != null && examAvg < CONFIG.passRatio;
 
     let key, text;
-    if (!seen) {
-      key = 'new'; text = 'دوز أول سلسلة باش نعرفو النيفو ديالك.';
-    } else if (!weak.length && !pending.length && !examsLow) {
-      key = 'ready'; text = 'كتجاوب مزيان فكاع الأنواع وفالامتحانات. تقدر تدوز البيرمي.';
-    } else if (seen < CONFIG.levelFrom) {
-      key = 'start'; text = `باقي ليك ${nQ(CONFIG.levelFrom - seen)} باش نعطيوك النيفو ديالك.`;
-    } else if (accuracy < 0.5) {
-      key = 'far'; text = `الأجوبة الصحيحة باقيين قلال. بدا بالدروس${weak.length ? `، ومن بعد تدرب على ${names(weak)}` : ''}.`;
-    } else if (accuracy < 0.7) {
-      key = 'progress'; text = weak.length ? `كتقدم. ركز على ${names(weak)}.` : 'كتقدم. كمل باقي الأنواع.';
-    } else if (value >= 60 && weak.length <= 3) {
+    if (!seen) { key = 'new'; text = L('دوز أول سلسلة.', 'أكمل أول سلسلة.'); }
+    else if (!weak.length && !pending.length && !examsLow) { key = 'ready'; text = L('تقدر تدوز البيرمي.', 'يمكنك اجتياز الامتحان.'); }
+    else if (seen < CONFIG.levelFrom) { key = 'start'; text = L(`باقي ${nQ(CONFIG.levelFrom - seen)} باش نعرفو النيفو.`, `بقي ${nQ(CONFIG.levelFrom - seen)} لمعرفة مستواك.`); }
+    else if (accuracy < 0.5) { key = 'far'; text = weak.length ? L(`راجع ${names(weak)}.`, `راجع ${names(weak)}.`) : L('بدا بالدروس.', 'ابدأ بالدروس.'); }
+    else if (accuracy < 0.7) { key = 'progress'; text = weak.length ? L(`ركز على ${names(weak)}.`, `ركّز على ${names(weak)}.`) : L('كمل باقي الأنواع.', 'أكمل باقي الأصناف.'); }
+    else if (value >= 60 && weak.length <= 3) {
       key = 'close';
-      text = weak.length ? `قريب. راجع ${names(weak)} قبل الامتحان.`
-        : pending.length ? `قريب. كمل الأسئلة ديال ${names(pending)}.`
-        : `كاع الأنواع مزيانين. بقا غير تطلع المعدل ديال الامتحانات لـ${pct(CONFIG.passRatio)}%.`;
-    } else {
-      key = 'track';
-      text = weak.length ? `كتجاوب مزيان. راجع ${names(weak)} وكمل باقي الأنواع.` : 'كتجاوب مزيان. كمل باقي الأنواع باش نتأكدو من النيفو.';
-    }
+      text = weak.length ? L(`راجع ${names(weak)}.`, `راجع ${names(weak)}.`)
+        : pending.length ? L(`كمل ${names(pending)}.`, `أكمل ${names(pending)}.`)
+        : L(`طلع المعدل ديال الامتحانات لـ${pct(CONFIG.passRatio)}%.`, `ارفع معدل الامتحانات إلى ${pct(CONFIG.passRatio)}%.`);
+    } else { key = 'track'; text = weak.length ? L(`راجع ${names(weak)}.`, `راجع ${names(weak)}.`) : L('كمل باقي الأنواع.', 'أكمل باقي الأصناف.'); }
 
     const needs = [];
-    weak.slice(0, 2).forEach((t) => needs.push({ text: `راجع «${t.title}»: عندك ${pct(t.mastery)}%، والهدف ${pct(CONFIG.weakBelow)}%.`, act: 'practice', id: t.id, btn: 'تدرب' }));
-    if (examsLow) needs.push({ text: `طلع المعدل ديال الامتحانات بالوقت لـ${pct(CONFIG.passRatio)}% (دابا ${pct(examAvg)}%).`, act: 'tests', btn: 'امتحان' });
-    else if (exams.length < 3) needs.push({ text: exams.length ? 'دوز امتحانات آخرين بالوقت باش تتأكد.' : 'دوز سلسلة كاملة بالوقت باش تولف على الامتحان.', act: 'tests', btn: 'امتحان' });
-    if (read < LESSONS.length) needs.push({ text: `قريتي ${read} من ${LESSONS.length} دروس.`, act: 'lessons', btn: 'الدروس' });
+    weak.slice(0, 2).forEach((t) => needs.push({ ic: 'target', text: `${t.title} · ${pct(t.mastery)}%`, act: 'practice', id: t.id, btn: L('تدرب', 'تدرّب') }));
+    if (examsLow) needs.push({ ic: 'clock', text: L(`معدل الامتحانات ${pct(examAvg)}%`, `معدل الامتحانات ${pct(examAvg)}%`), act: 'tests', btn: L('امتحان', 'امتحان') });
+    else if (exams.length < 3) needs.push({ ic: 'clock', text: L('دوز سلسلة بالوقت', 'أكمل سلسلة بالوقت'), act: 'tests', btn: L('امتحان', 'امتحان') });
+    if (read < LESSONS.length) needs.push({ ic: 'book', text: L(`الدروس ${read}/${LESSONS.length}`, `الدروس ${read}/${LESSONS.length}`), act: 'lessons', btn: L('قرا', 'اقرأ') });
 
-    return { key, value, label: STATUS[key], text, needs, exams, examAvg, accuracy, seen, stats, weak, good, untested, started, pending, read };
+    return { key, value, label: statusWord(key), text, needs, exams, examAvg, accuracy, seen, stats, weak, good, untested, started, pending, read };
   }
 
   const level = (xp) => ({ n: Math.floor(xp / CONFIG.xpPerLevel) + 1, progress: (xp % CONFIG.xpPerLevel) / CONFIG.xpPerLevel });
 
   /* ---------------- Voice: the question is read aloud, like in the exam room ----------------
-   * Uses an Arabic voice of the device. Without one the switch stays off and nothing is read. */
+   * A recorded file (question.audio, made with tools/tts) is played when there is one;
+   * otherwise an Arabic voice of the device reads the text. */
   const Voice = {
     ok: 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function',
-    voice: null, speaking: false, seq: 0, guard: null,
+    voice: null, speaking: false, seq: 0, guard: null, audio: null,
     pick() {
       if (!this.ok) return;
       const vs = speechSynthesis.getVoices();
       this.voice = vs.find((v) => /^ar[-_]MA/i.test(v.lang)) || vs.find((v) => /^ar/i.test(v.lang)) || null;
     },
-    available() { return this.ok && !!this.voice; },
+    available(q = null) { return (q ? !!q.audio : HAS_AUDIO) || (this.ok && !!this.voice); },
     on() { return this.available() && Store.get('voice', true); },
     stop() {
       this.seq++; clearTimeout(this.guard); this.speaking = false;
+      if (this.audio) { this.audio.pause(); this.audio = null; }
       if (this.ok) speechSynthesis.cancel();
     },
-    say(text, done) {
+    say(q, done) {
       this.stop();
       const id = this.seq;
-      const end = () => { if (id !== this.seq) return; this.seq++; clearTimeout(this.guard); this.speaking = false; paintSpeaker(); done?.(); };
+      const end = () => { if (id !== this.seq) return; this.seq++; clearTimeout(this.guard); this.speaking = false; this.audio = null; paintSpeaker(); done?.(); };
+      this.speaking = true;
+      if (q.audio) {
+        const a = new Audio(q.audio);
+        this.audio = a;
+        a.onended = end; a.onerror = () => { if (id === this.seq) { this.audio = null; this.tts(q, id, end); } };
+        a.play().catch(() => a.onerror());
+        this.guard = setTimeout(end, 60000);
+        return;
+      }
+      this.tts(q, id, end);
+    },
+    tts(q, id, end) {
+      if (!(this.ok && this.voice)) { end(); return; }
+      const text = speechText(q);
       const u = new SpeechSynthesisUtterance(text);
       u.voice = this.voice; u.lang = this.voice.lang; u.rate = 0.95;
       u.onend = end; u.onerror = end;
-      this.speaking = true;
+      clearTimeout(this.guard);
       this.guard = setTimeout(end, Math.min(30000, 4000 + text.length * 110)); // some browsers never send "end"
       speechSynthesis.speak(u);
     },
@@ -379,20 +414,58 @@
   }
   const speechText = (q) => `${q.question.replace(/\n/g, '، ').replace(/[\s:.]+$/, '')}. ${q.answers.map((a) => `${a.n}، ${a.text}`).join('. ')}`;
 
+  /* ---------------- Offline: pictures, signs and audio kept on the phone ----------------
+   * sw.js saves every file of assets/ the first time it is used. "Download" saves them all at once. */
+  const MEDIA_CACHE = 'permis-media-v1';
+  const canCache = 'caches' in window && location.protocol.startsWith('http');
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  const allMedia = () => [...new Set([...QBANK.map((q) => q.image), ...QBANK.map((q) => q.audio), ...SIGNS.signs.map((s) => s.img)].filter(Boolean))];
+  const Offline = { busy: false, done: 0, total: 0 };
+  async function cacheFiles(urls, onStep) {
+    if (!canCache) return;
+    const c = await caches.open(MEDIA_CACHE);
+    let i = 0;
+    const worker = async () => {
+      while (i < urls.length) {
+        const u = urls[i++];
+        try { if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); } } catch { /* offline: try later */ }
+        onStep?.();
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+  }
+  async function cachedCount() {
+    if (!canCache) return 0;
+    const keys = await (await caches.open(MEDIA_CACHE)).keys();
+    const want = new Set(allMedia().map((u) => new URL(u, location.href).href));
+    return keys.filter((k) => want.has(k.url)).length;
+  }
+  async function downloadAll() {
+    if (Offline.busy) return;
+    Offline.busy = true; Offline.done = 0;
+    const urls = allMedia(); Offline.total = urls.length;
+    const paint = () => { const el = document.getElementById('dl-value'); if (el) el.textContent = `${pct(Offline.done / Offline.total)}%`; };
+    await cacheFiles(urls, () => { Offline.done++; if (Offline.done % 10 === 0) paint(); });
+    Offline.busy = false;
+    if (state.screen === 'settings') render();
+  }
+  // signs are small and used everywhere: keep them from the start; a series' pictures are fetched when it is opened
+  if (canCache) setTimeout(() => cacheFiles(SIGNS.signs.map((s) => s.img).filter(Boolean)), 3000);
+
   /* ---------------- Motion ----------------
-   * forward : the new page rises from the bottom while the old one fades away
-   * back    : the page drops down and the one under it comes back
-   * step/step-back : same screen, next question/lesson/sign: only the content moves sideways, the bars stay
+   * forward : the new page comes in lightly from the left (right-to-left layout: the next page is on the left)
+   * back    : the page goes back to the left and the one before comes from the right
+   * step/step-back : same screen, next question/lesson/sign: only the content moves, the bars stay
    */
   const phone = app.parentElement;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  // Follows the device setting until the user picks one in the app. Without full motion, pages only cross-fade.
   const fullMotion = () => Store.get('motion', null) ?? !reducedMotion.matches;
   const canAnimate = () => typeof app.animate === 'function' && !document.hidden;
   const applyMotion = () => { document.documentElement.dataset.motion = fullMotion() ? 'full' : 'soft'; };
   applyMotion();
   reducedMotion.addEventListener?.('change', applyMotion);
   const EASE = 'cubic-bezier(.32, .72, 0, 1)';
+  const POP = 'cubic-bezier(.34, 1.4, .64, 1)';
   let leaving = null;
 
   // Moves the current page into a frozen, clipped layer that keeps exactly what was on screen.
@@ -411,25 +484,24 @@
   }
 
   function slidePages({ layer, oldTop }, dir) {
-    const top = phone.getBoundingClientRect().top; // after the new page is in and scrolled
-    const y = Math.max(0, top, oldTop);            // where the layer starts in the window
+    const top = phone.getBoundingClientRect().top;
+    const y = Math.max(0, top, oldTop);
     layer.style.top = (y - top) + 'px';
     layer.style.height = (window.innerHeight - y) + 'px';
     phone.append(layer);
     layer.scrollTop = y - oldTop;
     leaving = layer;
     const shown = { transform: 'none', opacity: 1 };
-    const at = (py) => ({ transform: `translate3d(0, ${py}px, 0)`, opacity: 0 });
+    const at = (x) => ({ transform: `translate3d(${x}%, 0, 0)`, opacity: 0 });
     let out;
     if (!fullMotion()) {
       app.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
-      out = layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-out', fill: 'forwards' });
-    } else if (dir === 'forward') {
-      app.animate([at(56), shown], { duration: 520, easing: EASE });
-      out = layer.animate([shown, at(-18)], { duration: 260, easing: 'ease-out', fill: 'forwards' });
+      out = layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
     } else {
-      app.animate([at(-18), shown], { duration: 460, delay: 80, easing: EASE, fill: 'backwards' });
-      out = layer.animate([shown, at(72)], { duration: 340, easing: 'cubic-bezier(.4, 0, .9, .6)', fill: 'forwards' });
+      // pages are see-through (the waves stay behind): the old one is gone before the new one shows
+      const from = dir === 'forward' ? -12 : 8, to = dir === 'forward' ? 8 : -12;
+      app.animate([at(from), { opacity: 0, offset: 0.22 }, shown], { duration: 480, easing: EASE });
+      out = layer.animate([shown, at(to)], { duration: 200, easing: 'ease-in', fill: 'forwards' });
     }
     const done = () => { layer.remove(); if (leaving === layer) leaving = null; };
     out.onfinish = done;
@@ -462,7 +534,7 @@
   let goingHome = false;
   let timerId = null;
   let spokenKey = null;
-  history.scrollRestoration = 'manual'; // we restore it ourselves, in step with the animation
+  history.scrollRestoration = 'manual';
   history.replaceState({ d: 0 }, '');
 
   function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
@@ -481,12 +553,13 @@
     history.go(-stack.length);
   }
   function resetTo(next) { stopTimer(); stack = []; history.replaceState({ d: 0 }, ''); state = next; render('forward'); }
+  const quitText = () => L('بغيتي تخرج من السلسلة؟', 'هل تريد الخروج من السلسلة؟');
   window.addEventListener('popstate', (e) => {
     stopTimer();
     const motion = e.hasUAVisualTransition ? 'none' : 'back'; // the phone's own swipe-back already animated it
     if (goingHome) { goingHome = false; stack = []; state = activeProfile() ? { screen: 'home' } : welcome(); render(motion); return; }
     if (!stack.length) { render(); return; }
-    if (state.screen === 'quiz' && !state.leaving && !confirm('بغيتي تخرج من السلسلة؟ الأجوبة اللي درتي غادي يتسجلو.')) {
+    if (state.screen === 'quiz' && !state.leaving && !confirm(quitText())) {
       history.pushState({ d: stack.length }, '');
       render();
       return;
@@ -514,10 +587,9 @@
     const s = getSeries(seriesId);
     let qs = s.qs.slice();
     if (Store.get('shuffle', false)) qs = shuffle(qs);
-    launchQuiz(qs, mode, { type: 'series', seriesId }, s.title, replace);
+    launchQuiz(qs, mode, { type: 'series', seriesId }, seriesTitle(s), replace);
   }
 
-  // Series made of one category (type of question): up to 40 random questions of that type.
   function startCategory(id, mode, replace = false) {
     const t = getTopic(id);
     const qs = shuffle(QBANK.filter((q) => q.topic === id)).slice(0, CONFIG.examSize);
@@ -535,8 +607,8 @@
       const h = items[c.uid];
       const m = itemMastery(h);
       let p;
-      if (m == null) p = 0.55 + (1 - tm[c.topic]) * 0.2;                 // never tried
-      else p = (1 - m) * 0.7 + (h.at(-1) === 0 ? 0.5 : 0) + (1 - tm[c.topic]) * 0.3; // weak / wrong
+      if (m == null) p = 0.55 + (1 - tm[c.topic]) * 0.2;
+      else p = (1 - m) * 0.7 + (h.at(-1) === 0 ? 0.5 : 0) + (1 - tm[c.topic]) * 0.3;
       return { ...c, p: p + Math.random() * 0.08, wrong: h && h.at(-1) === 0, fresh: !h };
     }).sort((a, b) => b.p - a.p).slice(0, CONFIG.customExamLength);
     return { picks: scored, questions: shuffle(scored.map((c) => c.make())) };
@@ -554,7 +626,7 @@
     if (t.kind === 'sign') { startSignsQuiz(SIGNS.signs.filter((s) => 'sign:' + s.group === id), replace); return; }
     let qs = shuffle(needFirst(QBANK.filter((q) => q.topic === id), (q) => q.uid).slice(0, 20));
     if (id === 'signs') qs = qs.concat(shuffle(SIGNS.signs).slice(0, 5).map(signQuestion));
-    launchQuiz(qs, 'train', { type: 'topic', id }, `تدريب: ${t.title}`, replace);
+    launchQuiz(qs, 'train', { type: 'topic', id }, t.title, replace);
   }
 
   function mistakeQuestions() {
@@ -641,9 +713,9 @@
     if (state.revealed || key === spokenKey) return;
     spokenKey = key;
     state.waiting = false;
-    if (!Voice.on()) return;
+    if (!Voice.on() || !Voice.available(currentQ())) return;
     state.waiting = state.mode === 'exam';
-    Voice.say(speechText(currentQ()), () => {
+    Voice.say(currentQ(), () => {
       if (quizKey() !== key || !state.waiting) return;
       state.waiting = false;
       startTimer();
@@ -675,7 +747,7 @@
     if (state.index < state.items.length - 1) { state.index++; state.picked = null; render('step'); return; }
     const score = state.results.filter((r) => r.ok).length;
     if (state.full) P.set('signs.best', Math.max(P.get('signs.best', 0) ?? 0, score));
-    addHistory({ kind: 'signs', mode: 'quiz', title: 'امتحان العلامات', score, total: state.items.length });
+    addHistory({ kind: 'signs', mode: 'quiz', title: L('امتحان العلامات', 'امتحان الإشارات'), score, total: state.items.length });
     go({ ...state, screen: 'signs-result', score, total: state.items.length }, true);
   }
 
@@ -713,7 +785,7 @@
     const oldProgress = step && app.querySelector('.progress > i')?.style.width;
     const old = slide ? detachPage() : null;
     app.innerHTML = html;
-    app.classList.toggle('fill-in', kind === 'forward'); // rings and bars fill up on a new page only
+    app.classList.toggle('fill-in', kind === 'forward');
     readQuestion();
     if (state.screen === 'quiz' && state.mode === 'exam' && !state.revealed && !state.waiting) startTimer();
     else paintTimer();
@@ -722,6 +794,7 @@
     if (slide) slidePages(old, kind);
     if (step) stepContent(kind, oldProgress);
     if (kind === 'reveal') app.querySelector('.feedback')?.scrollIntoView({ block: 'nearest', behavior: fullMotion() ? 'smooth' : 'auto' });
+    if (state.screen === 'settings') paintOffline();
   }
 
   /* ---------------- Small components ---------------- */
@@ -737,20 +810,16 @@
   const statusPill = (r) => `<span class="pill s-${r.key}">${r.label}</span>`;
   const meter = (value, lvl) => `<span class="meter lvl-${lvl}"><i style="width:${value ? Math.max(2, value) : 0}%"></i></span>`;
 
-  function topicRow(t, { act = 'practice', note = null } = {}) {
+  function topicRow(t) {
     const m = t.mastery;
-    const left = t.enough - t.seen;
-    const info = note ?? (t.level === 'none' ? `${t.total} ${t.kind === 'sign' ? 'علامة' : 'سؤال'}`
-      : t.level === 'start' ? `جاوبتي على ${t.seen}. باقي ${nQ(Math.max(1, left))} باش نحكمو`
-      : `جاوبتي على ${t.seen} من ${t.total}`);
+    const val = t.level === 'none' ? '' : `<span class="val lvl-${t.level}">${m == null || t.level === 'start' ? levelWord(t.level) : `${pct(m)}%`}</span>`;
     return `
-      <button class="row topic-row" data-act="${act}" data-id="${esc(t.id)}">
-        <span class="top"><b>${esc(t.title)}</b>${t.level === 'none' ? '' : `<span class="val lvl-${t.level}">${m == null || t.level === 'start' ? LEVEL_WORD[t.level] : `${pct(m)}% · ${LEVEL_WORD[t.level]}`}</span>`}</span>
+      <button class="row topic-row" data-act="practice" data-id="${esc(t.id)}">
+        <span class="top"><b>${esc(t.title)}</b>${val}</span>
         ${t.level === 'none' ? '' : meter(m == null ? null : pct(m), t.level)}
-        <small>${info}</small>
+        <small>${t.seen}/${t.total}</small>
       </button>`;
   }
-  // What needs work comes first.
   const LEVEL_ORDER = ['weak', 'mid', 'start', 'none', 'good', 'top'];
   const byNeed = (a, b) => LEVEL_ORDER.indexOf(a.level) - LEVEL_ORDER.indexOf(b.level) || (a.mastery ?? 0) - (b.mastery ?? 0);
 
@@ -762,12 +831,11 @@
       const st = ex?.best == null ? '' : ex.best >= Math.round(n * CONFIG.passRatio) ? 'passed' : 'failed';
       const shown = ex?.best ?? tr?.best ?? null;
       return `<button class="s-tile ${st} ${!st && tr?.attempts ? 'trained' : ''}" data-act="open-series" data-id="${esc(s.id)}"
-        aria-label="${esc(s.title)}${shown != null ? `، أحسن نتيجة ${shown} من ${n}` : ''}"><b>${s.num}</b><small>${shown != null ? `${shown}/${n}` : '&nbsp;'}</small></button>`;
+        aria-label="${esc(seriesTitle(s))}"><b>${s.num}</b><small>${shown != null ? `${shown}/${n}` : '&nbsp;'}</small></button>`;
     }).join('')}</div>
-    <div class="legend"><span><i style="--c:var(--green)"></i>نجحتي</span><span><i style="--c:var(--red)"></i>ما نجحتيش</span><span><i class="dot" style="--c:var(--blue)"></i>تدربتي فيها</span></div>`;
+    <div class="legend"><span><i style="--c:var(--green)"></i>${L('نجحتي', 'ناجح')}</span><span><i style="--c:var(--red)"></i>${L('ما نجحتيش', 'راسب')}</span><span><i class="dot" style="--c:var(--tint)"></i>${L('تدريب', 'تدريب')}</span></div>`;
   }
 
-  // The next series to do: the first one not passed yet.
   function nextSeries() {
     const need = (s) => Math.round(s.qs.length * CONFIG.passRatio);
     return SERIES.find((s) => (P.get(`stats.${s.id}.exam`, null)?.best ?? -1) < need(s)) || SERIES[0];
@@ -779,18 +847,19 @@
     if (state.step === 0) {
       return `
         <section class="onb">
+          <div class="onb-lang">${langSeg()}</div>
           <div class="onb-hero">
             <span class="app-icon">${getSign('yield')?.svg || ''}</span>
             <h1>Permis B</h1>
-            <p>تعلم كود الطريق وتوجد للامتحان ديال رخصة السياقة.</p>
+            <p>${L('تعلم الكود وجوز البيرمي', 'تعلّم قانون السير واجتز امتحان الرخصة')}</p>
           </div>
           <div class="features">
-            <div class="feature">${icon('tests', 34, 1.7)}<div><b>${QBANK.length} سؤال ف${SERIES.length} سلسلة</b><span>كل سلسلة فيها ${CONFIG.examSize} سؤال مخلطين، بالوقت والصوت بحال الامتحان.</span></div></div>
-            <div class="feature">${icon('chart', 34, 1.7)}<div><b>النيفو ديالك فكل نوع</b><span>من بعد كل سلسلة كتعرف فين نتا مزيان وشنو خاصك تراجع.</span></div></div>
-            <div class="feature">${icon('phone', 34, 1.7)}<div><b>كلشي فهاد التليفون</b><span>بلا حساب. النتائج ديالك كتبقى عندك.</span></div></div>
+            <div class="feature"><span class="f-ico" style="--c:var(--tint)">${icon('tests', 24, 2)}</span><div><b>${QBANK.length} ${L('سؤال', 'سؤال')} · ${SERIES.length} ${L('سلسلة', 'سلسلة')}</b><span>${L('40 سؤال، بالوقت والصوت', '40 سؤالًا، بالوقت والصوت')}</span></div></div>
+            <div class="feature"><span class="f-ico" style="--c:var(--gold)">${icon('chart', 24, 2)}</span><div><b>${L('النيفو ديالك', 'مستواك')}</b><span>${L('نقاط القوة ونقاط الضعف', 'نقاط القوة والضعف')}</span></div></div>
+            <div class="feature"><span class="f-ico" style="--c:var(--terracotta)">${icon('phone', 24, 2)}</span><div><b>${L('بلا انترنيت', 'بدون إنترنت')}</b><span>${L('كلشي كيبقى فالتليفون', 'كل شيء يبقى على هاتفك')}</span></div></div>
           </div>
           <div class="onb-foot">
-            <button class="btn btn-filled btn-block" data-act="welcome-next">متابعة</button>
+            <button class="btn btn-filled btn-block" data-act="welcome-next">${L('متابعة', 'متابعة')}</button>
           </div>
         </section>`;
     }
@@ -799,22 +868,21 @@
       <section class="onb" style="padding-top:8px">
         <div class="onb-hero">
           <div class="monogram-preview"><span class="avatar xl" id="avPreview" style="--c:${getAvatar(d.avatar).c}">${monogram(d.name || '؟')}</span></div>
-          <h1>شنو سميتك؟</h1>
-          <p>كل شخص عندو الملف ديالو، والنتائج ديالو بوحدهم.</p>
+          <h1>${L('شنو سميتك؟', 'ما اسمك؟')}</h1>
         </div>
         ${nameAndColor(d)}
         <div class="onb-foot">
-          <button class="btn btn-filled btn-block" data-act="save-profile">ابدا</button>
+          <button class="btn btn-filled btn-block" data-act="save-profile">${L('ابدا', 'ابدأ')}</button>
         </div>
       </section>`;
   }
 
   function nameAndColor(d) {
     return `
-      <div class="group"><input id="pName" class="field-input" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="السمية" aria-label="السمية" value="${esc(d.name || '')}"></div>
-      <p class="field-error" id="pErr" hidden>كتب السمية ديالك</p>
-      <h2 class="section-header" style="margin-top:22px">اللون</h2>
-      <div class="group color-grid" role="radiogroup" aria-label="اللون">
+      <div class="group"><input id="pName" class="field-input" type="text" maxlength="20" autocomplete="off" enterkeyhint="done" placeholder="${L('السمية', 'الاسم')}" aria-label="${L('السمية', 'الاسم')}" value="${esc(d.name || '')}"></div>
+      <p class="field-error" id="pErr" hidden>${L('كتب السمية ديالك', 'اكتب اسمك')}</p>
+      <h2 class="section-header" style="margin-top:22px">${L('اللون', 'اللون')}</h2>
+      <div class="group color-grid" role="radiogroup" aria-label="${L('اللون', 'اللون')}">
         ${AVATARS.map((x) => `<button class="color-opt" role="radio" style="--c:${x.c}" data-act="pick-color" data-id="${x.id}" aria-checked="${x.id === d.avatar}" aria-label="${x.id}"></button>`).join('')}
       </div>`;
   }
@@ -831,50 +899,50 @@
     const signsBest = P.get('signs.best', null);
 
     return `
-      ${nav('الرئيسية', {
+      ${nav(L('الرئيسية', 'الرئيسية'), {
         collapsible: true, back: false,
-        start: `<button class="nav-icon" data-act="profile" aria-label="الملف ديالي">${avatarEl(me, 'sm')}</button>`,
-        end: `<button class="nav-icon" data-act="settings" aria-label="الإعدادات">${icon('gear', 24, 1.8)}</button>`,
+        start: `<button class="nav-icon" data-act="profile" aria-label="${L('الملف ديالي', 'ملفي')}">${avatarEl(me, 'sm')}</button>`,
+        end: `<button class="nav-icon" data-act="settings" aria-label="${L('الإعدادات', 'الإعدادات')}">${icon('gear', 24, 1.8)}</button>`,
       })}
       <section class="page">
         <div>
           <p class="eyebrow">${esc(date)}</p>
-          ${largeTitle(`مرحبا، ${esc(me.name)}`)}
+          ${largeTitle(L(`مرحبا، ${esc(me.name)}`, `مرحبًا، ${esc(me.name)}`))}
         </div>
 
         <button class="card ready-card s-${r.key}" data-act="profile">
           ${ring(r.value, { size: 'sm' })}
           <span class="grow">
-            <span class="ready-top"><b>الجاهزية للامتحان</b>${statusPill(r)}</span>
+            <span class="ready-top"><b>${L('الجاهزية', 'الجاهزية')}</b>${statusPill(r)}</span>
             <p>${esc(r.text)}</p>
           </span>
           <span class="chev">${icon('fwd', 18, 2.4)}</span>
         </button>
 
-        <div class="card next-card">
-          <div>
-            <span class="t">السلسلة الجاية</span>
-            <h2>${esc(nx.title)}</h2>
+        <div class="card next-card hero-card">
+          <div class="next-top">
+            <span class="intro-badge sm">${nx.num}</span>
+            <div class="grow"><span class="t">${L('السلسلة الجاية', 'السلسلة التالية')}</span><h2>${esc(seriesTitle(nx))}</h2></div>
           </div>
-          <div class="meta"><span>${CONFIG.examSize} سؤال</span><span>${CONFIG.secondsPerQuestion} ثانية للسؤال</span>${nxBest != null ? `<span>أحسن نتيجة ${nxBest}/${nx.qs.length}</span>` : ''}</div>
-          <button class="btn btn-filled btn-block" data-act="open-series" data-id="${esc(nx.id)}">${nxBest != null ? 'عاود السلسلة' : 'ابدا السلسلة'}</button>
+          <div class="chips">${chip('list', `${CONFIG.examSize}`)}${chip('clock', `${CONFIG.secondsPerQuestion} ${L('ث', 'ث')}`)}${chip('flag', `${Math.round(CONFIG.examSize * CONFIG.passRatio)}/${CONFIG.examSize}`)}${nxBest != null ? chip('trophy', `${nxBest}/${nx.qs.length}`) : ''}</div>
+          <button class="btn btn-gold btn-block" data-act="open-series" data-id="${esc(nx.id)}">${icon('play', 18, 2.2)} ${nxBest != null ? L('عاود', 'أعد') : L('ابدا', 'ابدأ')}</button>
         </div>
 
-        ${section('الامتحانات', group(`
-          ${row({ act: 'tests', ic: 'tests', color: 'var(--blue)', title: 'السلاسل', sub: `${SERIES.length} سلسلة · ${QBANK.length} سؤال` })}
-          ${row({ act: 'sign-series', ic: 'sign', color: 'var(--orange)', title: 'سلاسل العلامات', sub: `${SIGN_SERIES.length} سلاسل · العلامات والوضعيات فالطريق` })}
-          ${row({ act: 'custom', ic: 'target', color: 'var(--pink)', title: 'امتحان على قدك', sub: r.weak.length ? `${r.weak.length} أنواع خاصك تراجعهم` : 'أسئلة مختارة على حساب الأجوبة ديالك' })}
+        ${section(L('الامتحانات', 'الامتحانات'), group(`
+          ${row({ act: 'tests', ic: 'tests', color: 'var(--tint)', title: L('السلاسل', 'السلاسل'), value: SERIES.length })}
+          ${row({ act: 'sign-series', ic: 'sign', color: 'var(--gold)', title: L('سلاسل العلامات', 'سلاسل الإشارات'), value: SIGN_SERIES.length })}
+          ${row({ act: 'custom', ic: 'target', color: 'var(--terracotta)', title: L('امتحان على قدك', 'امتحان على مقاسك'), value: r.weak.length || null })}
         `, 'icons'))}
 
-        ${section('التعلم', group(`
-          ${row({ act: 'lessons', ic: 'book', color: 'var(--green)', title: 'الدروس', value: `${r.read}/${LESSONS.length}` })}
-          ${row({ act: 'signs', ic: 'sign', color: 'var(--red)', title: 'علامات المرور', value: SIGNS.signs.length })}
-          ${row({ act: 'signs-quiz', ic: 'bolt', color: 'var(--purple)', title: 'امتحان العلامات السريع', value: signsBest != null ? `${signsBest}/${CONFIG.signsQuizLength}` : null })}
+        ${section(L('التعلم', 'التعلّم'), group(`
+          ${row({ act: 'lessons', ic: 'book', color: 'var(--teal)', title: L('الدروس', 'الدروس'), value: `${r.read}/${LESSONS.length}` })}
+          ${row({ act: 'signs', ic: 'sign', color: 'var(--red)', title: L('علامات المرور', 'إشارات المرور'), value: SIGNS.signs.length })}
+          ${row({ act: 'signs-quiz', ic: 'bolt', color: 'var(--purple)', title: L('امتحان العلامات السريع', 'اختبار الإشارات السريع'), value: signsBest != null ? `${signsBest}/${CONFIG.signsQuizLength}` : null })}
         `, 'icons'))}
 
-        ${section('ديالي', group(`
-          ${row({ act: 'mistakes', ic: 'redo', color: 'var(--indigo)', title: 'أخطائي', value: mistakes || null })}
-          ${row({ act: 'profile', ic: 'chart', color: 'var(--teal)', title: 'التحليل ديالي', sub: 'نقاط القوة ونقاط الضعف' })}
+        ${section(L('ديالي', 'حسابي'), group(`
+          ${row({ act: 'mistakes', ic: 'redo', color: 'var(--indigo)', title: L('أخطائي', 'أخطائي'), value: mistakes || null })}
+          ${row({ act: 'profile', ic: 'chart', color: 'var(--green)', title: L('التحليل ديالي', 'تحليلي') })}
         `, 'icons'))}
       </section>`;
   }
@@ -883,7 +951,7 @@
   function viewProfileForm() {
     const d = state.draft;
     return `
-      ${nav(d.id ? 'تعديل الملف' : 'ملف جديد', { end: `<button class="nav-back" data-act="save-profile" style="font-weight:600">حفظ</button>` })}
+      ${nav(d.id ? L('تعديل الملف', 'تعديل الملف') : L('ملف جديد', 'ملف جديد'), { end: `<button class="nav-back" data-act="save-profile" style="font-weight:600">${L('حفظ', 'حفظ')}</button>` })}
       <section class="page">
         <div class="monogram-preview"><span class="avatar xl" id="avPreview" style="--c:${getAvatar(d.avatar).c}">${monogram(d.name || '؟')}</span></div>
         <div>${nameAndColor(d)}</div>
@@ -906,15 +974,15 @@
     const rows = profiles().map((p) => {
       const xp = Store.get(`p.${p.id}.xp`, 0);
       return row({
-        act: 'switch-profile', id: p.id, lead: avatarEl(p, 'md'), title: esc(p.name), sub: `${xp} نقطة · المستوى ${level(xp).n}`,
-        chev: p.id !== active, tail: p.id === active ? `<span style="color:var(--blue);display:flex">${icon('check', 20, 2.6)}</span>` : '',
+        act: 'switch-profile', id: p.id, lead: avatarEl(p, 'md'), title: esc(p.name), sub: `${L('المستوى', 'المستوى')} ${level(xp).n} · ${xp}`,
+        chev: p.id !== active, tail: p.id === active ? `<span style="color:var(--tint);display:flex">${icon('check', 20, 2.6)}</span>` : '',
       });
     }).join('');
     return `
-      ${nav('الملفات', { collapsible: true })}
+      ${nav(L('الملفات', 'الملفات'), { collapsible: true })}
       <section class="page">
-        ${largeTitle('الملفات')}
-        ${section('', group(rows + row({ act: 'new-profile', title: '<span style="color:var(--blue)">زيد ملف جديد</span>', lead: `<span class="avatar md" style="--c:var(--fill);color:var(--blue)">${icon('plus', 20, 2.4)}</span>`, chev: false }), ''), 'كل ملف لشخص واحد: النتائج والأخطاء ديالو بوحدهم.')}
+        ${largeTitle(L('الملفات', 'الملفات'))}
+        ${group(rows + row({ act: 'new-profile', title: `<span style="color:var(--tint)">${L('ملف جديد', 'ملف جديد')}</span>`, lead: `<span class="avatar md" style="--c:var(--fill);color:var(--tint)">${icon('plus', 20, 2.4)}</span>`, chev: false }))}
       </section>`;
   }
 
@@ -928,121 +996,106 @@
     const correct = P.get('correct', 0);
     const passed = r.exams.filter((h) => h.score / h.total >= CONFIG.passRatio).length;
     const recent = r.exams.slice(-10);
-    const examOnly = (list) => list.filter((t) => t.kind === 'exam');
-    const signOnly = (list) => list.filter((t) => t.kind === 'sign');
 
     const chart = recent.length ? `
-      <div class="hist" role="list" aria-label="نتائج آخر الامتحانات">
+      <div class="hist" role="list">
         <span class="hist-line" style="bottom:${pct(CONFIG.passRatio)}%"><i>${pct(CONFIG.passRatio)}%</i></span>
         ${recent.map((h, i) => {
           const v = pct(h.score / h.total);
           const ok = v >= pct(CONFIG.passRatio);
-          const label = i === recent.length - 1 ? `<span class="hval">${v}%</span>` : ''; // label only the latest bar
-          return `<button class="hbar ${ok ? 'ok' : 'bad'}" role="listitem" style="--h:${Math.max(4, v)}%" data-tip="${fmtDate(h.at)} · ${h.score}/${h.total}" aria-label="${fmtDate(h.at)}: ${h.score} من ${h.total}">${label}<i></i></button>`;
+          const label = i === recent.length - 1 ? `<span class="hval">${v}%</span>` : '';
+          return `<button class="hbar ${ok ? 'ok' : 'bad'}" role="listitem" style="--h:${Math.max(4, v)}%" data-tip="${fmtDate(h.at)} · ${h.score}/${h.total}" aria-label="${fmtDate(h.at)}: ${h.score}/${h.total}">${label}<i></i></button>`;
         }).join('')}
-      </div>` : `<p class="muted small">ما دوزتي حتى سلسلة بالوقت. النتائج ديال الامتحانات غادي يبانو هنا.</p>`;
+      </div>` : `<div class="empty-mini">${icon('chart', 28, 1.8)}<span>${L('مازال ما دوزتي حتى سلسلة بالوقت', 'لم تجتز أي سلسلة بالوقت بعد')}</span></div>`;
 
-    const list = (items, opts) => group(items.map((t) => topicRow(t, opts)).join(''));
+    const list = (items) => group(items.map(topicRow).join(''));
     const strong = r.good.slice().sort((a, b) => b.mastery - a.mastery);
     const weak = r.weak;
+    const head = (ic, c, t, n) => `<span class="sh">${`<span class="sh-ico" style="--c:${c}">${icon(ic, 14, 2.6)}</span>`}${t}${n != null ? ` <em>${n}</em>` : ''}</span>`;
 
     return `
-      ${nav(esc(me.name), { collapsible: true, end: `<button class="nav-back" data-act="edit-profile">تعديل</button>` })}
+      ${nav(esc(me.name), { collapsible: true, end: `<button class="nav-back" data-act="edit-profile">${L('تعديل', 'تعديل')}</button>` })}
       <section class="page">
         <div class="profile-head">
           ${avatarEl(me, 'xl')}
           <h1>${esc(me.name)}</h1>
-          <p>المستوى ${lv.n} · ${xp} نقطة</p>
+          <div class="chips center">${chip('star', `${L('المستوى', 'المستوى')} ${lv.n}`)}${chip('bolt', `${xp}`)}${chip('flame', `${streak()} ${L('يوم', 'يوم')}`)}</div>
         </div>
 
         <div class="card s-${r.key}">
           <div class="readiness">
             ${ring(r.value, { size: 'lg' })}
             <div class="grow">
-              <span class="t">واش توجدتي للامتحان؟</span>
+              <span class="t">${L('الجاهزية للامتحان', 'الجاهزية للامتحان')}</span>
               ${statusPill(r)}
               <p>${esc(r.text)}</p>
             </div>
           </div>
           <div class="tally" role="list">
-            ${[['lvl-top', 'مزيان', r.good.length], ['lvl-mid', 'متوسط', weak.filter((t) => t.level === 'mid').length],
-              ['lvl-weak', 'ضعيف', weak.filter((t) => t.level === 'weak').length], ['lvl-none', 'ما تيستيتيش', r.pending.length]]
+            ${[['lvl-top', L('مزيان', 'جيد'), r.good.length], ['lvl-mid', L('متوسط', 'متوسط'), weak.filter((t) => t.level === 'mid').length],
+              ['lvl-weak', L('ضعيف', 'ضعيف'), weak.filter((t) => t.level === 'weak').length], ['lvl-none', L('ما تيستيتيش', 'لم تختبر'), r.pending.length]]
               .map(([c, w, n]) => `<span role="listitem" class="${c}${n ? '' : ' zero'}"><b>${n}</b>${w}</span>`).join('')}
           </div>
         </div>
 
-        ${r.needs.length ? section('الخطوات الجاية', group(r.needs.slice(0, 3).map((n) => row({
-          title: `<span style="font-size:15px">${esc(n.text)}</span>`,
+        ${r.needs.length ? section(L('دابا', 'الآن'), group(r.needs.slice(0, 3).map((n) => row({
+          ic: n.ic, color: 'var(--tint)', title: `<span style="font-size:15px">${esc(n.text)}</span>`,
           tail: `<button class="btn btn-tinted btn-sm" data-act="${n.act}" ${n.id ? `data-id="${esc(n.id)}"` : ''}>${n.btn}</button>`, chev: false,
-        })).join(''))) : ''}
+        })).join(''), 'icons')) : ''}
 
-        ${section('نقاط القوة', strong.length ? list(strong) : '',
-          strong.length ? 'الأنواع اللي فيهم أكثر من 80% ديال الأجوبة الصحيحة، على عدد كافي ديال الأسئلة.'
-            : 'مازال ما كاين حتى نوع نقدرو نقولو فيه بلي نتا مزيان. كنحكمو غير ملي تجاوب على عدد كافي ديال الأسئلة.')}
+        ${section(head('check', 'var(--green)', L('نقاط القوة', 'نقاط القوة'), strong.length), strong.length ? list(strong) : `<p class="note">${L('مازال بكري باش نحكمو', 'ما زال الوقت مبكرًا للحكم')}</p>`)}
+        ${section(head('close', 'var(--red)', L('نقاط الضعف', 'نقاط الضعف'), weak.length), weak.length ? list(weak) : `<p class="note">${r.seen ? L('ما كاين حتى نوع ضعيف', 'لا يوجد صنف ضعيف') : L('جاوب على شي أسئلة', 'أجب عن بعض الأسئلة')}</p>`)}
+        ${r.started.length ? section(head('clock', 'var(--gold)', L('عاد بديتي', 'بدأت للتو'), r.started.length), list(r.started.slice().sort(byNeed))) : ''}
+        ${r.untested.length ? section(head('info', 'var(--gray)', L('مازال ما تيستيتي راسك فيهم', 'لم تختبر نفسك فيها بعد'), r.untested.length), list(r.untested),
+          L('هادو ماشي نقاط ضعف.', 'هذه ليست نقاط ضعف.')) : ''}
 
-        ${section('نقاط الضعف', weak.length ? list(weak) : '',
-          weak.length ? `الأنواع اللي فيهم أقل من ${pct(CONFIG.weakBelow)}%. ضغط على نوع باش تتدرب عليه.`
-            : r.seen ? 'ما عندك حتى نوع ضعيف دابا، فالأنواع اللي جاوبتي فيهم.' : 'ملي تجاوب على شي أسئلة، الأنواع اللي خاصك تراجع غادي يبانو هنا.')}
-
-        ${r.started.length ? section('باقي ما كافيش باش نحكمو', list(r.started.slice().sort(byNeed)), 'جاوبتي على شوية ديال الأسئلة فهاد الأنواع. كمل باش نعرفو النيفو ديالك فيهم.') : ''}
-
-        ${r.untested.length ? section('مازال ما تيستيتي راسك فيهم', list(examOnly(r.untested).concat(signOnly(r.untested))),
-          'ما نحكموش على نوع ما جاوبتي فيه على حتى سؤال. هادو ماشي نقاط ضعف.') : ''}
-
-        ${section('الامتحانات بالوقت', `<div class="card">${chart}</div>`, recent.length ? `آخر ${recent.length}. الخط هو ${pct(CONFIG.passRatio)}%، النقطة اللي خاصك باش تنجح.` : '')}
+        ${section(head('chart', 'var(--teal)', L('الامتحانات بالوقت', 'الامتحانات بالوقت')), `<div class="card">${chart}</div>`)}
 
         <div class="kpis">
-          <div class="kpi"><b>${r.exams.length}</b><span>امتحانات بالوقت</span></div>
-          <div class="kpi green"><b>${passed}</b><span>نجحتي فيهم</span></div>
-          <div class="kpi"><b>${r.examAvg == null ? '-' : pct(r.examAvg) + '%'}</b><span>معدل آخر 5</span></div>
-          <div class="kpi"><b>${answered ? pct(correct / answered) + '%' : '-'}</b><span>أجوبة صحيحة</span></div>
-          <div class="kpi"><b>${r.seen}<small>/${ALL_UIDS.length}</small></b><span>أسئلة جاوبتي عليهم</span></div>
-          <div class="kpi"><b>${streak()}</b><span>أيام متتالية</span></div>
+          <div class="kpi">${icon('clock', 18, 2)}<b>${r.exams.length}</b><span>${L('امتحانات', 'امتحانات')}</span></div>
+          <div class="kpi green">${icon('trophy', 18, 2)}<b>${passed}</b><span>${L('نجحتي', 'نجحت')}</span></div>
+          <div class="kpi">${icon('target', 18, 2)}<b>${answered ? pct(correct / answered) + '%' : '-'}</b><span>${L('صحيح', 'صحيح')}</span></div>
         </div>
 
-        ${section('', group(`
-          ${row({ act: 'custom', title: '<span style="color:var(--blue)">امتحان على قدك</span>', sub: 'الأسئلة اللي غلطتي فيهم والأنواع الضعيفة' })}
-          ${row({ act: 'profiles', title: '<span style="color:var(--blue)">بدل الملف</span>' })}
-          ${row({ act: 'delete-profile', title: '<span class="text-red">مسح الملف</span>', chev: false })}
-        `))}
+        ${group(`
+          ${row({ act: 'custom', ic: 'target', color: 'var(--terracotta)', title: L('امتحان على قدك', 'امتحان على مقاسك') })}
+          ${row({ act: 'profiles', ic: 'users', color: 'var(--indigo)', title: L('بدل الملف', 'تغيير الملف') })}
+          ${row({ act: 'delete-profile', ic: 'trash', color: 'var(--red)', title: `<span class="text-red">${L('مسح الملف', 'حذف الملف')}</span>`, chev: false })}
+        `, 'icons')}
       </section>`;
   }
 
   /* ---------------- Tests (series grid) ---------------- */
   function viewTests() {
     const stats = Object.fromEntries(topicStats().map((t) => [t.id, t]));
-    const need = Math.round(CONFIG.examSize * CONFIG.passRatio);
     const cats = EXAM_TOPICS.map((c) => {
       const t = stats[c.id];
       if (!t) return '';
-      return row({
-        act: 'category', id: c.id, title: esc(c.title), sub: `${t.total} سؤال`,
-        value: `<span class="val lvl-${t.level}">${t.mastery == null || t.level === 'none' ? '' : pct(t.mastery) + '%'}</span>`,
-      });
+      return row({ act: 'category', id: c.id, title: esc(c.title), value: t.mastery == null || t.level === 'none' ? t.total : `<span class="val lvl-${t.level}">${pct(t.mastery)}%</span>` });
     }).join('');
-
     return `
-      ${nav('الامتحانات', { collapsible: true })}
+      ${nav(L('السلاسل', 'السلاسل'), { collapsible: true })}
       <section class="page">
-        ${largeTitle('الامتحانات')}
-        ${section(`السلاسل (${SERIES.length})`, seriesGrid(SERIES), `كل سلسلة فيها ${CONFIG.examSize} سؤال من كاع الأنواع. باش تنجح خاصك ${need} جواب صحيح على الأقل، بحال الامتحان.`)}
-        ${section('', group(`
-          ${row({ act: 'sign-series', ic: 'sign', color: 'var(--orange)', title: 'سلاسل العلامات', sub: `${SIGN_SERIES.length} سلاسل ديال ${CONFIG.examSize} سؤال` })}
-          ${row({ act: 'custom', ic: 'target', color: 'var(--pink)', title: 'امتحان على قدك', sub: 'أسئلة مختارة على حساب الأجوبة ديالك' })}
-        `, 'icons'))}
-        ${section('حسب النوع', group(cats), `كل مرة كناخدو ${CONFIG.examSize} سؤال من نفس النوع.`)}
-        ${section('كيفاش', '', 'ختار الجواب بالرقم، ويمكن يكونو جوج أجوبة صحاح. «تصحيح» كيمسح الاختيار و«موافق» كيأكد. فالكلافيي: 1 حتى 4، Enter للتأكيد، Backspace للتصحيح.')}
+        ${largeTitle(L('السلاسل', 'السلاسل'))}
+        <div class="chips">${chip('list', `${CONFIG.examSize} ${L('سؤال', 'سؤالًا')}`)}${chip('flag', `${Math.round(CONFIG.examSize * CONFIG.passRatio)}/${CONFIG.examSize} ${L('باش تنجح', 'للنجاح')}`)}${chip('clock', `${CONFIG.secondsPerQuestion} ${L('ث', 'ث')}`)}</div>
+        ${section('', seriesGrid(SERIES))}
+        ${group(`
+          ${row({ act: 'sign-series', ic: 'sign', color: 'var(--gold)', title: L('سلاسل العلامات', 'سلاسل الإشارات'), value: SIGN_SERIES.length })}
+          ${row({ act: 'custom', ic: 'target', color: 'var(--terracotta)', title: L('امتحان على قدك', 'امتحان على مقاسك') })}
+        `, 'icons')}
+        ${section(L('حسب النوع', 'حسب الصنف'), group(cats))}
       </section>`;
   }
 
   function viewSignSeries() {
     const signsBest = P.get('signs.best', null);
     return `
-      ${nav('سلاسل العلامات', { collapsible: true })}
+      ${nav(L('سلاسل العلامات', 'سلاسل الإشارات'), { collapsible: true })}
       <section class="page">
-        ${largeTitle('سلاسل العلامات')}
-        ${section(`السلاسل (${SIGN_SERIES.length})`, seriesGrid(SIGN_SERIES), `كل سلسلة فيها ${CONFIG.examSize} سؤال على العلامات والوضعيات فالطريق، بالصور ديالهم.`)}
-        ${section('', group(row({ act: 'signs-quiz', ic: 'bolt', color: 'var(--purple)', title: 'امتحان العلامات السريع', sub: `${CONFIG.signsQuizLength} علامات، شنو كتعني كل وحدة`, value: signsBest != null ? `${signsBest}/${CONFIG.signsQuizLength}` : null }), 'icons'))}
+        ${largeTitle(L('سلاسل العلامات', 'سلاسل الإشارات'))}
+        <div class="chips">${chip('sign', L('العلامات والوضعيات', 'الإشارات والوضعيات'))}${chip('photo', L('بالصور', 'بالصور'))}${chip('list', `${CONFIG.examSize}`)}</div>
+        ${section('', seriesGrid(SIGN_SERIES))}
+        ${group(row({ act: 'signs-quiz', ic: 'bolt', color: 'var(--purple)', title: L('امتحان العلامات السريع', 'اختبار الإشارات السريع'), value: signsBest != null ? `${signsBest}/${CONFIG.signsQuizLength}` : null }), 'icons')}
       </section>`;
   }
 
@@ -1051,64 +1104,63 @@
     if (state.kind === 'series') {
       const s = getSeries(state.id);
       const ex = P.get(`stats.${s.id}.exam`, null);
-      const topics = new Set(s.qs.map((q) => q.topic)).size;
       return {
-        title: s.title, badge: `<span class="intro-badge" style="--c:${s.kind === 'signs' ? 'var(--orange)' : 'var(--blue)'}">${s.num}</span>`,
-        text: s.kind === 'signs' ? 'أسئلة على العلامات والوضعيات فالطريق.' : `أسئلة مخلطين من ${topics} أنواع، بحال الامتحان.`,
-        n: s.qs.length, best: ex?.best,
+        title: seriesTitle(s), badge: `<span class="intro-badge" style="--c:${s.kind === 'signs' ? 'var(--gold)' : 'var(--tint)'}">${s.num}</span>`,
+        tags: s.kind === 'signs' ? [chip('sign', L('العلامات والوضعيات', 'الإشارات والوضعيات'))] : [chip('list', `${new Set(s.qs.map((q) => q.topic)).size} ${L('أنواع', 'أصناف')}`)],
+        n: s.qs.length, best: ex?.best, images: s.qs.map((q) => q.image).filter(Boolean),
       };
     }
     if (state.kind === 'category') {
       const t = getTopic(state.id);
       const n = Math.min(CONFIG.examSize, t.total);
-      return { title: t.title, badge: `<span class="intro-badge">${icon('list', 38, 2)}</span>`, text: t.total > n ? `${n} سؤال عشوائي من ${t.total} ديال هاد النوع.` : 'كاع الأسئلة ديال هاد النوع.', n, lesson: t.lesson };
+      return { title: t.title, badge: `<span class="intro-badge" style="--c:var(--teal)">${icon('list', 38, 2)}</span>`, tags: [], n, lesson: t.lesson };
     }
     const { picks } = state.build;
     const wrong = picks.filter((p) => p.wrong).length;
     const fresh = picks.filter((p) => p.fresh).length;
     return {
-      title: 'امتحان على قدك', badge: `<span class="intro-badge" style="--c:var(--pink)">${icon('target', 38, 2)}</span>`,
-      text: `${picks.length} سؤال: ${wrong ? `${nQ(wrong)} غلطتي فيهم، ` : ''}${fresh ? `${nQ(fresh)} جداد عليك، ` : ''}والباقي من الأنواع اللي خاصك تراجع.`,
-      n: picks.length,
+      title: L('امتحان على قدك', 'امتحان على مقاسك'), badge: `<span class="intro-badge" style="--c:var(--terracotta)">${icon('target', 38, 2)}</span>`,
+      tags: [wrong ? chip('redo', `${wrong} ${L('غلطتي فيهم', 'أخطأت فيها')}`) : '', fresh ? chip('star', `${fresh} ${L('جداد', 'جديدة')}`) : ''].filter(Boolean),
+      n: picks.length, images: picks.map((p) => p.make().image).filter(Boolean),
     };
   }
 
   function viewIntro() {
     const info = introInfo();
+    if (info.images) cacheFiles(info.images); // the series' pictures are ready before the first question
     const need = Math.round(info.n * CONFIG.passRatio);
     const exam = state.mode === 'exam';
-    const voiceNote = !Voice.ok ? 'هاد المتصفح ما كيقراش الأسئلة بالصوت.'
-      : !Voice.available() ? 'ما لقينا حتى صوت عربي فهاد الجهاز. زيد اللغة العربية فإعدادات الصوت (Text-to-speech) ديال التليفون.'
-      : exam ? 'كيتقرا السؤال والأجوبة، ومن بعد كيبدا الوقت.' : 'كيتقرا السؤال والأجوبة.';
+    const noVoice = !Voice.available();
     return `
-      ${nav('', { backLabel: 'رجوع' })}
+      ${nav('')}
       <section class="page">
         <div class="intro-head">
           ${info.badge}
           <h1>${esc(info.title)}</h1>
-          <p>${esc(info.text)}</p>
+          ${info.tags.length ? `<div class="chips center">${info.tags.join('')}</div>` : ''}
         </div>
-        ${section('', group(`
-          ${row({ title: 'الأسئلة', value: info.n })}
-          ${row({ title: 'الوقت', value: exam ? `${CONFIG.secondsPerQuestion} ثانية للسؤال` : 'بلا وقت' })}
-          ${row({ title: 'باش تنجح', value: `${need} من ${info.n}` })}
-          ${info.best != null ? row({ title: 'أحسن نتيجة', value: `${info.best} من ${info.n}` }) : ''}
-        `))}
-        ${section('الطريقة', `<div class="seg lg" role="group" aria-label="الطريقة">
-            <button data-act="intro-mode" data-mode="exam" aria-pressed="${exam}">امتحان</button>
-            <button data-act="intro-mode" data-mode="train" aria-pressed="${!exam}">تدريب</button>
-          </div>`, exam ? 'بحال الامتحان: الوقت كيدوز، والتصحيح فالأخير.' : 'بلا وقت: كتشوف الجواب الصحيح والشرح من بعد كل سؤال.')}
-        ${section('', group(row({ title: 'قراءة السؤال بالصوت', tail: switchEl('voice', Voice.on(), 'قراءة السؤال بالصوت', !Voice.available()) })), voiceNote)}
-        ${info.lesson ? section('', group(row({ act: 'lesson', id: info.lesson, ic: 'book', color: 'var(--green)', title: 'قرا الدرس ديال هاد النوع' }), 'icons')) : ''}
+        ${group(`
+          ${row({ ic: 'list', color: 'var(--tint)', title: L('الأسئلة', 'الأسئلة'), value: info.n })}
+          ${row({ ic: 'clock', color: 'var(--gold)', title: L('الوقت', 'الوقت'), value: exam ? `${CONFIG.secondsPerQuestion} ${L('ثانية', 'ثانية')}` : '-' })}
+          ${row({ ic: 'flag', color: 'var(--terracotta)', title: L('باش تنجح', 'للنجاح'), value: `${need}/${info.n}` })}
+          ${info.best != null ? row({ ic: 'trophy', color: 'var(--green)', title: L('أحسن نتيجة', 'أفضل نتيجة'), value: `${info.best}/${info.n}` }) : ''}
+        `, 'icons')}
+        <div class="seg lg" role="group">
+          <button data-act="intro-mode" data-mode="exam" aria-pressed="${exam}">${icon('clock', 16, 2.2)} ${L('امتحان', 'امتحان')}</button>
+          <button data-act="intro-mode" data-mode="train" aria-pressed="${!exam}">${icon('book', 16, 2.2)} ${L('تدريب', 'تدريب')}</button>
+        </div>
+        ${section('', group(row({ ic: Voice.on() ? 'sound' : 'mute', color: 'var(--indigo)', title: L('الصوت', 'الصوت'), tail: switchEl('voice', Voice.on(), L('الصوت', 'الصوت'), noVoice) }), 'icons'),
+          noVoice ? L('ما كاينش صوت عربي فهاد الجهاز.', 'لا يوجد صوت عربي في هذا الجهاز.') : '')}
+        ${info.lesson ? group(row({ act: 'lesson', id: info.lesson, ic: 'book', color: 'var(--teal)', title: L('الدرس', 'الدرس') }), 'icons') : ''}
       </section>
-      <div class="bottom-bar"><button class="btn btn-filled btn-block" data-act="begin">ابدا</button></div>`;
+      <div class="bottom-bar"><button class="btn btn-filled btn-block" data-act="begin">${icon('play', 18, 2.2)} ${L('ابدا', 'ابدأ')}</button></div>`;
   }
 
   function beginIntro() {
     Store.set('mode', state.mode);
     if (state.kind === 'series') startSeries(state.id, state.mode, true);
     else if (state.kind === 'category') startCategory(state.id, state.mode, true);
-    else launchQuiz(state.build.questions, state.mode, { type: 'custom' }, 'امتحان على قدك', true);
+    else launchQuiz(state.build.questions, state.mode, { type: 'custom' }, L('امتحان على قدك', 'امتحان على مقاسك'), true);
   }
 
   /* ---------------- Quiz ---------------- */
@@ -1127,31 +1179,30 @@
     if (!q.image) return '';
     return `
       <div class="q-media">
-        <img src="${esc(q.image)}" alt="الصورة ديال السؤال ${num}" data-act="zoom" draggable="false">
+        <img src="${esc(q.image)}" alt="${num}" data-act="zoom" draggable="false" decoding="async">
         <span class="q-num">${num}</span>
-        <button class="zoom-btn" data-act="zoom" aria-label="كبر الصورة">${icon('zoom', 18, 2)}</button>
+        <button class="zoom-btn" data-act="zoom" aria-label="${L('كبر', 'تكبير')}">${icon('zoom', 18, 2)}</button>
       </div>`;
   }
 
   const topicTag = (q) => `<span class="q-topic">${esc(getTopic(q.topic)?.title || '')}</span>`;
-  const videoBtn = (q) => (q.youtubeId ? `<a class="btn btn-plain" href="${ytLink(q.youtubeId, q.answerTimeSec)}" target="_blank" rel="noopener">${icon('play', 16, 2)} الشرح فالفيديو</a>` : '');
-  const speakerBtn = () => `<button class="nav-icon ${Voice.on() ? '' : 'off'} ${Voice.speaking ? 'speaking' : ''}" id="speaker" data-act="voice-toggle" aria-label="${Voice.on() ? 'وقف الصوت' : 'شغل الصوت'}" ${Voice.available() ? '' : 'hidden'}>${icon(Voice.on() ? 'sound' : 'mute', 24, 1.9)}</button>`;
+  const videoBtn = (q) => (q.youtubeId ? `<a class="btn btn-plain" href="${ytLink(q.youtubeId, q.answerTimeSec)}" target="_blank" rel="noopener">${icon('play', 16, 2)} ${L('الشرح فالفيديو', 'الشرح بالفيديو')}</a>` : '');
+  const speakerBtn = () => `<button class="nav-icon ${Voice.on() ? '' : 'off'} ${Voice.speaking ? 'speaking' : ''}" id="speaker" data-act="voice-toggle" aria-label="${L('الصوت', 'الصوت')}" ${Voice.available() ? '' : 'hidden'}>${icon(Voice.on() ? 'sound' : 'mute', 24, 1.9)}</button>`;
 
   function paintSpeaker() {
     const el = document.getElementById('speaker');
-    if (!el) return;
-    el.outerHTML = speakerBtn();
+    if (el) el.outerHTML = speakerBtn();
   }
 
   function feedbackCard(q, res, { review = false } = {}) {
     const late = res.timedOut && !res.chosen.length;
     const cls = res.ok ? 'ok' : late ? 'time' : 'bad';
-    const head = res.ok ? 'جواب صحيح' : late ? 'سالا الوقت' : 'جواب غالط';
-    const yours = res.chosen.length ? `نتا: ${res.chosen.join(' و ')} · ` : '';
+    const head = res.ok ? L('صحيح', 'صحيح') : late ? L('سالا الوقت', 'انتهى الوقت') : L('غالط', 'خطأ');
+    const yours = review && res.chosen.length ? `${L('نتا', 'أنت')}: ${res.chosen.join(' و ')} · ` : '';
     return `
       <div class="card feedback ${cls}">
-        <div class="feedback-head">${badge(res.ok ? 'check' : late ? 'clock' : 'close')}<div><b>${head}</b><small>${review ? yours : ''}الصحيح: ${q.correct.join(' و ')}</small></div></div>
-        <p>${esc(q.explanation)}</p>
+        <div class="feedback-head">${badge(res.ok ? 'check' : late ? 'clock' : 'close')}<div><b>${head}</b><small>${yours}${L('الصحيح', 'الصحيح')}: ${q.correct.join(' و ')}</small></div></div>
+        ${q.explanation ? `<p>${esc(q.explanation)}</p>` : ''}
         ${videoBtn(q)}
       </div>`;
   }
@@ -1168,15 +1219,15 @@
     }).join('');
 
     const timer = exam ? `
-      <div class="timer ${state.waiting ? 'wait' : ''}" id="timer" aria-label="الوقت اللي بقا">
+      <div class="timer ${state.waiting ? 'wait' : ''}" id="timer">
         <svg viewBox="0 0 50 50"><circle class="track" cx="25" cy="25" r="21"/><circle class="bar" cx="25" cy="25" r="21" stroke-dasharray="131.9" stroke-dashoffset="0"/></svg>
         <b>${state.timeLeft}</b>
       </div>` : '';
 
     return `
       <header class="nav quiz-nav solid">
-        <div class="nav-side"><button class="nav-icon" data-act="quit" aria-label="خروج">${icon('close', 24, 2.2)}</button></div>
-        <div class="q-count">${state.index + 1} من ${total}<small>${exam ? 'امتحان' : 'تدريب'} · ${esc(state.title)}</small></div>
+        <div class="nav-side"><button class="nav-icon" data-act="quit" aria-label="${L('خروج', 'خروج')}">${icon('close', 24, 2.2)}</button></div>
+        <div class="q-count">${state.index + 1} / ${total}<small>${esc(state.title)}</small></div>
         <div class="nav-side end">${speakerBtn()}${timer}</div>
         <div class="progress"><i style="width:${(state.index / total) * 100}%"></i></div>
       </header>
@@ -1191,8 +1242,8 @@
       </section>
       <div class="bottom-bar">
         ${reveal
-          ? `<button class="btn btn-filled btn-block" data-act="next">${state.index < total - 1 ? 'السؤال الجاي' : 'شوف النتيجة'}</button>`
-          : `<nav class="keypad">${keys}<button class="btn btn-gray" data-act="clear">تصحيح</button><button class="btn btn-filled" data-act="validate">موافق</button></nav>`}
+          ? `<button class="btn btn-filled btn-block" data-act="next">${state.index < total - 1 ? L('الجاي', 'التالي') : L('النتيجة', 'النتيجة')} ${icon('fwd', 18, 2.4)}</button>`
+          : `<nav class="keypad">${keys}<button class="btn btn-gray" data-act="clear">${L('تصحيح', 'تصحيح')}</button><button class="btn btn-filled" data-act="validate">${L('موافق', 'موافق')}</button></nav>`}
       </div>`;
   }
 
@@ -1244,58 +1295,56 @@
     const bad = topics.filter((t) => t.ok / t.n < CONFIG.passRatio);
     const r = readiness();
 
-    const [title, text] = score === total ? [`برافو، ${score} على ${total}`, 'جاوبتي صحيح على كاع الأسئلة ديال هاد السلسلة.']
-      : pass ? ['نجحتي', `جبتي ${score} من ${total}، وكان خاصك ${need} على الأقل.`]
-      : ['ما نجحتيش هاد المرة', `جبتي ${score} من ${total}. كان خاصك ${need} جواب صحيح على الأقل.`];
+    const title = score === total ? L('برافو', 'أحسنت') : pass ? L('نجحتي', 'نجحت') : L('ما نجحتيش', 'لم تنجح');
+    const sub = score === total ? L('كاع الأجوبة صحاح', 'كل الأجوبة صحيحة') : L(`خاصك ${need}/${total}`, `المطلوب ${need}/${total}`);
 
     const lines = [];
-    if (good.length) lines.push(['check', 'var(--green)', `جاوبتي صحيح على كاع الأسئلة ديال ${names(good, 4)}.`]);
-    if (bad.length) lines.push(['close', 'var(--red)', `خاصك تراجع ${bad.slice(0, 3).map((t) => `«${t.title}» (${t.ok} من ${t.n})`).join('، ')}.`]);
-    if (late) lines.push(['clock', 'var(--orange)', `سالا الوقت ف${nQ(late)} بلا جواب.`]);
-    if (!bad.length && !good.length && score < total) lines.push(['check', 'var(--blue)', 'الأخطاء متفرقين على بزاف ديال الأنواع.']);
+    if (good.length) lines.push(['check', 'var(--green)', names(good, 4)]);
+    if (bad.length) lines.push(['close', 'var(--red)', bad.slice(0, 3).map((t) => `${t.title} ${t.ok}/${t.n}`).join('، ')]);
+    if (late) lines.push(['clock', 'var(--orange)', L(`سالا الوقت ف${nQ(late)}`, `انتهى الوقت في ${nQ(late)}`)]);
 
-    const cells = questions.map((q, i) => `<button class="${answers[q.uid]?.ok ? 'ok' : 'bad'}" data-act="review" data-i="${i}" aria-label="السؤال ${i + 1}">${i + 1}</button>`).join('');
+    const cells = questions.map((q, i) => `<button class="${answers[q.uid]?.ok ? 'ok' : 'bad'}" data-act="review" data-i="${i}" aria-label="${i + 1}">${i + 1}</button>`).join('');
 
     return `
-      ${nav('النتيجة', { back: false, collapsible: true, end: `<button class="nav-back" data-act="home" style="font-weight:600">سالي</button>` })}
+      ${nav(L('النتيجة', 'النتيجة'), { back: false, collapsible: true, end: `<button class="nav-back" data-act="home" style="font-weight:600">${L('سالي', 'تم')}</button>` })}
       <section class="page">
-        <div class="result-head ${pass ? 'pass' : 'fail'}">
-          ${ring(pct(score / total), { size: 'xl', label: `${score}<small>من ${total}</small>` })}
+        <div class="result-head ${pass ? 'pass' : 'fail'} ${score === total ? 'perfect' : ''}">
+          ${ring(pct(score / total), { size: 'xl', label: `${score}<small>/ ${total}</small>` })}
           <h1>${title}</h1>
-          <p>${text}</p>
+          <p>${sub}</p>
         </div>
 
         <div class="kpis">
-          <div class="kpi green"><b>${score}</b><span>صحيح</span></div>
-          <div class="kpi red"><b>${total - score - late}</b><span>غالط</span></div>
-          <div class="kpi ${late ? 'orange' : ''}"><b>${late}</b><span>سالا الوقت</span></div>
+          <div class="kpi green">${icon('check', 18, 2.6)}<b>${score}</b><span>${L('صحيح', 'صحيح')}</span></div>
+          <div class="kpi red">${icon('close', 18, 2.6)}<b>${total - score - late}</b><span>${L('غالط', 'خطأ')}</span></div>
+          <div class="kpi ${late ? 'orange' : ''}">${icon('clock', 18, 2.2)}<b>${late}</b><span>${L('سالا الوقت', 'انتهى الوقت')}</span></div>
         </div>
 
-        ${lines.length ? section('الملخص', `<div class="card summary">${lines.map(([ic, c, t]) => `<div class="summary-line"><span class="badge-ico" style="--c:${c}">${icon(ic, 13, 3)}</span><span>${esc(t)}</span></div>`).join('')}</div>`) : ''}
+        ${lines.length ? `<div class="card summary">${lines.map(([ic, c, t]) => `<div class="summary-line"><span class="badge-ico" style="--c:${c}">${icon(ic, 13, 3)}</span><span>${esc(t)}</span></div>`).join('')}</div>` : ''}
 
-        ${section('حسب النوع', group(topics.map((t) => {
+        ${section(L('حسب النوع', 'حسب الصنف'), group(topics.map((t) => {
           const v = pct(t.ok / t.n);
           const lvl = t.ok === t.n ? 'top' : v >= pct(CONFIG.passRatio) ? 'good' : v >= 50 ? 'mid' : 'weak';
-          return `<div class="row topic-row"><span class="top"><b>${esc(t.title)}</b><span class="val lvl-${lvl}">${t.ok} من ${t.n}</span></span>${meter(v, lvl)}</div>`;
+          return `<div class="row topic-row"><span class="top"><b>${esc(t.title)}</b><span class="val lvl-${lvl}">${t.ok}/${t.n}</span></span>${meter(v, lvl)}</div>`;
         }).join('')))}
 
-        ${section('راجع الأسئلة', group(`
-          ${row({ act: 'review-wrong', title: 'الأسئلة اللي غلطتي فيهم', value: wrong.length, attrs: wrong.length ? '' : 'disabled' })}
-          ${row({ act: 'review-all', title: 'كاع الأسئلة', value: total })}
-        `), 'كتدوز من سؤال لسؤال بالسحب لليمين ولا لليسار.')}
+        ${section(L('راجع', 'راجع'), group(`
+          ${row({ act: 'review-wrong', ic: 'close', color: 'var(--red)', title: L('الغالطين', 'الأخطاء'), value: wrong.length, attrs: wrong.length ? '' : 'disabled' })}
+          ${row({ act: 'review-all', ic: 'list', color: 'var(--tint)', title: L('كاع الأسئلة', 'كل الأسئلة'), value: total })}
+        `, 'icons'))}
 
         <div class="card"><div class="num-grid">${cells}</div></div>
 
-        ${section('التحليل ديالك', group(`
+        ${group(`
           <button class="row" data-act="profile">
             ${ring(r.value, { size: 'sm', cls: `s-${r.key}` })}
-            <span class="row-text"><b>الجاهزية ديالك دابا</b><small>${esc(r.label)} · نقاط القوة ونقاط الضعف فالملف ديالك</small></span>
+            <span class="row-text"><b>${L('التحليل ديالي', 'تحليلي')}</b><small>${esc(r.label)}</small></span>
             <span class="chev">${icon('fwd', 18, 2.4)}</span>
-          </button>`))}
+          </button>`)}
 
         <div class="stack">
-          <button class="btn btn-filled btn-block" data-act="restart">عاود السلسلة</button>
-          ${wrong.length ? `<button class="btn btn-tinted btn-block" data-act="retry-wrong">عاود غير الأسئلة الغالطين (${wrong.length})</button>` : ''}
+          <button class="btn btn-filled btn-block" data-act="restart">${icon('redo', 18, 2.2)} ${L('عاود', 'أعد')}</button>
+          ${wrong.length ? `<button class="btn btn-tinted btn-block" data-act="retry-wrong">${L('عاود الغالطين', 'أعد الأخطاء')} (${wrong.length})</button>` : ''}
         </div>
       </section>`;
   }
@@ -1307,7 +1356,7 @@
     const q = state.questions[i];
     const res = state.answers[q.uid] || { chosen: [], ok: false };
     return `
-      ${nav(state.filter === 'wrong' ? 'الأسئلة الغالطين' : 'كاع الأسئلة', { cls: 'solid', backLabel: 'النتيجة' })}
+      ${nav(state.filter === 'wrong' ? L('الغالطين', 'الأخطاء') : L('كاع الأسئلة', 'كل الأسئلة'), { cls: 'solid', backLabel: L('النتيجة', 'النتيجة') })}
       <section class="page">
         <div class="deck" id="deck">
           ${qMedia(q, i + 1)}
@@ -1318,9 +1367,9 @@
       </section>
       <div class="bottom-bar">
         <div class="pager">
-          <button class="round-btn" data-act="review-step" data-d="-1" aria-label="السابق" ${pos === 0 ? 'disabled' : ''}>${icon('back', 22, 2.4)}</button>
-          <div class="count">${pos + 1} من ${list.length}<small>السؤال ${i + 1} فالسلسلة</small></div>
-          <button class="round-btn" data-act="review-step" data-d="1" aria-label="التالي" ${pos === list.length - 1 ? 'disabled' : ''}>${icon('fwd', 22, 2.4)}</button>
+          <button class="round-btn" data-act="review-step" data-d="-1" aria-label="${L('اللي قبل', 'السابق')}" ${pos === 0 ? 'disabled' : ''}>${icon('back', 22, 2.4)}</button>
+          <div class="count">${pos + 1} / ${list.length}</div>
+          <button class="round-btn" data-act="review-step" data-d="1" aria-label="${L('اللي من بعد', 'التالي')}" ${pos === list.length - 1 ? 'disabled' : ''}>${icon('fwd', 22, 2.4)}</button>
         </div>
       </div>`;
   }
@@ -1339,7 +1388,7 @@
   app.addEventListener('pointerdown', (e) => {
     const deck = e.target.closest('#deck');
     if (!deck || state.screen !== 'review' || e.button > 0) return;
-    if (e.pointerType === 'mouse') e.preventDefault(); // no text selection or image drag with the mouse
+    if (e.pointerType === 'mouse') e.preventDefault();
     drag = { x: e.clientX, y: e.clientY, deck, id: e.pointerId, on: false, dx: 0 };
   });
   window.addEventListener('pointermove', (e) => {
@@ -1351,7 +1400,7 @@
       drag.on = true;
     }
     const edge = (dx > 0 && state.pos === state.list.length - 1) || (dx < 0 && state.pos === 0);
-    drag.dx = edge ? dx / 4 : dx; // resists at the first and last card
+    drag.dx = edge ? dx / 4 : dx;
     drag.deck.style.transform = `translate3d(${drag.dx}px, 0, 0) rotate(${drag.dx / 60}deg)`;
     drag.deck.style.opacity = String(1 - Math.min(0.4, Math.abs(drag.dx) / 700));
   });
@@ -1365,9 +1414,9 @@
     const now = { transform: d.deck.style.transform, opacity: d.deck.style.opacity };
     if (dir && to >= 0 && to < state.list.length) {
       let moved = false;
-      const go = () => { if (!moved) { moved = true; reviewStep(dir); } };
-      d.deck.animate([now, { transform: `translate3d(${dir * 120}%, 0, 0) rotate(${dir * 6}deg)`, opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
-      setTimeout(go, 240);
+      const goOn = () => { if (!moved) { moved = true; reviewStep(dir); } };
+      d.deck.animate([now, { transform: `translate3d(${dir * 120}%, 0, 0) rotate(${dir * 6}deg)`, opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = goOn;
+      setTimeout(goOn, 240);
     } else {
       d.deck.style.transform = ''; d.deck.style.opacity = '';
       d.deck.animate([now, { transform: 'none', opacity: 1 }], { duration: 320, easing: EASE });
@@ -1382,14 +1431,13 @@
     const read = P.get('lessons.read', []);
     const rows = LESSONS.map((l, i) => row({
       act: 'lesson', id: l.id, lead: `<span class="num-badge ${read.includes(l.id) ? 'done' : ''}">${read.includes(l.id) ? icon('check', 16, 3) : i + 1}</span>`,
-      title: esc(l.title), sub: esc(l.summary),
+      title: esc(l.title),
     })).join('');
-    const n = read.filter((id) => getLesson(id)).length;
     return `
-      ${nav('الدروس', { collapsible: true })}
+      ${nav(L('الدروس', 'الدروس'), { collapsible: true })}
       <section class="page">
-        ${largeTitle('الدروس')}
-        ${section('', group(rows, 'icons'), `دروس قصيرة على القواعد ديال كود الطريق. ${n ? `قريتي ${n} من ${LESSONS.length}.` : ''}`)}
+        ${largeTitle(L('الدروس', 'الدروس'))}
+        ${group(rows, 'icons')}
       </section>`;
   }
 
@@ -1408,8 +1456,8 @@
         case 'h': return `<h3>${esc(b.text)}</h3>`;
         case 'p': return `<p>${esc(b.text)}</p>`;
         case 'list': return `<ul>${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-        case 'tip': return `<div class="callout tip"><b>نصيحة:</b> ${esc(b.text)}</div>`;
-        case 'warn': return `<div class="callout warn"><b>انتباه:</b> ${esc(b.text)}</div>`;
+        case 'tip': return `<div class="callout tip">${icon('star', 18, 2)}<span>${esc(b.text)}</span></div>`;
+        case 'warn': return `<div class="callout warn">${icon('sign', 18, 2)}<span>${esc(b.text)}</span></div>`;
         case 'signs': return signStrip(b.ids);
         default: return '';
       }
@@ -1417,20 +1465,19 @@
     const prev = LESSONS[i - 1], nextL = LESSONS[i + 1];
     const topic = EXAM_TOPICS.find((t) => t.lesson === l.id);
     return `
-      ${nav(esc(l.title), { collapsible: true, backLabel: 'الدروس' })}
+      ${nav(esc(l.title), { collapsible: true, backLabel: L('الدروس', 'الدروس') })}
       <section class="page">
         <div>
-          <p class="eyebrow">الدرس ${i + 1} من ${LESSONS.length}</p>
+          <p class="eyebrow">${i + 1} / ${LESSONS.length}</p>
           ${largeTitle(esc(l.title))}
-          <div style="margin:0 4px">${fr(l.fr)}</div>
         </div>
         <article class="card lesson-body">${body}</article>
-        ${topic ? section('', group(row({ act: 'practice', id: topic.id, ic: 'bolt', color: 'var(--purple)', title: `تدرب على «${esc(topic.title)}»` }), 'icons')) : ''}
+        ${topic ? group(row({ act: 'practice', id: topic.id, ic: 'bolt', color: 'var(--purple)', title: L('تدرب', 'تدرّب'), sub: esc(topic.title) }), 'icons') : ''}
         <div class="btn-row">
-          <button class="btn btn-gray" data-act="lesson-step" data-id="${prev ? esc(prev.id) : ''}" ${prev ? '' : 'disabled'}>السابق</button>
+          <button class="btn btn-gray" data-act="lesson-step" data-id="${prev ? esc(prev.id) : ''}" ${prev ? '' : 'disabled'}>${icon('back', 18, 2.4)}</button>
           ${nextL
-            ? `<button class="btn btn-filled" data-act="lesson-step" data-id="${esc(nextL.id)}">الدرس الجاي</button>`
-            : '<button class="btn btn-filled" data-act="tests">دوز للامتحانات</button>'}
+            ? `<button class="btn btn-filled" data-act="lesson-step" data-id="${esc(nextL.id)}">${L('الجاي', 'التالي')} ${icon('fwd', 18, 2.4)}</button>`
+            : `<button class="btn btn-filled" data-act="tests">${L('السلاسل', 'السلاسل')} ${icon('fwd', 18, 2.4)}</button>`}
         </div>
       </section>`;
   }
@@ -1447,20 +1494,19 @@
       const list = SIGNS.signs.filter((s) => s.group === g.id);
       const t = stats['sign:' + g.id];
       return row({
-        act: 'sign-group', id: g.id, lead: `<span class="sign-svg sm">${list[0]?.svg || ''}</span>`,
-        title: esc(g.title), sub: `${list.length} علامة`,
-        value: t?.mastery != null ? `<span class="val lvl-${t.level}">${pct(t.mastery)}%</span>` : null,
+        act: 'sign-group', id: g.id, lead: `<span class="sign-svg sm">${list[0]?.svg || ''}</span>`, title: esc(g.title),
+        value: t?.mastery != null ? `<span class="val lvl-${t.level}">${pct(t.mastery)}%</span>` : list.length,
       });
     }).join('');
     return `
-      ${nav('علامات المرور', { collapsible: true })}
+      ${nav(L('علامات المرور', 'إشارات المرور'), { collapsible: true })}
       <section class="page">
-        ${largeTitle('علامات المرور')}
-        ${section('', group(`
-          ${row({ act: 'signs-quiz', ic: 'bolt', color: 'var(--purple)', title: 'امتحان العلامات السريع', sub: `${CONFIG.signsQuizLength} علامات، 4 اختيارات لكل وحدة` })}
-          ${row({ act: 'sign-series', ic: 'sign', color: 'var(--orange)', title: 'سلاسل العلامات', sub: `${SIGN_SERIES.length} سلاسل بالصور ديال الوضعيات` })}
-        `, 'icons'))}
-        ${section('الأنواع', group(groups, 'icons'))}
+        ${largeTitle(L('علامات المرور', 'إشارات المرور'))}
+        ${group(`
+          ${row({ act: 'signs-quiz', ic: 'bolt', color: 'var(--purple)', title: L('امتحان سريع', 'اختبار سريع'), value: CONFIG.signsQuizLength })}
+          ${row({ act: 'sign-series', ic: 'sign', color: 'var(--gold)', title: L('سلاسل العلامات', 'سلاسل الإشارات'), value: SIGN_SERIES.length })}
+        `, 'icons')}
+        ${section(L('الأنواع', 'الأصناف'), group(groups, 'icons'))}
       </section>`;
   }
 
@@ -1469,18 +1515,18 @@
     const list = SIGNS.signs.filter((s) => s.group === g.id);
     const items = P.get('items', {});
     return `
-      ${nav(esc(g.title), { collapsible: true, backLabel: 'العلامات' })}
+      ${nav(esc(g.title), { collapsible: true, backLabel: L('العلامات', 'الإشارات') })}
       <section class="page">
-        <div>${largeTitle(esc(g.title))}<div style="margin:0 4px">${fr(g.fr)}</div></div>
-        <div class="callout">${esc(g.rule)}</div>
+        <div>${largeTitle(esc(g.title))}</div>
+        <div class="callout">${icon('info', 18, 2)}<span>${esc(g.rule)}</span></div>
         <div class="sign-grid">
           ${list.map((s) => {
             const h = items['s:' + s.id];
-            const mark = h ? (h.at(-1) ? `<span class="sign-mark ok" aria-label="عرفتيها">${icon('check', 12, 3.4)}</span>` : `<span class="sign-mark bad" aria-label="غلطتي فيها">${icon('close', 12, 3.4)}</span>`) : '';
+            const mark = h ? (h.at(-1) ? `<span class="sign-mark ok">${icon('check', 12, 3.4)}</span>` : `<span class="sign-mark bad">${icon('close', 12, 3.4)}</span>`) : '';
             return `<button class="sign-cell" data-act="sign" data-id="${esc(s.id)}">${mark}<span class="sign-svg">${s.svg}</span><span>${esc(s.name)}</span></button>`;
           }).join('')}
         </div>
-        <button class="btn btn-filled btn-block" data-act="practice" data-id="sign:${esc(g.id)}">امتحن راسك فهاد النوع</button>
+        <button class="btn btn-filled btn-block" data-act="practice" data-id="sign:${esc(g.id)}">${icon('bolt', 18, 2.2)} ${L('امتحن راسك', 'اختبر نفسك')}</button>
       </section>`;
   }
 
@@ -1490,20 +1536,20 @@
     const list = SIGNS.signs.filter((x) => x.group === s.group);
     const i = list.indexOf(s);
     return `
-      ${nav(`${i + 1} من ${list.length}`, { cls: 'solid' })}
+      ${nav(`${i + 1} / ${list.length}`, { cls: 'solid' })}
       <section class="page">
-        <div class="sign-hero"><span class="sign-svg">${s.svg}</span></div>
+        <button class="sign-hero" data-act="zoom-sign" aria-label="${L('كبر', 'تكبير')}"><span class="sign-svg">${s.svg}</span></button>
         <div class="card sign-info">
           <span class="sign-code"><bdi>${esc(s.code)}</bdi></span>
           <h2>${esc(s.name)}</h2>
           ${fr(s.fr)}
           <p>${esc(s.desc)}</p>
         </div>
-        <div class="callout"><b>${esc(g.title)}:</b> ${esc(g.rule)}</div>
         <div class="btn-row">
-          <button class="btn btn-gray" data-act="sign-step" data-id="${list[i - 1] ? esc(list[i - 1].id) : ''}" ${i > 0 ? '' : 'disabled'}>السابقة</button>
-          <button class="btn btn-gray" data-act="sign-step" data-id="${list[i + 1] ? esc(list[i + 1].id) : ''}" ${i < list.length - 1 ? '' : 'disabled'}>الجاية</button>
+          <button class="btn btn-gray" data-act="sign-step" data-id="${list[i - 1] ? esc(list[i - 1].id) : ''}" ${i > 0 ? '' : 'disabled'}>${icon('back', 18, 2.4)}</button>
+          <button class="btn btn-gray" data-act="sign-step" data-id="${list[i + 1] ? esc(list[i + 1].id) : ''}" ${i < list.length - 1 ? '' : 'disabled'}>${icon('fwd', 18, 2.4)}</button>
         </div>
+        <p class="note center">${esc(g.title)}</p>
       </section>`;
   }
 
@@ -1526,44 +1572,42 @@
     const ok = picked === item.id;
     return `
       <header class="nav quiz-nav solid">
-        <div class="nav-side"><button class="nav-icon" data-act="back" aria-label="خروج">${icon('close', 24, 2.2)}</button></div>
-        <div class="q-count">${state.index + 1} من ${total}<small>امتحان العلامات</small></div>
+        <div class="nav-side"><button class="nav-icon" data-act="back" aria-label="${L('خروج', 'خروج')}">${icon('close', 24, 2.2)}</button></div>
+        <div class="q-count">${state.index + 1} / ${total}<small>${L('العلامات', 'الإشارات')}</small></div>
         <div class="nav-side end"></div>
         <div class="progress"><i style="width:${(state.index / total) * 100}%"></i></div>
       </header>
       <section class="page">
         <div class="sign-hero"><span class="sign-svg">${s.svg}</span></div>
-        <p class="q-text">شنو كتعني هاد العلامة؟</p>
+        <p class="q-text">${L('شنو كتعني هاد العلامة؟', 'ماذا تعني هذه الإشارة؟')}</p>
         <div class="answers">${options}</div>
         ${picked ? `
         <div class="card feedback ${ok ? 'ok' : 'bad'}">
-          <div class="feedback-head">${badge(ok ? 'check' : 'close')}<div><b>${ok ? 'جواب صحيح' : esc(s.name)}</b>${ok ? '' : '<small>هادا هو الجواب الصحيح</small>'}</div></div>
+          <div class="feedback-head">${badge(ok ? 'check' : 'close')}<div><b>${ok ? L('صحيح', 'صحيح') : esc(s.name)}</b></div></div>
           <p>${esc(s.desc)}</p>
         </div>` : ''}
       </section>
-      ${picked ? `<div class="bottom-bar"><button class="btn btn-filled btn-block" data-act="next-sign">${state.index < total - 1 ? 'العلامة الجاية' : 'شوف النتيجة'}</button></div>` : ''}`;
+      ${picked ? `<div class="bottom-bar"><button class="btn btn-filled btn-block" data-act="next-sign">${state.index < total - 1 ? L('الجاية', 'التالية') : L('النتيجة', 'النتيجة')} ${icon('fwd', 18, 2.4)}</button></div>` : ''}`;
   }
 
   function viewSignsResult() {
     const { score, total } = state;
     const pass = score >= Math.round(total * CONFIG.passRatio);
     const wrong = state.results.filter((r) => !r.ok).map((r) => getSign(r.id));
-    const [title, text] = score === total ? ['برافو', `عرفتي ${score} علامات من ${total}.`]
-      : pass ? ['مزيان', `عرفتي ${score} من ${total}.`] : ['راجع العلامات', `عرفتي ${score} من ${total}. شوف العلامات اللي غلطتي فيهم.`];
+    const title = score === total ? L('برافو', 'أحسنت') : pass ? L('مزيان', 'جيد') : L('راجع العلامات', 'راجع الإشارات');
     return `
-      ${nav('النتيجة', { back: false, collapsible: true, end: `<button class="nav-back" data-act="home" style="font-weight:600">سالي</button>` })}
+      ${nav(L('النتيجة', 'النتيجة'), { back: false, collapsible: true, end: `<button class="nav-back" data-act="home" style="font-weight:600">${L('سالي', 'تم')}</button>` })}
       <section class="page">
         <div class="result-head ${pass ? 'pass' : 'fail'}">
-          ${ring(pct(score / total), { size: 'xl', label: `${score}<small>من ${total}</small>` })}
+          ${ring(pct(score / total), { size: 'xl', label: `${score}<small>/ ${total}</small>` })}
           <h1>${title}</h1>
-          <p>${text}</p>
         </div>
-        ${wrong.length ? section('العلامات اللي غلطتي فيهم', `<div class="sign-grid">${wrong.map((s) => `
+        ${wrong.length ? section(L('غلطتي فيهم', 'أخطأت فيها'), `<div class="sign-grid">${wrong.map((s) => `
             <button class="sign-cell" data-act="sign" data-id="${esc(s.id)}"><span class="sign-svg">${s.svg}</span><span>${esc(s.name)}</span></button>`).join('')}
           </div>`) : ''}
         <div class="stack">
-          <button class="btn btn-filled btn-block" data-act="signs-retry">عاود</button>
-          <button class="btn btn-tinted btn-block" data-act="profile">التحليل ديالي</button>
+          <button class="btn btn-filled btn-block" data-act="signs-retry">${icon('redo', 18, 2.2)} ${L('عاود', 'أعد')}</button>
+          <button class="btn btn-tinted btn-block" data-act="profile">${icon('chart', 18, 2.2)} ${L('التحليل ديالي', 'تحليلي')}</button>
         </div>
       </section>`;
   }
@@ -1573,22 +1617,21 @@
     const { questions, signs } = mistakeQuestions();
     const empty = !questions.length && !signs.length;
     return `
-      ${nav('أخطائي', { collapsible: true })}
+      ${nav(L('أخطائي', 'أخطائي'), { collapsible: true })}
       <section class="page">
-        ${largeTitle('أخطائي')}
+        ${largeTitle(L('أخطائي', 'أخطائي'))}
         ${empty ? `
           <div class="card empty">
             ${icon('check', 52, 1.6)}
-            <b>ما كاين حتى غلط</b>
-            <p>الأسئلة اللي غادي تغلط فيهم كيبانو هنا. ملي تجاوب عليهم صحيح، كيتحيدو.</p>
-            <button class="btn btn-filled" data-act="tests">دوز سلسلة</button>
+            <b>${L('ما كاين حتى غلط', 'لا توجد أخطاء')}</b>
+            <button class="btn btn-filled" data-act="tests">${L('دوز سلسلة', 'ابدأ سلسلة')}</button>
           </div>` : `
-          <button class="btn btn-filled btn-block" data-act="train-mistakes">راجع الأخطاء (${questions.length + signs.length})</button>`}
-        ${questions.length ? section(`الأسئلة (${questions.length})`, group(questions.map((q) => row({
+          <button class="btn btn-filled btn-block" data-act="train-mistakes">${icon('redo', 18, 2.2)} ${L('راجع', 'راجع')} (${questions.length + signs.length})</button>`}
+        ${questions.length ? section(`${L('الأسئلة', 'الأسئلة')} · ${questions.length}`, group(questions.map((q) => row({
           lead: q.image ? `<img class="thumb" src="${esc(q.image)}" alt="" loading="lazy">` : '',
           title: `<span class="clamp" style="font-size:15px">${esc(q.question)}</span>`, sub: esc(getTopic(q.topic)?.title || ''),
-        })).join(''), '')) : ''}
-        ${signs.length ? section(`العلامات (${signs.length})`, `<div class="sign-grid">${signs.map((s) => `
+        })).join(''))) : ''}
+        ${signs.length ? section(`${L('العلامات', 'الإشارات')} · ${signs.length}`, `<div class="sign-grid">${signs.map((s) => `
             <button class="sign-cell" data-act="sign" data-id="${esc(s.id)}"><span class="sign-svg">${s.svg}</span><span>${esc(s.name)}</span></button>`).join('')}
           </div>`) : ''}
       </section>`;
@@ -1598,42 +1641,73 @@
   function viewSettings() {
     const theme = Store.get('theme', 'light');
     const me = activeProfile();
-    const voiceNote = !Voice.ok ? 'هاد المتصفح ما كيقراش بالصوت.'
-      : !Voice.available() ? 'ما لقينا حتى صوت عربي فهاد الجهاز. زيد اللغة العربية فإعدادات الصوت (Text-to-speech) ديال التليفون.'
-      : `الصوت: ${esc(Voice.voice.name)}`;
+    const noVoice = !Voice.available();
     return `
-      ${nav('الإعدادات', { collapsible: true })}
+      ${nav(L('الإعدادات', 'الإعدادات'), { collapsible: true })}
       <section class="page">
-        ${largeTitle('الإعدادات')}
-        ${section('', group(row({ act: 'profiles', lead: avatarEl(me, 'md'), title: esc(me.name), sub: 'بدل ولا زيد ملف' })))}
-        ${section('المظهر', `<div class="seg lg" role="group" aria-label="المظهر">
-            ${THEMES.map((t) => `<button data-act="set-theme" data-v="${t}" aria-pressed="${t === theme}">${THEME_LABEL[t]}</button>`).join('')}
-          </div>`)}
-        ${section('الأسئلة', group(`
-          ${row({ title: 'قراءة السؤال بالصوت', tail: switchEl('voice', Voice.on(), 'قراءة السؤال بالصوت', !Voice.available()) })}
-          ${row({ title: 'خلط ترتيب الأسئلة', tail: switchEl('shuffle', Store.get('shuffle', false), 'خلط ترتيب الأسئلة') })}
-        `), voiceNote)}
-        ${section('الحركة', group(row({ title: 'حركة الصفحات', tail: switchEl('motion', fullMotion(), 'حركة الصفحات') })), 'إلا طفيتيها، الصفحات كيتبدلو غير بـfade خفيف.')}
+        ${largeTitle(L('الإعدادات', 'الإعدادات'))}
+        ${group(row({ act: 'profiles', lead: avatarEl(me, 'md'), title: esc(me.name), sub: L('بدل ولا زيد ملف', 'تغيير أو إضافة ملف') }))}
+        ${group(`
+          <div class="row">${`<span class="row-icon" style="--c:var(--teal)">${icon('globe', 18, 2.2)}</span>`}<span class="row-text"><b>${L('اللغة', 'اللغة')}</b></span>${langSeg()}</div>
+          <div class="row">${`<span class="row-icon" style="--c:var(--indigo)">${icon('moon', 18, 2.2)}</span>`}<span class="row-text"><b>${L('المظهر', 'المظهر')}</b></span>
+            <div class="seg">${THEMES.map((t) => `<button data-act="set-theme" data-v="${t}" aria-pressed="${t === theme}">${themeLabel(t)}</button>`).join('')}</div></div>
+        `, 'icons')}
+        ${section('', group(`
+          ${row({ ic: Voice.on() ? 'sound' : 'mute', color: 'var(--tint)', title: L('الصوت', 'الصوت'), tail: switchEl('voice', Voice.on(), L('الصوت', 'الصوت'), noVoice) })}
+          ${row({ ic: 'shuffle', color: 'var(--gold)', title: L('خلط الأسئلة', 'خلط الأسئلة'), tail: switchEl('shuffle', Store.get('shuffle', false), L('خلط الأسئلة', 'خلط الأسئلة')) })}
+          ${row({ ic: 'motion', color: 'var(--purple)', title: L('الحركة', 'الحركة'), tail: switchEl('motion', fullMotion(), L('الحركة', 'الحركة')) })}
+        `, 'icons'), noVoice ? L('ما كاينش صوت عربي فهاد الجهاز.', 'لا يوجد صوت عربي في هذا الجهاز.') : '')}
+        ${canCache ? section('', group(row({ act: 'download', ic: 'download', color: 'var(--green)', title: L('حمل التصاور', 'تحميل الصور'), sub: L('باش يخدمو بلا انترنيت', 'للعمل دون إنترنت'), value: `<span id="dl-value">${Offline.busy ? `${pct(Offline.done / Offline.total)}%` : ''}</span>`, chev: false }), 'icons')) : ''}
         ${section('', `<details class="group credits">
-            <summary class="row"><span class="row-text"><b>مصدر صور العلامات</b><small>العلامات الرسمية ديال المغرب</small></span><span class="chev">${icon('fwd', 18, 2.4)}</span></summary>
+            <summary class="row"><span class="row-icon" style="--c:var(--gray)">${icon('info', 18, 2.2)}</span><span class="row-text"><b>${L('مصدر الصور', 'مصدر الصور')}</b></span><span class="chev">${icon('fwd', 18, 2.4)}</span></summary>
             <div class="body">
-              <p>الصور من Wikimedia Commons (ملفات «MA road sign»، والعلامات اللي هي نفسها ففرنسا من ملفات «France road sign»)، تحت تراخيص CC BY-SA 3.0 / 4.0 وCC0 والملكية العامة.</p>
+              <p>${L('العلامات: Wikimedia Commons (MA road sign، France road sign)، CC BY-SA / CC0 / الملكية العامة. صور الأسئلة: فيديوهات Code Amraoui Mehdi.', 'الإشارات: Wikimedia Commons (MA road sign، France road sign)، CC BY-SA / CC0 / الملكية العامة. صور الأسئلة: فيديوهات Code Amraoui Mehdi.')}</p>
               <ul>${SIGNS.signs.map((x) => `<li><a href="${esc(x.credit.url)}" target="_blank" rel="noopener"><bdi>${esc(x.credit.file)}</bdi></a> · <bdi>${esc(x.credit.author || '-')}</bdi> · <bdi>${esc(x.credit.license)}</bdi></li>`).join('')}</ul>
             </div>
           </details>`)}
-        ${section('', group(row({ act: 'reset', title: `<span class="text-red">مسح التقدم ديال «${esc(me.name)}»</span>`, chev: false })),
-          'هاد التطبيق للتعلم. القواعد الرسمية هي اللي فمدونة السير (القانون 52.05).')}
+        ${section('', group(row({ act: 'reset', ic: 'trash', color: 'var(--red)', title: `<span class="text-red">${L('مسح التقدم', 'حذف التقدم')}</span>`, chev: false }), 'icons'),
+          L('القواعد الرسمية: مدونة السير (القانون 52.05).', 'القواعد الرسمية: مدونة السير (القانون 52.05).'))}
       </section>`;
   }
 
-  /* ---------------- Lightbox ---------------- */
-  function openLightbox(src) {
+  // How many of the pictures are already on the phone.
+  function paintOffline() {
+    if (!canCache || Offline.busy) return;
+    cachedCount().then((n) => {
+      const el = document.getElementById('dl-value');
+      if (el && !Offline.busy) el.textContent = n >= allMedia().length ? L('كاملين', 'مكتملة') : `${pct(n / allMedia().length)}%`;
+    });
+  }
+
+  /* ---------------- Lightbox: the picture grows out of its place, with a small bounce ---------------- */
+  function openLightbox(src, from) {
     if (!src) return;
     const box = document.createElement('div');
     box.className = 'lightbox';
-    box.innerHTML = `<img src="${esc(src)}" alt="">`;
-    box.addEventListener('click', () => box.remove());
+    box.innerHTML = src.startsWith('<') ? `<div class="lb-svg">${src}</div>` : `<img src="${esc(src)}" alt="">`;
     document.body.appendChild(box);
+    const pic = box.firstElementChild;
+    const flip = (reverse) => {
+      if (!from || !fullMotion()) return null;
+      const a = from.getBoundingClientRect(), b = pic.getBoundingClientRect();
+      if (!b.width) return null;
+      const t = `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px, ${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${a.width / b.width})`;
+      const frames = [{ transform: t, opacity: 0.6 }, { transform: 'none', opacity: 1 }];
+      return pic.animate(reverse ? frames.reverse() : frames, reverse ? { duration: 260, easing: 'ease-in', fill: 'forwards' } : { duration: 480, easing: POP });
+    };
+    box.animate([{ backgroundColor: 'rgba(0,0,0,0)' }, { backgroundColor: 'rgba(0,0,0,.9)' }], { duration: 260, easing: 'ease-out' });
+    if (pic.tagName === 'IMG' && !pic.complete) pic.onload = () => flip(false); else flip(false);
+    let closing = false;
+    const close = () => {
+      if (closing) return; closing = true;
+      box.animate([{ backgroundColor: 'rgba(0,0,0,.9)' }, { backgroundColor: 'rgba(0,0,0,0)' }], { duration: 260, fill: 'forwards' });
+      const an = flip(true);
+      const rm = () => box.remove();
+      if (an) an.onfinish = rm;
+      setTimeout(rm, an ? 320 : 0);
+    };
+    box.addEventListener('click', close);
+    box.close = close;
   }
   function currentImage() {
     const q = state.screen === 'review' ? state.questions[state.list[state.pos]] : currentQ();
@@ -1647,7 +1721,7 @@
         Voice.stop();
         if (state.waiting) { state.waiting = false; startTimer(); }
       } else if (!state.revealed) {
-        Voice.say(speechText(currentQ()), () => { if (state.waiting) { state.waiting = false; startTimer(); } });
+        Voice.say(currentQ(), () => { if (state.waiting) { state.waiting = false; startTimer(); } });
       }
       paintSpeaker();
     } else {
@@ -1661,7 +1735,6 @@
     if (!el || el.disabled) return;
     const { act, id } = el.dataset;
     switch (act) {
-      // navigation
       case 'back': back(); break;
       case 'home': goHome(); break;
       case 'tests': go({ screen: 'tests' }); break;
@@ -1674,19 +1747,21 @@
       case 'profiles': go({ screen: 'profiles' }); break;
       // onboarding & profiles
       case 'welcome-next': go({ ...state, step: 1 }); break;
+      case 'set-lang': lang = el.dataset.v; Store.set('lang', lang); render(); break;
       case 'new-profile': go({ screen: 'profile-form', draft: { avatar: AVATARS[profiles().length % AVATARS.length].id } }); break;
       case 'edit-profile': { const p = activeProfile(); go({ screen: 'profile-form', draft: { id: p.id, name: p.name, avatar: p.avatar } }); break; }
       case 'pick-color': {
         state.draft.avatar = id;
         app.querySelectorAll('.color-opt').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.id === id)));
-        document.getElementById('avPreview')?.style.setProperty('--c', getAvatar(id).c);
+        const pv = document.getElementById('avPreview');
+        if (pv) { pv.style.setProperty('--c', getAvatar(id).c); pv.animate?.([{ transform: 'scale(.9)' }, { transform: 'none' }], { duration: 380, easing: POP }); }
         break;
       }
       case 'save-profile': saveProfileFromForm(); break;
       case 'switch-profile': Store.set('active', id); goHome(); break;
       case 'delete-profile': {
         const p = activeProfile();
-        if (confirm(`تمسح الملف ديال «${p.name}» وكاع النتائج ديالو؟ ما يمكنش ترجعو.`)) { deleteProfile(p.id); resetTo(activeProfile() ? { screen: 'home' } : welcome()); }
+        if (confirm(L(`تمسح الملف ديال «${p.name}»؟`, `حذف ملف «${p.name}»؟`))) { deleteProfile(p.id); resetTo(activeProfile() ? { screen: 'home' } : welcome()); }
         break;
       }
       // series: confirm screen, then the quiz
@@ -1695,21 +1770,20 @@
       case 'custom': go({ screen: 'intro', kind: 'custom', build: buildCustom(), mode: Store.get('mode', 'exam') }); break;
       case 'intro-mode': state.mode = el.dataset.mode; render(); break;
       case 'begin': beginIntro(); break;
-      case 'voice': setVoice(!Voice.on()); break;
-      case 'voice-toggle': setVoice(!Voice.on()); break;
+      case 'voice': case 'voice-toggle': setVoice(!Voice.on()); break;
       case 'toggle': toggle(Number(el.dataset.n)); break;
       case 'clear': clearSelection(); break;
       case 'validate': validate(false); break;
       case 'next': next(); break;
-      case 'quit': if (confirm('بغيتي تخرج من السلسلة؟ الأجوبة اللي درتي غادي يتسجلو.')) { state.leaving = true; Voice.stop(); back(); } break;
+      case 'quit': if (confirm(quitText())) { state.leaving = true; Voice.stop(); back(); } break;
       case 'restart': restartQuiz(); break;
       case 'retry-wrong': {
         const wrong = state.questions.filter((q) => !state.answers[q.uid]?.ok);
-        launchQuiz(wrong, 'train', { type: 'retry' }, 'الأسئلة الغالطين', true);
+        launchQuiz(wrong, 'train', { type: 'retry' }, L('الغالطين', 'الأخطاء'), true);
         break;
       }
       // review
-      case 'review': { const all = state.questions.map((_, k) => k); go({ ...state, screen: 'review', filter: 'all', list: all, pos: Number(el.dataset.i) }); break; }
+      case 'review': go({ ...state, screen: 'review', filter: 'all', list: state.questions.map((_, k) => k), pos: Number(el.dataset.i) }); break;
       case 'review-all': go({ ...state, screen: 'review', filter: 'all', list: state.questions.map((_, k) => k), pos: 0 }); break;
       case 'review-wrong': {
         const list = state.questions.map((q, k) => (state.answers[q.uid]?.ok ? -1 : k)).filter((k) => k >= 0);
@@ -1717,10 +1791,11 @@
         break;
       }
       case 'review-step': reviewStep(Number(el.dataset.d)); break;
-      case 'zoom': openLightbox(currentImage()); break;
+      case 'zoom': openLightbox(currentImage(), app.querySelector('.q-media img')); break;
+      case 'zoom-sign': openLightbox(getSign(state.id)?.svg, el.querySelector('.sign-svg')); break;
       case 'train-mistakes': {
         const m = mistakeQuestions();
-        launchQuiz(shuffle([...m.questions, ...m.signs.map(signQuestion)]), 'train', { type: 'mistakes' }, 'مراجعة الأخطاء');
+        launchQuiz(shuffle([...m.questions, ...m.signs.map(signQuestion)]), 'train', { type: 'mistakes' }, L('الأخطاء', 'الأخطاء'));
         break;
       }
       case 'practice': practiceTopic(id); break;
@@ -1736,20 +1811,22 @@
       case 'pick-sign': pickSign(id); break;
       case 'next-sign': nextSign(); break;
       // settings
+      case 'download': downloadAll(); paintOfflineBusy(); break;
       case 'shuffle': Store.set('shuffle', !Store.get('shuffle', false)); render(); break;
       case 'motion': Store.set('motion', !fullMotion()); applyMotion(); render(); break;
       case 'set-theme': Store.set('theme', el.dataset.v); applyTheme(el.dataset.v); render(); break;
       case 'reset': {
         const p = activeProfile();
-        if (confirm(`تمسح النتائج، الأخطاء والدروس المقروءة ديال «${p.name}»؟`)) { Store.removePrefix(`p.${p.id}.`); render(); }
+        if (confirm(L(`تمسح النتائج ديال «${p.name}»؟`, `حذف نتائج «${p.name}»؟`))) { Store.removePrefix(`p.${p.id}.`); render(); }
         break;
       }
     }
   });
+  const paintOfflineBusy = () => { const el = document.getElementById('dl-value'); if (el) el.textContent = '0%'; };
 
   document.addEventListener('keydown', (e) => {
     const box = document.querySelector('.lightbox');
-    if (box) { if (e.key === 'Escape') box.remove(); return; }
+    if (box) { if (e.key === 'Escape') box.close(); return; }
     if (e.target.id === 'pName') {
       if (e.key === 'Enter') { saveProfileFromForm(); e.preventDefault(); }
       return;
@@ -1763,7 +1840,7 @@
       if (/^[1-4]$/.test(e.key) && opt) { pickSign(opt); e.preventDefault(); }
       else if (e.key === 'Enter' && state.picked) { nextSign(); e.preventDefault(); }
     } else if (state.screen === 'review') {
-      if (e.key === 'ArrowLeft') { reviewStep(1); e.preventDefault(); }       // right-to-left: left is next
+      if (e.key === 'ArrowLeft') { reviewStep(1); e.preventDefault(); }
       else if (e.key === 'ArrowRight') { reviewStep(-1); e.preventDefault(); }
     }
   });
