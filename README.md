@@ -1,4 +1,4 @@
-# Permis B — prototype web (HTML/CSS/JS)
+# Permis B: prototype web (HTML/CSS/JS)
 
 Prototype dyal app l-code de la route (permis B) bach n-testiw l-UX qbel ma ndiroha b Flutter.
 
@@ -14,7 +14,7 @@ Moraha 7ell `http://localhost:8080/` f Firefox (ola ay navigateur). Ila 7elliti 
 ```
 app/
   index.html          page wa7da (SPA)
-  css/styles.css      design tokens (couleurs, radius...) -> ThemeData f Flutter
+  css/styles.css      design b7al iOS: couleurs système dyal Apple, police système (SF / Segoe UI), listes "inset grouped"
   js/app.js           Store (localStorage) + logique quiz + écrans
   data/series.json    SOURCE dyal les questions (hada li ghadi ykhdem bih Flutter)
   data/series.js      généré mn series.json (bach l-app tkhdem b file://)
@@ -46,29 +46,30 @@ powershell -ExecutionPolicy Bypass -File app\tools\build-data.ps1
 
 ## Les écrans
 
-- **Accueil**: l-user kaykhtar l-qism: الامتحانات · الدروس · علامات المرور · امتحان العلامات · أخطائي (+ الإعدادات f l-header). Thème **fatih (light) par défaut**.
-- **الامتحانات (Tests)**: les séries, mode امتحان (30 tanya l kol so2al, 1-4 + تصحيح + موافق) w mode تدريب (correction + charh + lien l-video).
-- **Natija**: score /20 (najja7 ≥ 16), review dyal kol so2al, "3awed l-ghaltin".
-- **الدروس (Cours)**: dorouss qsar, kol dars fih l-plaques li 3endhom 3ela9a.
-- **علامات المرور (Les plaques)**: 6 groupes → grille → détail dyal l-3alama (smiya b l-3arbia + français + charh).
-- **امتحان العلامات**: 10 3alamat 3achwa2iya, 4 ikhtiyarat (ola ghir groupe wa7ed).
-- **أخطائي**: les questions w les plaques li ghlatti fihom, b bouton "راجع".
-- **الملف (Profil)**: f l-awel l-user kaysawb profil (smiya + icône). Momkin bzaf dyal les profils f nafs l-telephone, kol wa7ed b les résultats dyalo.
-- **Dashboard dyal l-profil**: نقاط + المستوى, الجاهزية للامتحان (%) + statut + ch7al mn catégorie مزيان / متوسط / عيان / باقي, "شنو خاصك تريقل", graphique dyal les examens, نقاط الضعف, w mastery dyal kol mawdou3 (مواضيع الامتحان + أنواع العلامات).
-- **امتحان مخصص**: 20 so2al mkhtarin 3la 7sab l-a5ta2 w l-mawadi3 d3ifa w les questions jdad (fih 7ta les plaques).
+- **Première ouverture**: écran d'accueil (3 points), mn ba3d smiya + couleur. L-profil kayban b l-7arf l-wel dyal smiya f dayra mlouna (b7al Contacts f iPhone), bla emoji.
+- **Accueil**: grand titre "مرحبا، ..."، الجاهزية، السلسلة الجاية، w listes: السلاسل · سلاسل العلامات · امتحان على قدك · الدروس · علامات المرور · امتحان العلامات السريع · أخطائي · التحليل.
+- **الامتحانات**: grille dyal 36 série (khdra = najja7, 7amra = ma najja7ch, nokta zar9a = tdrrb fiha), w "حسب النوع".
+- **سلاسل العلامات**: 9 séries dyal 40 so2al ghir mn l-catégorie `signs` (3alamat + wad3iyat b tsawer), `signSeries` f series.json.
+- **Confirmation (intro)**: 9bel ma tbda série: 3adad l-as2ila, l-wa9t, ch7al khassek bach tnja7, a7sen natija, امتحان / تدريب, w قراءة السؤال بالصوت. Mn ba3d "ابدا".
+- **Quiz**: so2al kayt9ra b sout (`speechSynthesis`, sout 3arbi dyal l-appareil, ar-MA ila kan). F l-imti7an l-wa9t (30 s) kaybda mnin ykmel l-9raya. Bouton dyal sout f l-bar. Ila ma kaynch sout 3arbi, l-bouton kaykhba w l-réglage kaybeyyen kifach tzido.
+- **Natija**: score /40 (32 bach tnja7), "برافو" ila 40/40, sa7i7 / ghalat / sala l-wa9t, mlakhas (fin nta mzyan, chno khassek trraje3), natija 7asab kol naw3 f had série, lien l l-ta7lil dyal l-profil.
+- **مراجعة**: l-as2ila l-ghalta ola ga3 l-as2ila, so2al f kol carte, swipe (RTL: jerr l-imin = li moraha) ola boutons / flèches.
+- **التحليل (profil)**: الجاهزية + ch7al mn naw3 مزيان / متوسط / ضعيف / ما تيستيتيش, الخطوات الجاية, نقاط القوة, نقاط الضعف, باقي ما كافيش, w **مازال ما تيستيتي راسك فيهم** (naw3 ma jawebti fih 3la 7ta so2al ma kaytsemmach d3if).
+- **الدروس**, **علامات المرور**, **امتحان العلامات السريع**, **أخطائي**, **الإعدادات** (المظهر, الصوت, خلط الأسئلة, الحركة).
 - Back dyal navigateur/telephone khdam (history).
+- L-ktaba: bla emoji, bla "—", bla gradients, ton 3adi (bla "!" w bla mbalgha).
 
 ### Kifach kat7seb الجاهزية
 - Kol jawab kayt2ajjel (`items`: a5er 5 dyal l-mo7awalat l kol so2al/3alama). Mastery = moyenne dyal a5er 3.
-- Kol catégorie (11 dyal les questions + 6 dyal les plaques) 3ndha niveau (`topicLevel()`): ما جربتيش / عاد بديتي / عيان (<50%) / متوسط (<80%) / مزيان (≥80%) / ممتاز (≥90%).
+- Kol catégorie (11 dyal les questions + 6 dyal les plaques) 3ndha niveau (`topicLevel()`): مازال ما تيستيتي راسك / عاد بديتي / ضعيف (<50%) / متوسط (<80%) / مزيان (≥80%) / ممتاز (≥90%).
   "مزيان" khassha ness dyal les questions dyal l-catégorie mjarrbin (`enoughRatio`, 3la l-a9al `enoughMin`), machi ghir jawab wa7ed.
 - % = moyenne dyal les catégories (mastery × ch7al jarrbti mn l-catégorie).
-- **راك مزيان، واجد** ghir ila ga3 les catégories مزيان/ممتاز, w moyenne dyal a5er 5 examens b l-wa9t (ila kaynin) ≥ 80%.
-- Statuts: ما بديتيش, عاد بديتي (< 30 so2al), باقي عيان (< 50%), متوسط (< 70%), غادي مزيان, قريب توجد, واجد. L-ma9souma "شنو خاصك تريقل" katsemmi les catégories d3ifa.
+- **واجد** ghir ila ga3 les catégories مزيان/ممتاز, w moyenne dyal a5er 5 examens b l-wa9t (ila kaynin) ≥ 80%.
+- Statuts: ما بديتيش, عاد بديتي (< 30 so2al), بعيد (< 50%), كتقدم (< 70%), فالطريق, قريب, واجد.
 - Kol so2al f `series.json` 3ndo `topic` (11 catégorie, chouf lte7t).
 
 ### Les animations
-- `render('forward' | 'back')`: l-page l-9dima katkhrej w l-jdida katdkhel (RTL). `render('step')`: ghir l-contenu kayt7errek (so2al, dars, 3alama).
+- `render('forward')`: l-page l-jdida kattla3 mn lte7t w l-9dima katkhfa. `render('back')`: l-page kathbet l-te7t w li t7taha katrje3. `render('step')`: ghir l-contenu kayt7errek l-jnab (so2al, dars, 3alama).
 - Bla `motion` f les réglages, kantb3o l-appareil (`prefers-reduced-motion` -> fade khfif). L-user y9der ybeddel mn الإعدادات > انيماسيون كاملة.
 
 Tlanci b Python 3la Mac: `python3 -m http.server 8080` men dossier `app/`.
@@ -92,7 +93,7 @@ node build-series.mjs          # app/data/series.json + series.js + tsawer
 - `build-series.mjs` kay7eyyed l-mkerrer (nafs l-photo + text 9rib + nafs l-jawab) w kaykhlli les id dyal les questions kima homa.
 - **Les séries** b7al l-imti7an l-7a9i9i: 40 so2al (32 bach tnja7), kol série fiha ga3 les catégories b nafs n-nisba dyal la banque
   (~10 3alamat, 5 mokhalafat, 4-5 mécanique, 3-4 watha2i9...), mn 30+ vidéo, bla jouj as2ila kaychbhou l b3dhom, w l-mawdou3 ma kayt3awedch
-  mor b3dou. Kol so2al kayn f série wa7da 3la l-a9al. L-id dyal série fih hash dyal l-contenu (ila tbeddlat, l-best score l-9dim ma kayb9ach).
+  mor b3dou. Kol so2al kayn f série wa7da 3la l-a9al (36 série × 40 = 1440 blassa, 1409 so2al, 31 m3awdin). L-id dyal série fih hash dyal l-contenu (ila tbeddlat, l-best score l-9dim ma kayb9ach).
 - **Beddel tswira**: 7ett tswira jdida f `app/assets/videos/<vidéo>/qNN.jpg` b nafs smiya. Le script ma kaymss7ch fichier li kayn.
 - Tsawer l-7aliyin mo2a99atin: homa mn les vidéos dyal la chaîne (watermark) -> khasshom ytbeddlou ola l-idn dyal moul la chaîne 9bel publication.
 - Ma dakhlinch: les vidéos dyal bus, camion, moto, w l-vidéo dyal les plaques (dars, bla so2al).
@@ -109,6 +110,7 @@ F l-app: "الامتحانات" fiha les séries + "حسب نوع السؤال" 
 | `P` (clés `permis.p.<id>.*`) | box/table wa7ed l kol profil (Hive / sqflite) |
 | `readiness()`, `topicStats()`, `buildCustom()` | service Dart pur (testable) |
 | state dyal quiz f `app.js` | `ChangeNotifier` / Riverpod / Bloc |
-| `VIEWS` (home, tests, quiz, results, review, lessons, lesson, signs, sign-group, sign, signs-quiz, signs-result, mistakes, settings) | Widgets (screens) + `Navigator` |
+| `VIEWS` (welcome, home, tests, sign-series, intro, quiz, results, review, lessons, lesson, signs, sign-group, sign, signs-quiz, signs-result, mistakes, settings, profile, profiles, profile-form) | Widgets (screens, Cupertino) + `Navigator` |
+| `Voice` (speechSynthesis) | `flutter_tts` |
 | `data/signs.js` (svg strings) | assets `.svg` + `flutter_svg` |
-| CSS variables | `ThemeData` (light + dark) |
+| CSS variables | `CupertinoThemeData` (light + dark) |
