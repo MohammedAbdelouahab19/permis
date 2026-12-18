@@ -6,7 +6,7 @@
 2. Run:  python3 tools/youtube/attach-frames.py
    -> grabs, for every question, a frame a few seconds before the answer is spoken (the question slide),
       reads it with OCR to double-check, writes "frame" into curated/<id>.json
-3. Rebuild the app data:  python3 tools/youtube/build-series.py
+3. Rebuild the app data:  node tools/youtube/build-series.mjs
 Questions marked needsImage/verify then enter the series automatically.
 """
 import json

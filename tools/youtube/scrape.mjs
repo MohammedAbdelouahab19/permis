@@ -1,8 +1,9 @@
 // YouTube scraper for the permis app (uses the installed Google Chrome through playwright-core).
 //   node scrape.mjs list [N]        -> out/videos.json            (latest N videos of the channel, default 20)
 //   node scrape.mjs transcripts     -> out/transcripts/<id>.json  (timed transcript of each video)
-// Question images: YouTube stops streaming to automated browsers after ~1 min, so slides are taken from
-// the downloaded video files instead (see attach-frames.py).
+//   node scrape.mjs storyboards     -> out/storyboards/<id>/      (the 320x180 preview pictures YouTube shows over the seek bar)
+// Question images: YouTube stops streaming to automated browsers after ~1 min and we do not work around that.
+// The preview pictures are enough to read every slide (see slides.mjs); for sharp ones, use the video files (attach-frames.py).
 // A separate Chrome profile is used (out/.profile), never your own Chrome profile.
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
@@ -40,7 +41,9 @@ async function list(n = 20) {
   await consent(page);
   await page.waitForSelector('a[href*="/watch?v="]', { timeout: 45000 });
   let videos = [];
-  for (let i = 0; i < 12 && videos.length < n; i++) {
+  for (let i = 0, still = 0, last = 0; still < 5 && videos.length < n; i++) {
+    still = videos.length === last ? still + 1 : 0; // the page stopped giving new videos
+    last = videos.length;
     videos = await page.evaluate(() => {
       const seen = new Map();
       const items = document.querySelectorAll('ytd-rich-item-renderer, ytd-grid-video-renderer');
@@ -106,7 +109,42 @@ async function transcripts() {
   await ctx.close();
 }
 
+async function storyboards() {
+  const videos = readJSON(path.join(OUT, 'videos.json'), []);
+  const { ctx, page } = await open();
+  for (const v of videos) {
+    const dir = path.join(OUT, 'storyboards', v.id);
+    if (fs.existsSync(path.join(dir, 'meta.json'))) continue;
+    try {
+      await page.goto(`https://www.youtube.com/watch?v=${v.id}`, { waitUntil: 'domcontentloaded' });
+      await consent(page);
+      const spec = await page.evaluate(() => window.ytInitialPlayerResponse?.storyboards?.playerStoryboardSpecRenderer?.spec);
+      if (!spec) throw new Error('no storyboard');
+      await page.goto('about:blank'); // no need to play the video
+      const [base, ...levels] = spec.split('|');
+      const L = levels.length - 1;
+      const [w, h, count, cols, rows, interval, name, sigh] = levels[L].split('#');
+      const sheets = Math.ceil(count / (cols * rows));
+      fs.mkdirSync(dir, { recursive: true });
+      for (let m = 0; m < sheets; m++) {
+        const url = base.replace('$L', L).replace('$N', name).replace('$M', m) + '&sigh=' + sigh;
+        const r = await page.request.get(url);
+        if (!r.ok()) throw new Error(`sheet ${m}: ${r.status()}`);
+        fs.writeFileSync(path.join(dir, `${m}.webp`), await r.body());
+        await sleep(150);
+      }
+      writeJSON(path.join(dir, 'meta.json'), { w: +w, h: +h, count: +count, cols: +cols, rows: +rows, interval: +interval / 1000, sheets });
+      console.log('ok', v.id, sheets, 'sheets');
+    } catch (e) {
+      console.log('FAIL', v.id, e.message.split('\n')[0]);
+    }
+    await sleep(1500);
+  }
+  await ctx.close();
+}
+
 const [cmd, arg] = process.argv.slice(2);
 if (cmd === 'list') await list(Number(arg) || 20);
 else if (cmd === 'transcripts') await transcripts();
-else console.log('usage: node scrape.mjs list|transcripts');
+else if (cmd === 'storyboards') await storyboards();
+else console.log('usage: node scrape.mjs list|transcripts|storyboards');
