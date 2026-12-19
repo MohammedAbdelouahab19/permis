@@ -2,6 +2,7 @@
 """Builds the app's question bank from the curated questions of each video.
 
 Reads  out/videos.json + curated/<youtubeId>.json   (one file per video, written after reviewing the drafts)
+       ../original/questions.json                  (our own questions; sketches from ../original/sketch.py)
 Writes ../../app/data/series.json + series.js       (questions, categories, series of 40)
        ../../app/assets/videos/<key>/qNN.jpg        (question frames)
 
@@ -70,7 +71,7 @@ def main():
                 src = Path(q['frame'])
                 if not src.is_absolute():
                     src = HERE / src
-                if src.resolve() != img.resolve():
+                if src.resolve() != img.resolve() and (not img.exists() or img.stat().st_mtime < src.stat().st_mtime):
                     subprocess.run(['sips', '-s', 'format', 'jpeg', '-s', 'formatOptions', '80', '--resampleWidth', '720',
                                     str(src), '--out', str(img)], check=True, capture_output=True)
                 image = f'assets/videos/{key}/q{i:02d}.jpg'
@@ -96,6 +97,36 @@ def main():
         series.append({'id': f's{len(series) + 1:02d}', 'title': f'السلسلة {len(series) + 1}',
                        'videos': nums, 'questions': [q['id'] for q in block]})
 
+    # Our own questions (tools/original): their own series, after the video series.
+    originals = []
+    orig_file = HERE.parent / 'original' / 'questions.json'
+    if orig_file.exists():
+        for i, q in enumerate(json.loads(orig_file.read_text(encoding='utf-8')), 1):
+            assert q['topic'] in CAT_IDS, q['id']
+            assert q['correct'] and all(1 <= n <= len(q['answers']) for n in q['correct']), q['id']
+            sketch = APP / 'assets' / 'original' / f"{q['id']}.svg"
+            image = q.get('image') or (f"assets/original/{q['id']}.svg" if q.get('photo') and sketch.exists() else None)
+            item = {
+                'id': f"o-{q['id']}", 'video': None, 'n': i, 'time': '', 'timeSec': 0, 'answerTimeSec': 0,
+                'image': image,
+                'question': q['question'],
+                'answers': [{'n': k + 1, 'text': a} for k, a in enumerate(q['answers'])],
+                'correct': sorted(q['correct']), 'explanation': q['explanation'], 'topic': q['topic'],
+            }
+            if q.get('signs'):  # official sign image(s) from app/assets/signs, by id
+                item['signIds'] = q['signs']
+            if q.get('photo'):
+                item['photo'] = q['photo']
+                item['placeholder'] = not q.get('image')  # still the sketch: the app shows the photo brief
+            originals.append(item)
+    for k in range(0, len(originals), SERIES_SIZE):
+        block = originals[k:k + SERIES_SIZE]
+        if len(block) < SERIES_SIZE:
+            block = block + rnd.sample(questions, SERIES_SIZE - len(block))
+        series.append({'id': f's{len(series) + 1:02d}', 'title': f'السلسلة {len(series) + 1}', 'videos': [],
+                       'questions': [q['id'] for q in block]})
+    questions = questions + originals
+
     data = {'version': 2, 'passMark': 32, 'examSize': SERIES_SIZE,
             'categories': [{'id': i, 'title': t, 'fr': f} for i, t, f in CATEGORIES],
             'videos': vids, 'questions': questions, 'series': series}
@@ -104,7 +135,7 @@ def main():
     (APP / 'data' / 'series.js').write_text('// AUTO-GENERATED from series.json by tools/youtube/build-series.py - do not edit by hand\n'
                                              f'window.PERMIS_DATA = {raw};\n', encoding='utf-8')
     by_cat = {c[0]: sum(1 for q in questions if q['topic'] == c[0]) for c in CATEGORIES}
-    print(f'{len(vids)} videos, {len(questions)} questions, {len(series)} series; {len(pending)} questions wait for their slide image')
+    print(f'{len(vids)} videos, {len(originals)} original, {len(questions)} questions, {len(series)} series; {len(pending)} questions wait for their slide image')
     print('per category:', by_cat)
 
 

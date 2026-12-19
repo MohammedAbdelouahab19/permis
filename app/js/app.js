@@ -879,13 +879,18 @@
 
   function qMedia(q, num, zoom = true) {
     if (q.svg) return `<div class="sign-hero"><span class="sign-svg">${q.svg}</span></div>`;
+    if (q.signIds?.length) { // our own sign questions: the official sign image(s) instead of a photo
+      const svgs = q.signIds.map(getSign).filter(Boolean);
+      return `<div class="sign-hero${svgs.length > 1 ? ' multi' : ''}">${svgs.map((g) => `<span class="sign-svg">${g.svg}</span>`).join('')}</div>`;
+    }
     if (!q.image) return '';
     return `
       <div class="q-media">
         <img src="${esc(q.image)}" alt="صورة السؤال ${num}" ${zoom ? 'data-act="zoom"' : ''}>
         <span class="q-num">${num}</span>
         ${zoom ? '<button class="zoom-hint" data-act="zoom">تكبير 🔍</button>' : ''}
-      </div>`;
+      </div>
+      ${q.placeholder && q.photo ? `<p class="photo-brief"><b>📷 صورة مؤقتة:</b> ${esc(q.photo)}</p>` : ''}`;
   }
 
   const videoBtn = (q) => {

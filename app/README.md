@@ -86,6 +86,13 @@ node scrape.mjs transcripts    # out/transcripts/<id>.json
 Categories (topic): priority, signs, speed, overtaking, parking, lights, infractions, driver, safety, vehicle, admin.
 F l-app: "الامتحانات" fiha les séries + "حسب نوع السؤال" (série dyal 40 so2al men nafs l-category) + stats f l-profil.
 
+## Les questions dyalna (originales)
+
+`tools/original/questions.json`: so2alat ktebnahom 7na (ماشي منقولين), 10 l kol wa7ed: priority, overtaking, parking, lights → **السلسلة 6**.
+- Kol so2al fih tswira 3ndo `photo` (chno khass ytsawer) + sketch mo2a9at `app/assets/original/<id>.svg` (`python3 tools/original/sketch.py`).
+- F l-app, ta7t l-sketch kayban "📷 صورة مؤقتة: ..." bach t3ref chno tsawer. Liste kamla: `tools/original/PHOTOS.md`.
+- Mlli tsawer: 7ett `app/assets/original/<id>.jpg`, zid `"image": "assets/original/<id>.jpg"` f questions.json, w run `python3 tools/youtube/build-series.py`.
+
 ## Mapping l Flutter
 
 | Web | Flutter |
