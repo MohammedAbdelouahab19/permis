@@ -3,6 +3,7 @@
  *   DATA    -> data/series.json (window.PERMIS_DATA)       => Flutter: assets + model classes
  *   SIGNS   -> data/signs.js   (window.PERMIS_SIGNS)       => Flutter: svg assets + Sign model
  *   LESSONS -> data/lessons.js (window.PERMIS_LESSONS)     => Flutter: json assets + Lesson model
+ *   INFR    -> data/infractions.js (window.PERMIS_INFRACTIONS) => Flutter: json asset + Infractions model
  *   Store   -> localStorage wrapper (global keys)           => Flutter: shared_preferences
  *   P       -> per-profile storage ("permis.p.<id>.<key>")  => Flutter: one box per profile
  *   Stats   -> mastery / readiness computed from answers    => Flutter: a pure Dart service
@@ -27,6 +28,7 @@
   if (DATA.passMark && DATA.examSize) { CONFIG.passRatio = DATA.passMark / DATA.examSize; CONFIG.examSize = DATA.examSize; }
   const SIGNS = window.PERMIS_SIGNS || { groups: [], signs: [] };
   const LESSONS = window.PERMIS_LESSONS || [];
+  const INFR = window.PERMIS_INFRACTIONS || null;
   const app = document.getElementById('app');
 
   /* ---------------- Store (never throws) ---------------- */
@@ -130,6 +132,24 @@
     plus: '<path d="M12 5v14M5 12h14"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     fire: '<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.2 1.5 1.8 2.5 2C12 8 11 6 12 3z"/>',
+    gavel: '<path d="m14.5 3.5 6 6M10.5 7.5l6 6M12.5 5.5l-4 4M8 14l-5 5 2 2 5-5"/><path d="M13 21h8"/>',
+    coins: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+    minus: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
+    pause: '<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>',
+    wheel: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+    tow: '<path d="M2.5 16V8h10v8"/><path d="M12.5 10.5h4.5l3.5 3.5v2h-8"/><circle cx="6.5" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    jail: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v18M15 3v18"/>',
+    ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+    glass: '<path d="M7 3h10l-1 8a4 4 0 0 1-8 0z"/><path d="M12 15v6M8 21h8M7.5 7h9"/>',
+    wrongway: '<path d="M7 20V4M7 4 4 7M7 4l3 3"/><path d="M17 4v16M17 20l-3-3M17 20l3-3"/>',
+    plate: '<rect x="2.5" y="7" width="19" height="10" rx="2"/><path d="M6 12h4M13 12h5"/>',
+    card: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M6 16c.5-1.3 1.4-2 2.5-2s2 .7 2.5 2M14 10h4M14 13h3"/>',
+    doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    crash: '<path d="M12 2.5 9.8 8.6 3.5 7.5l4 4.5-4 4.5 6.3-1.1L12 21.5l2.2-6.1 6.3 1.1-4-4.5 4-4.5-6.3 1.1z"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+    car: '<path d="M5 16v-5l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><path d="M5 11h14"/>',
   };
   const icon = (name, size = 22) => `<svg class="ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
   const avatarEl = (avatarId, cls = '') => { const a = getAvatar(avatarId); return `<span class="avatar ${cls}" style="--c:${a.c}" aria-hidden="true">${a.e}</span>`; };
@@ -484,6 +504,7 @@
     profiles: viewProfiles,
     custom: viewCustom,
     category: viewCategory,
+    infractions: viewInfractions,
   };
 
   function render() {
@@ -533,6 +554,7 @@
       { act: 'custom', ic: 'target', c: '#d6336c', title: 'امتحان مخصص', sub: 'Examen personnalisé', meta: r.weak.length ? `${r.weak.length} نقاط ضعف` : 'على حساب المستوى ديالك' },
       { act: 'lessons', ic: 'book', c: '#0b9a55', title: 'الدروس', sub: 'Cours', meta: `${r.read}/${LESSONS.length} درس مقروء` },
       { act: 'signs', ic: 'sign', c: '#e8590c', title: 'علامات المرور', sub: 'Les plaques', meta: `${SIGNS.signs.length} علامة` },
+      ...(INFR ? [{ act: 'infractions', ic: 'gavel', c: '#dc2b2b', title: 'المخالفات', sub: 'Infractions', meta: 'الغرامات، النقط والعقوبات' }] : []),
       { act: 'signs-quiz', ic: 'bolt', c: '#7048e8', title: 'امتحان العلامات', sub: 'Quiz plaques', meta: signsBest != null ? `أحسن نتيجة ${signsBest}/${CONFIG.signsQuizLength}` : `${CONFIG.signsQuizLength} أسئلة سريعة` },
       { act: 'mistakes', ic: 'redo', c: '#c2255c', title: 'أخطائي', sub: 'Mes erreurs', meta: mistakes ? `${mistakes} للمراجعة` : 'ما كاين حتى غلط' },
       { act: 'profile', ic: 'user', c: '#1c7ed6', title: 'الملف ديالي', sub: 'Mon profil', meta: `${xp} نقطة · المستوى ${level(xp).n}` },
@@ -1023,6 +1045,11 @@
       ${topbar('الدروس')}
       <section class="content">
         <p class="lead muted">دروس قصيرة على أهم القواعد ديال كود الطريق. ${n ? `قريتي ${n} من ${LESSONS.length}.` : ''}</p>
+        ${INFR ? `<button class="banner inf-banner" data-act="infractions">
+          <span class="tile-icon">${icon('gavel', 24)}</span>
+          <span class="grow"><b>المخالفات والعقوبات بالرسومات</b><small>الغرامات، النقط، الجنح والمحجز فصفحة وحدة</small></span>
+          <span class="chev">${icon('fwd', 20)}</span>
+        </button>` : ''}
         <div class="list">${items}</div>
       </section>`;
   }
@@ -1071,6 +1098,222 @@
   function markRead(id) {
     const read = P.get('lessons.read', []);
     if (!read.includes(id)) P.set('lessons.read', [...read, id]);
+  }
+
+  /* ---------------- Infractions & sanctions (infographic) ---------------- */
+  const CONS = {
+    fine: { ic: 'coins', label: 'غرامة' },
+    points: { ic: 'minus', label: 'خصم النقط' },
+    suspend: { ic: 'pause', label: 'توقيف الرخصة' },
+    stop: { ic: 'wheel', label: 'توقيف المركبة' },
+    pound: { ic: 'tow', label: 'المحجز' },
+    seize: { ic: 'lock', label: 'المصادرة' },
+    jail: { ic: 'jail', label: 'الحبس' },
+    ban: { ic: 'ban', label: 'منع / حرمان' },
+  };
+  const dh = (n) => n.toLocaleString('de-DE');
+  // keep signed numbers (−4, +4) readable inside right-to-left text
+  const num = (t) => esc(t).replace(/([−+]\s?[\d.,]+)/g, '<bdi dir="ltr">$1</bdi>');
+  const consChip = (c) => `<span class="cons k-${c.k}">${icon(CONS[c.k].ic, 15)}<span>${num(c.t)}</span></span>`;
+  const infHead = (n, title, sub) => `
+    <header class="inf-head"><span class="inf-n">${n}</span><div><h2>${title}</h2>${sub ? `<small>${sub}</small>` : ''}</div></header>`;
+  // 30 little blocks = the points balance. `lost` blocks at the end are shown as lost.
+  const pips = (have, lost = 0, total = 30) => `<span class="pips" role="img" aria-label="${have - lost}/${total}">${
+    Array.from({ length: total }, (_, i) => `<i class="${i < have - lost ? 'on' : i < have ? 'lost' : ''}"></i>`).join('')}</span>`;
+
+  function viewInfractions() {
+    const I = INFR;
+    const nQ = QBANK.filter((q) => q.topic === 'infractions').length;
+    const nav = [['inf-what', 'مخالفة ولا جنحة'], ['inf-classes', 'الدرجات'], ['inf-speed', 'السرعة'], ['inf-delits', 'الجنح'],
+      ['inf-points', 'النقط'], ['inf-pay', 'الخلاص'], ['inf-car', 'المركبة'], ['inf-docs', 'الأوراق']];
+    const SCALE = 1400;
+    const P_ = I.points;
+
+    const compareCol = (c, cls) => `
+      <div class="vs-col ${cls}">
+        <span class="vs-tag">${esc(c.title)}</span>${fr(c.fr)}
+        <ul>${c.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      </div>`;
+
+    const classes = I.classes.map((c) => `
+      <article class="cls" style="--c:${c.color}">
+        <div class="cls-top">
+          <span class="cls-n">${c.n}</span>
+          <div class="grow"><b>${esc(c.title)}</b>${fr(c.fr)}</div>
+          <span class="cls-pts">${icon('minus', 14)} ${esc(c.points)}</span>
+        </div>
+        <div class="range" aria-label="${c.min} – ${c.max} درهم">
+          <span class="range-track"><i style="inset-inline-start:${(c.min / SCALE) * 100}%;width:${((c.max - c.min) / SCALE) * 100}%"></i></span>
+          <span class="range-val"><b>${dh(c.min)} – ${dh(c.max)}</b> درهم</span>
+        </div>
+        <div class="ex">${c.examples.map((e) => `
+          <span class="ex-chip">${esc(e.t)}${e.p ? `<em><bdi dir="ltr">−${e.p}</bdi></em>` : ''}${e.note ? `<small>${esc(e.note)}</small>` : ''}</span>`).join('')}</div>
+      </article>`).join('');
+
+    const speed = `
+      <div class="speedbar">${I.speed.map((b) => `
+        <div class="sp" style="--c:${b.color}">
+          <span class="sp-label">${esc(b.label)}</span>
+          <span class="sp-bar"></span>
+          <b>${esc(b.verdict)}</b>
+          <small>${num(b.points)}</small>
+        </div>`).join('')}
+      </div>
+      <div class="sp-example">
+        <span class="sp-sign">60</span>
+        <span>${icon('car', 18)} <b>107</b> كلم/س</span>
+        <span class="sp-arrow">←</span>
+        <span>فتّي بـ <b>47</b></span>
+        <span class="sp-arrow">←</span>
+        <span class="cons k-points">درجة 1 · <bdi dir="ltr">−4</bdi> نقط</span>
+      </div>`;
+
+    const legend = Object.entries(CONS).map(([k, v]) => `<span class="cons k-${k}">${icon(v.ic, 14)}<span>${v.label}</span></span>`).join('');
+    const delits = I.delits.map((d) => `
+      <article class="delit">
+        <div class="delit-top">
+          <span class="delit-ic">${icon(d.icon, 22)}</span>
+          <div class="grow"><b>${esc(d.title)}</b>${d.sub ? `<small>${esc(d.sub)}</small>` : ''}</div>
+        </div>
+        <div class="cons-row">${d.cons.map(consChip).join('')}</div>
+        ${d.note ? `<p class="delit-note">${icon('check', 14)} ${esc(d.note)}</p>` : ''}
+      </article>`).join('');
+
+    const recover = P_.recover.map((r, i) => `
+      <li class="${i === P_.recover.length - 1 ? 'alt' : ''}">
+        <span class="tl-dot">${icon(i === P_.recover.length - 1 ? 'book' : 'clock', 15)}</span>
+        <div><b>${esc(r.when)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}</div>
+        <span class="tl-gain">${num(r.gain)}</span>
+      </li>`).join('');
+
+    const vehicle = I.vehicle.map((v, i) => `
+      <article class="veh k-${v.k}">
+        <div class="veh-top"><span class="veh-ic">${icon(CONS[v.k].ic, 22)}</span>
+          <div class="grow"><b>${esc(v.title)}</b>${fr(v.fr)}</div>
+          <span class="veh-lvl" aria-label="الخطورة ${i + 1}/3">${[0, 1, 2].map((j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</span>
+        </div>
+        <p>${esc(v.desc)}</p>
+        <ul>${v.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      </article>`).join('');
+
+    const docs = I.docs.map((d) => `
+      <div class="doc ${d.need ? 'yes' : 'no'}">
+        <span class="doc-ic">${icon(d.need ? 'check' : 'close', 18)}</span>
+        <b>${esc(d.t)}</b>${d.note ? `<small>${esc(d.note)}</small>` : ''}
+      </div>`).join('');
+
+    return `
+      ${topbar('المخالفات والعقوبات')}
+      <nav class="inf-nav" aria-label="الأقسام">${nav.map(([id, t]) => `<button data-act="jump" data-id="${id}">${t}</button>`).join('')}</nav>
+      <section class="content inf">
+        <div class="inf-hero">
+          <span class="inf-hero-ic">${icon('gavel', 30)}</span>
+          <h2>شنو كيوقع إلا خالفتي؟</h2>
+          <p>كلشي فصفحة وحدة: الغرامات، النقط، الجنح والمحجز. شوف الرسومات وفهم دغيا.</p>
+          <div class="inf-kpis">
+            <span><b>3</b>درجات ديال المخالفات</span>
+            <span><b>30</b>نقطة فالرخصة</span>
+            <span><b>30</b>يوم باش تخلص</span>
+          </div>
+        </div>
+
+        <section id="inf-what" class="card inf-sec">
+          ${infHead(1, 'مخالفة ولا جنحة؟', 'جوج أنواع ديال الأخطاء، وماشي نفس العقوبة')}
+          <div class="vs">
+            ${compareCol(I.compare.contravention, 'c')}
+            <span class="vs-mid">VS</span>
+            ${compareCol(I.compare.delit, 'd')}
+          </div>
+        </section>
+
+        <section id="inf-classes" class="card inf-sec">
+          ${infHead(2, 'الدرجات ديال المخالفات', 'كلما كان الرقم صغير، كلما كانت المخالفة خطيرة')}
+          <div class="scale-axis"><span>0</span><span>700</span><span>1.400 درهم</span></div>
+          ${classes}
+          <p class="inf-tip">${icon('clock', 16)}<span>الغرامة كتخلصها فالحين ولا خلال <b>30 يوم</b>. من بعد كتمشي للمحكمة.</span></p>
+        </section>
+
+        <section id="inf-speed" class="card inf-sec">
+          ${infHead(3, 'السرعة: شحال فتّي؟', 'العقوبة كتبدل على حساب الفرق مع السرعة المسموح بها (كلم/س)')}
+          ${speed}
+        </section>
+
+        <section id="inf-delits" class="card inf-sec">
+          ${infHead(4, 'الجنح الكبار', 'هادو ماشي غير غرامة: المحكمة، الرخصة والطوموبيل')}
+          <div class="legend">${legend}</div>
+          <div class="delits">${delits}</div>
+        </section>
+
+        <section id="inf-points" class="card inf-sec">
+          ${infHead(5, 'رصيد النقط', 'كل مربع = نقطة')}
+          <div class="pts-row">
+            <div class="pts-label"><b>سائق جديد</b><small>فترة اختبارية عامين · 90 كلم/س</small></div>
+            ${pips(P_.newDriver)}<span class="pts-n">${P_.newDriver}</span>
+          </div>
+          <div class="pts-arrow">${icon('clock', 15)} من بعد عامين بلا مشاكل</div>
+          <div class="pts-row">
+            <div class="pts-label"><b>سائق عادي</b><small>الرصيد الكامل</small></div>
+            ${pips(P_.normal)}<span class="pts-n">${P_.normal}</span>
+          </div>
+
+          <h3 class="inf-sub">${icon('minus', 16)} أكثر ما يمكن يتنقص ليك فمرة وحدة</h3>
+          ${P_.maxLoss.map((m) => `
+            <div class="pts-row loss">
+              <div class="pts-label"><b><bdi dir="ltr">−${m.v}</bdi></b><small>${esc(m.t)}</small></div>
+              ${pips(30, m.v)}
+            </div>`).join('')}
+
+          <h3 class="inf-sub">${icon('redo', 16)} كيفاش ترجع النقط</h3>
+          <ol class="timeline">${recover}</ol>
+
+          <h3 class="inf-sub zero">${icon('ban', 16)} إلا وصلتي لـ 0 نقطة</h3>
+          <ol class="flow">${P_.zero.map((z, i) => `<li><span>${i + 1}</span>${esc(z)}</li>`).join('')}</ol>
+
+          <div class="callout warn"><b>الدورة فالسلامة الطرقية إجبارية:</b>
+            <ul>${P_.courseRequired.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+        </section>
+
+        <section id="inf-pay" class="card inf-sec">
+          ${infHead(6, 'خلاص الغرامة', 'شنو كيوقع من بعد ما يوقفك العون')}
+          <div class="fc">
+            <div class="fc-node start">${icon('shield', 18)} العون سجل المخالفة</div>
+            <div class="fc-split">
+              <div class="fc-branch">
+                <span class="fc-edge">خلصتي فالحين</span>
+                <div class="fc-node ok">${icon('check', 18)} صافي، سالات</div>
+              </div>
+              <div class="fc-branch">
+                <span class="fc-edge">ما خلصتيش</span>
+                <div class="fc-node warn">${icon('card', 18)} العون يقدر يحتفظ بالرخصة</div>
+                <span class="fc-down">↓</span>
+                <div class="fc-node">${icon('clock', 18)}<span>عندك <b>30 يوم</b> باش تخلص</span></div>
+                <div class="fc-split mini">
+                  <div class="fc-branch"><span class="fc-edge">خلصتي</span><div class="fc-node ok">ترجع ليك الرخصة</div></div>
+                  <div class="fc-branch"><span class="fc-edge">ما خلصتيش</span><div class="fc-node bad">${icon('gavel', 16)} المحكمة</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pay-how">
+            ${I.pay.how.map((h) => `<span class="pay ok">${icon('check', 15)} ${esc(h)}</span>`).join('')}
+            <span class="pay no">${icon('close', 15)} ${esc(I.pay.notHow)}</span>
+          </div>
+          <p class="inf-tip">${icon('redo', 16)}<span>عاودتي نفس المخالفة (بحال الهاتف) قبل ما يدوز عام؟ الغرامة <b>كتضاعف ×2</b>.</span></p>
+        </section>
+
+        <section id="inf-car" class="card inf-sec">
+          ${infHead(7, 'الطوموبيل: شنو يوقع ليها؟', 'من الأخف للأخطر')}
+          <div class="vehs">${vehicle}</div>
+        </section>
+
+        <section id="inf-docs" class="card inf-sec">
+          ${infHead(8, 'الأوراق عند المراقبة', 'خاصهم يكونو ديما فالطوموبيل')}
+          <div class="docs">${docs}</div>
+        </section>
+
+        <button class="btn btn-primary btn-block" data-act="practice" data-id="infractions">${icon('bolt', 18)} تدرب على ${nQ} سؤال فالمخالفات</button>
+        <p class="inf-foot muted">المعلومات مأخوذة من الأسئلة ديال السلاسل (القانون 52.05). تأكد ديما من الجديد عند مدرسة السياقة ديالك.</p>
+      </section>`;
   }
 
   /* ---------------- Signs (Les plaques) ---------------- */
@@ -1297,6 +1540,8 @@
       case 'tests': go({ screen: 'tests' }); break;
       case 'lessons': go({ screen: 'lessons' }); break;
       case 'signs': go({ screen: 'signs' }); break;
+      case 'infractions': go({ screen: 'infractions' }); break;
+      case 'jump': document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
       case 'mistakes': go({ screen: 'mistakes' }); break;
       case 'settings': go({ screen: 'settings' }); break;
       case 'profile': go({ screen: 'profile' }); break;
