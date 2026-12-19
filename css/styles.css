@@ -885,3 +885,9 @@ body {
   .fc-split { grid-template-columns: 1fr; padding-top: 10px; }
   .fc-split::before { display: none; }
 }
+
+/* Original questions: the sketch is a placeholder until the real photo is taken */
+.photo-brief { margin: -4px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--muted); background: var(--surface-2); border: 1px dashed var(--line); border-radius: 12px; padding: 8px 12px; }
+.photo-brief b { color: var(--text); }
+.sign-hero.multi { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; }
+.sign-hero.multi .sign-svg { width: min(130px, 36vw); height: min(130px, 36vw); }
