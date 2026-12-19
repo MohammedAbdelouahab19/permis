@@ -21,6 +21,7 @@ app/
   data/signs.js       les plaques (52 علامة) mrsoumin b SVG + groupes (خطر، منع، إجبار...)
   data/lessons.js     les cours (9 دروس) b blocks: p / h / list / tip / warn / signs
   data/infractions.js المخالفات والعقوبات (درجات، جنح، نقط، خلاص، محجز، أوراق) -> page infographic
+  data/lights.js      الأضواء: 8 أنواع (رمز الطابلو، إمتى نعم/لا) + 14 حالة (use: yes/opt/no) -> cours + simulateur + tableau
   assets/video1/      tsawer dyal kol so2al (q01.jpg ... q20.jpg)
   tools/build-data.ps1  y3awed ygénéré series.js + "video N/questions video N.txt"
   tools/serve.ps1       serveur local sghir (bla Node/Python)
@@ -53,7 +54,8 @@ powershell -ExecutionPolicy Bypass -File app\tools\build-data.ps1
 - **الدروس (Cours)**: dorouss qsar, kol dars fih l-plaques li 3endhom 3ela9a.
 - **علامات المرور (Les plaques)**: 6 groupes → grille → détail dyal l-3alama (smiya b l-3arbia + français + charh).
 - **امتحان العلامات**: 10 3alamat 3achwa2iya, 4 ikhtiyarat (ola ghir groupe wa7ed).
-- **المخالفات**: page b rsoumat: مخالفة vs جنحة, 3 درجات (غرامات), السرعة, الجنح, رصيد النقط, خلاص الغرامة (flowchart), المركبة (توقيف/محجز/مصادرة), الأوراق.
+- **المخالفات**: hub b 8 cartes, kol qism f écran bo7do (السابق / الجاي + progress): مخالفة vs جنحة, 3 درجات (غرامات), السرعة, الجنح, رصيد النقط, خلاص الغرامة (flowchart), المركبة (توقيف/محجز/مصادرة), الأوراق.
+- **الأضواء**: hub (8 أنواع b rmouz dyal tableau de bord) → page l kol ضو (rasm dyal la situation, إمتى تشعلو / إمتى لا) → simulateur (ختار الحالة: الليل، الضباب، الثلج، النفق، الطريق المبلولة… w chouf chno ycha3el) → جدول كامل (الحالات × الأضواء). Hadi hiya l9alib li nkhdmo bih f les autres thèmes.
 - **أخطائي**: les questions w les plaques li ghlatti fihom, b bouton "راجع".
 - **الملف (Profil)**: f l-awel l-user kaysawb profil (smiya + icône). Momkin bzaf dyal les profils f nafs l-telephone, kol wa7ed b les résultats dyalo.
 - **Dashboard dyal l-profil**: نقاط + المستوى, الجاهزية للامتحان (%) + statut (ما بديتيش / مازال بعيد / فالطريق / قريب توجد / واجد للامتحان), "شنو خاصك باش تنجح", graphique dyal les examens, نقاط الضعف, w mastery dyal kol mawdou3 (مواضيع الامتحان + أنواع العلامات).
