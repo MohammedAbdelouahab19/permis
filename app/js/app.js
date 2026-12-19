@@ -4,6 +4,7 @@
  *   SIGNS   -> data/signs.js   (window.PERMIS_SIGNS)       => Flutter: svg assets + Sign model
  *   LESSONS -> data/lessons.js (window.PERMIS_LESSONS)     => Flutter: json assets + Lesson model
  *   INFR    -> data/infractions.js (window.PERMIS_INFRACTIONS) => Flutter: json asset + Infractions model
+ *   LIGHTS  -> data/lights.js (window.PERMIS_LIGHTS)       => Flutter: json asset + Light / Situation models
  *   Store   -> localStorage wrapper (global keys)           => Flutter: shared_preferences
  *   P       -> per-profile storage ("permis.p.<id>.<key>")  => Flutter: one box per profile
  *   Stats   -> mastery / readiness computed from answers    => Flutter: a pure Dart service
@@ -29,6 +30,7 @@
   const SIGNS = window.PERMIS_SIGNS || { groups: [], signs: [] };
   const LESSONS = window.PERMIS_LESSONS || [];
   const INFR = window.PERMIS_INFRACTIONS || null;
+  const LIGHTS = window.PERMIS_LIGHTS || null;
   const app = document.getElementById('app');
 
   /* ---------------- Store (never throws) ---------------- */
@@ -132,6 +134,7 @@
     plus: '<path d="M12 5v14M5 12h14"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
     fire: '<path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.2 1.5 1.8 2.5 2C12 8 11 6 12 3z"/>',
+    bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
     gavel: '<path d="m14.5 3.5 6 6M10.5 7.5l6 6M12.5 5.5l-4 4M8 14l-5 5 2 2 5-5"/><path d="M13 21h8"/>',
     coins: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
     minus: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>',
@@ -505,6 +508,11 @@
     custom: viewCustom,
     category: viewCategory,
     infractions: viewInfractions,
+    'inf-sec': viewInfSection,
+    lights: viewLights,
+    light: viewLight,
+    'lights-sim': viewLightsSim,
+    'lights-table': viewLightsTable,
   };
 
   function render() {
@@ -513,6 +521,7 @@
     app.innerHTML = (VIEWS[state.screen] || viewHome)();
     if (state.screen === 'quiz' && state.mode === 'exam' && !state.revealed) startTimer();
     window.scrollTo(0, 0);
+    if (state.screen === 'lights-sim') document.querySelector('.lg-chip.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
   /* ---------------- Small components ---------------- */
@@ -554,6 +563,7 @@
       { act: 'custom', ic: 'target', c: '#d6336c', title: 'امتحان مخصص', sub: 'Examen personnalisé', meta: r.weak.length ? `${r.weak.length} نقاط ضعف` : 'على حساب المستوى ديالك' },
       { act: 'lessons', ic: 'book', c: '#0b9a55', title: 'الدروس', sub: 'Cours', meta: `${r.read}/${LESSONS.length} درس مقروء` },
       { act: 'signs', ic: 'sign', c: '#e8590c', title: 'علامات المرور', sub: 'Les plaques', meta: `${SIGNS.signs.length} علامة` },
+      ...(LIGHTS ? [{ act: 'lights', ic: 'bulb', c: '#f08c00', title: 'الأضواء', sub: 'Les feux', meta: `${LIGHTS.lights.length} أنواع · ${LIGHTS.situations.length} حالة` }] : []),
       ...(INFR ? [{ act: 'infractions', ic: 'gavel', c: '#dc2b2b', title: 'المخالفات', sub: 'Infractions', meta: 'الغرامات، النقط والعقوبات' }] : []),
       { act: 'signs-quiz', ic: 'bolt', c: '#7048e8', title: 'امتحان العلامات', sub: 'Quiz plaques', meta: signsBest != null ? `أحسن نتيجة ${signsBest}/${CONFIG.signsQuizLength}` : `${CONFIG.signsQuizLength} أسئلة سريعة` },
       { act: 'mistakes', ic: 'redo', c: '#c2255c', title: 'أخطائي', sub: 'Mes erreurs', meta: mistakes ? `${mistakes} للمراجعة` : 'ما كاين حتى غلط' },
@@ -1055,6 +1065,11 @@
           <span class="grow"><b>المخالفات والعقوبات بالرسومات</b><small>الغرامات، النقط، الجنح والمحجز فصفحة وحدة</small></span>
           <span class="chev">${icon('fwd', 20)}</span>
         </button>` : ''}
+        ${LIGHTS ? `<button class="banner inf-banner lg-banner" data-act="lights">
+          <span class="tile-icon">${icon('bulb', 24)}</span>
+          <span class="grow"><b>الأضواء: الرموز والحالات</b><small>أشمن ضو تشعل فالليل، الضباب، الشتا، النفق…</small></span>
+          <span class="chev">${icon('fwd', 20)}</span>
+        </button>` : ''}
         <div class="list">${items}</div>
       </section>`;
   }
@@ -1120,17 +1135,13 @@
   // keep signed numbers (−4, +4) readable inside right-to-left text
   const num = (t) => esc(t).replace(/([−+]\s?[\d.,]+)/g, '<bdi dir="ltr">$1</bdi>');
   const consChip = (c) => `<span class="cons k-${c.k}">${icon(CONS[c.k].ic, 15)}<span>${num(c.t)}</span></span>`;
-  const infHead = (n, title, sub) => `
-    <header class="inf-head"><span class="inf-n">${n}</span><div><h2>${title}</h2>${sub ? `<small>${sub}</small>` : ''}</div></header>`;
   // 30 little blocks = the points balance. `lost` blocks at the end are shown as lost.
   const pips = (have, lost = 0, total = 30) => `<span class="pips" role="img" aria-label="${have - lost}/${total}">${
     Array.from({ length: total }, (_, i) => `<i class="${i < have - lost ? 'on' : i < have ? 'lost' : ''}"></i>`).join('')}</span>`;
 
-  function viewInfractions() {
+  // Infractions content, split in sections: the hub lists them, each one opens on its own screen.
+  function infSections() {
     const I = INFR;
-    const nQ = QBANK.filter((q) => q.topic === 'infractions').length;
-    const nav = [['inf-what', 'مخالفة ولا جنحة'], ['inf-classes', 'الدرجات'], ['inf-speed', 'السرعة'], ['inf-delits', 'الجنح'],
-      ['inf-points', 'النقط'], ['inf-pay', 'الخلاص'], ['inf-car', 'المركبة'], ['inf-docs', 'الأوراق']];
     const SCALE = 1400;
     const P_ = I.points;
 
@@ -1207,50 +1218,27 @@
         <b>${esc(d.t)}</b>${d.note ? `<small>${esc(d.note)}</small>` : ''}
       </div>`).join('');
 
-    return `
-      ${topbar('المخالفات والعقوبات')}
-      <nav class="inf-nav" aria-label="الأقسام">${nav.map(([id, t]) => `<button data-act="jump" data-id="${id}">${t}</button>`).join('')}</nav>
-      <section class="content inf">
-        <div class="inf-hero">
-          <span class="inf-hero-ic">${icon('gavel', 30)}</span>
-          <h2>شنو كيوقع إلا خالفتي؟</h2>
-          <p>كلشي فصفحة وحدة: الغرامات، النقط، الجنح والمحجز. شوف الرسومات وفهم دغيا.</p>
-          <div class="inf-kpis">
-            <span><b>3</b>درجات ديال المخالفات</span>
-            <span><b>30</b>نقطة فالرخصة</span>
-            <span><b>30</b>يوم باش تخلص</span>
-          </div>
-        </div>
-
-        <section id="inf-what" class="card inf-sec">
-          ${infHead(1, 'مخالفة ولا جنحة؟', 'جوج أنواع ديال الأخطاء، وماشي نفس العقوبة')}
+    return [
+      { id: 'inf-what', ic: 'gavel', c: '#7b2cbf', title: 'مخالفة ولا جنحة؟', sub: 'جوج أنواع ديال الأخطاء، وماشي نفس العقوبة', body: `
           <div class="vs">
             ${compareCol(I.compare.contravention, 'c')}
             <span class="vs-mid">VS</span>
             ${compareCol(I.compare.delit, 'd')}
           </div>
-        </section>
-
-        <section id="inf-classes" class="card inf-sec">
-          ${infHead(2, 'الدرجات ديال المخالفات', 'كلما كان الرقم صغير، كلما كانت المخالفة خطيرة')}
+        ` },
+      { id: 'inf-classes', ic: 'coins', c: '#dc2b2b', title: 'الدرجات ديال المخالفات', sub: 'كلما كان الرقم صغير، كلما كانت المخالفة خطيرة', body: `
           <div class="scale-axis"><span>0</span><span>700</span><span>1.400 درهم</span></div>
           ${classes}
           <p class="inf-tip">${icon('clock', 16)}<span>الغرامة كتخلصها فالحين ولا خلال <b>30 يوم</b>. من بعد كتمشي للمحكمة.</span></p>
-        </section>
-
-        <section id="inf-speed" class="card inf-sec">
-          ${infHead(3, 'السرعة: شحال فتّي؟', 'العقوبة كتبدل على حساب الفرق مع السرعة المسموح بها (كلم/س)')}
+        ` },
+      { id: 'inf-speed', ic: 'car', c: '#e8590c', title: 'السرعة: شحال فتّي؟', sub: 'العقوبة كتبدل على حساب الفرق مع السرعة المسموح بها (كلم/س)', body: `
           ${speed}
-        </section>
-
-        <section id="inf-delits" class="card inf-sec">
-          ${infHead(4, 'الجنح الكبار', 'هادو ماشي غير غرامة: المحكمة، الرخصة والطوموبيل')}
+        ` },
+      { id: 'inf-delits', ic: 'jail', c: '#495057', title: 'الجنح الكبار', sub: 'هادو ماشي غير غرامة: المحكمة، الرخصة والطوموبيل', body: `
           <div class="legend">${legend}</div>
           <div class="delits">${delits}</div>
-        </section>
-
-        <section id="inf-points" class="card inf-sec">
-          ${infHead(5, 'رصيد النقط', 'كل مربع = نقطة')}
+        ` },
+      { id: 'inf-points', ic: 'minus', c: '#2448b8', title: 'رصيد النقط', sub: 'كل مربع = نقطة', body: `
           <div class="pts-row">
             <div class="pts-label"><b>سائق جديد</b><small>فترة اختبارية عامين · 90 كلم/س</small></div>
             ${pips(P_.newDriver)}<span class="pts-n">${P_.newDriver}</span>
@@ -1276,10 +1264,8 @@
 
           <div class="callout warn"><b>الدورة فالسلامة الطرقية إجبارية:</b>
             <ul>${P_.courseRequired.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
-        </section>
-
-        <section id="inf-pay" class="card inf-sec">
-          ${infHead(6, 'خلاص الغرامة', 'شنو كيوقع من بعد ما يوقفك العون')}
+        ` },
+      { id: 'inf-pay', ic: 'card', c: '#0b9a55', title: 'خلاص الغرامة', sub: 'شنو كيوقع من بعد ما يوقفك العون', body: `
           <div class="fc">
             <div class="fc-node start">${icon('shield', 18)} العون سجل المخالفة</div>
             <div class="fc-split">
@@ -1304,22 +1290,259 @@
             <span class="pay no">${icon('close', 15)} ${esc(I.pay.notHow)}</span>
           </div>
           <p class="inf-tip">${icon('redo', 16)}<span>عاودتي نفس المخالفة (بحال الهاتف) قبل ما يدوز عام؟ الغرامة <b>كتضاعف ×2</b>.</span></p>
-        </section>
-
-        <section id="inf-car" class="card inf-sec">
-          ${infHead(7, 'الطوموبيل: شنو يوقع ليها؟', 'من الأخف للأخطر')}
+        ` },
+      { id: 'inf-car', ic: 'tow', c: '#1c7ed6', title: 'الطوموبيل: شنو يوقع ليها؟', sub: 'من الأخف للأخطر', body: `
           <div class="vehs">${vehicle}</div>
-        </section>
-
-        <section id="inf-docs" class="card inf-sec">
-          ${infHead(8, 'الأوراق عند المراقبة', 'خاصهم يكونو ديما فالطوموبيل')}
+        ` },
+      { id: 'inf-docs', ic: 'doc', c: '#d99a00', title: 'الأوراق عند المراقبة', sub: 'خاصهم يكونو ديما فالطوموبيل', body: `
           <div class="docs">${docs}</div>
-        </section>
+        ` },
+    ];
+  }
 
-        <button class="btn btn-primary btn-block" data-act="practice" data-id="infractions">${icon('bolt', 18)} تدرب على ${nQ} سؤال فالمخالفات</button>
+  const infPractice = () => {
+    const nQ = QBANK.filter((q) => q.topic === 'infractions').length;
+    return `<button class="btn btn-primary btn-block" data-act="practice" data-id="infractions">${icon('bolt', 18)} تدرب على ${nQ} سؤال فالمخالفات</button>`;
+  };
+
+  function viewInfractions() {
+    const secs = infSections();
+    return `
+      ${topbar('المخالفات والعقوبات')}
+      <section class="content inf">
+        <div class="inf-hero">
+          <span class="inf-hero-ic">${icon('gavel', 30)}</span>
+          <h2>شنو كيوقع إلا خالفتي؟</h2>
+          <p>كلشي فصفحة وحدة: الغرامات، النقط، الجنح والمحجز. شوف الرسومات وفهم دغيا.</p>
+          <div class="inf-kpis">
+            <span><b>3</b>درجات ديال المخالفات</span>
+            <span><b>30</b>نقطة فالرخصة</span>
+            <span><b>30</b>يوم باش تخلص</span>
+          </div>
+        </div>
+        <h2 class="section-title">ختار الموضوع</h2>
+        <nav class="inf-grid" aria-label="الأقسام">${secs.map((x, i) => `
+          <button class="inf-card" style="--c:${x.c}" data-act="inf-sec" data-id="${x.id}">
+            <span class="inf-card-top"><span class="inf-card-ic">${icon(x.ic, 22)}</span><span class="inf-card-n">${i + 1}</span></span>
+            <b>${x.title}</b><small>${x.sub}</small>
+          </button>`).join('')}
+        </nav>
+        ${infPractice()}
         <p class="inf-foot muted">المعلومات مأخوذة من الأسئلة ديال السلاسل (القانون 52.05). تأكد ديما من الجديد عند مدرسة السياقة ديالك.</p>
       </section>`;
   }
+
+  function viewInfSection() {
+    const secs = infSections();
+    const i = Math.max(0, secs.findIndex((x) => x.id === state.id));
+    const x = secs[i], prev = secs[i - 1], next = secs[i + 1];
+    return `
+      ${topbar(x.title)}
+      <section class="content inf">
+        <div class="step-head" style="--c:${x.c}">
+          <span class="inf-card-ic">${icon(x.ic, 22)}</span>
+          <div class="grow"><small>القسم ${i + 1} من ${secs.length}</small><b>${x.sub}</b></div>
+        </div>
+        <div class="step-dots" aria-hidden="true">${secs.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'done' : ''}"></i>`).join('')}</div>
+        <section class="card inf-sec">${x.body}</section>
+        ${next ? '' : infPractice()}
+        <div class="actions">
+          <button class="btn btn-ghost" data-act="inf-step" data-id="${prev ? prev.id : ''}" ${prev ? '' : 'disabled'}>→ السابق</button>
+          ${next ? `<button class="btn btn-primary" data-act="inf-step" data-id="${next.id}">${next.title} ←</button>`
+                 : '<button class="btn btn-primary" data-act="infractions-home">رجع للمواضيع</button>'}
+        </div>
+      </section>`;
+  }
+  /* ---------------- Lights course (الأضواء) ---------------- */
+  // Dashboard symbols (simplified ISO 2575 pictograms), drawn in the light's dashboard colour.
+  function lightSymbol(id, size = 40) {
+    const L = getLight(id);
+    const c = L ? L.color : '#2fb344';
+    const lampL = '<path d="M24 12 C40 12 40 36 24 36 Z"/>';           // lamp, rays to the left
+    const lampR = '<path d="M24 12 C8 12 8 36 24 36 Z"/>';             // lamp, rays to the right
+    const rays = (y0, dy, x1 = 20, x2 = 6, n = 4, step = 6) => Array.from({ length: n }, (_, i) => `<line x1="${x1}" y1="${y0 + i * step}" x2="${x2}" y2="${y0 + i * step + dy}"/>`).join('');
+    const wave = (x) => `<path d="M${x} 9 q-3 5 0 10 q3 5 0 10 q-3 5 0 10"/>`;
+    const body = {
+      pos: '<path d="M20 15 A9 9 0 0 0 20 33 Z"/><path d="M28 15 A9 9 0 0 1 28 33 Z"/>'
+        + '<line x1="9" y1="17" x2="3" y2="14"/><line x1="8" y1="24" x2="2" y2="24"/><line x1="9" y1="31" x2="3" y2="34"/>'
+        + '<line x1="39" y1="17" x2="45" y2="14"/><line x1="40" y1="24" x2="46" y2="24"/><line x1="39" y1="31" x2="45" y2="34"/>',
+      low: lampL + rays(15, 6),
+      high: `<g fill="${c}">${lampL}</g>` + rays(15, 0),
+      ffog: lampL + rays(16, 6, 20, 6, 3, 8) + wave(13),
+      rfog: lampR + rays(16, 0, 28, 44, 3, 8) + wave(36),
+      hazard: '<path d="M24 6 L43 40 H5 Z"/><path d="M24 17 L34 35 H14 Z"/>',
+      blink: `<g fill="${c}" stroke="none"><path d="M3 24 l10 -9 v5.5 h7 v7 h-7 v5.5 z"/><path d="M45 24 l-10 -9 v5.5 h-7 v7 h7 v5.5 z"/></g>`,
+      drl: lampL + '<line x1="20" y1="16" x2="9" y2="10"/><line x1="19" y1="24" x2="7" y2="24"/><line x1="20" y1="32" x2="9" y2="38"/>',
+    }[id] || '';
+    return `<svg class="lsym" viewBox="0 0 48 48" width="${size}" height="${size}" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  }
+
+  // Top-down scene of a situation, with the lights that are on (use[] === 'yes', or the light being explained).
+  function lightScene(sit, focus) {
+    const sc = sit.scene || {};
+    const on = new Set(Object.entries(sit.use).filter(([, v]) => v === 'yes').map(([k]) => k));
+    if (focus) on.add(focus);
+    const night = sc.sky === 'night';
+    const W = 640, H = 300, rx = 220, rw = 200;
+    const carX = sc.parked || sc.breakdown ? 400 : 370, carY = 220;
+    const car = (x, y, color, rot = 0, extra = '') => `<g transform="translate(${x} ${y}) rotate(${rot})">${extra}
+      <rect x="-17" y="-30" width="34" height="60" rx="8" fill="${color}" stroke="#000" stroke-opacity=".3"/>
+      <rect x="-12" y="-21" width="24" height="11" rx="3" fill="#d0ebff" opacity=".9"/><rect x="-12" y="15" width="24" height="7" rx="2" fill="#d0ebff" opacity=".6"/></g>`;
+    const blinkAnim = '<animate attributeName="opacity" values="1;.1;1" dur="1s" repeatCount="indefinite"/>';
+    let s = `<rect width="${W}" height="${H}" fill="${night ? '#111827' : '#cfe3b4'}"/>`;
+    s += `<rect x="${rx}" y="0" width="${rw}" height="${H}" fill="${night ? '#2b3242' : '#5f6672'}"/>`;
+    s += `<line x1="320" y1="0" x2="320" y2="${H}" stroke="#fff" stroke-opacity="${night ? .5 : .9}" stroke-width="4" stroke-dasharray="22 18"/>`;
+    if (sc.weather === 'wet') s += Array.from({ length: 14 }, (_, i) => `<rect x="${235 + (i * 53) % 170}" y="${(i * 71) % 290}" width="26" height="5" rx="2" fill="#74c0fc" opacity=".35"/>`).join('');
+    if (sc.town) s += [30, 130, 230].map((y) => `<circle cx="205" cy="${y}" r="38" fill="#ffe066" opacity=".16"/><circle cx="435" cy="${y + 50}" r="38" fill="#ffe066" opacity=".16"/><circle cx="205" cy="${y}" r="5" fill="#ffe066"/><circle cx="435" cy="${y + 50}" r="5" fill="#ffe066"/>`).join('');
+    if (sc.tunnel) s += `<rect x="${rx - 30}" y="0" width="${rw + 60}" height="150" fill="#000" opacity=".55"/><rect x="${rx - 30}" y="146" width="${rw + 60}" height="8" fill="#495057"/>`
+      + [30, 80, 125].map((y) => `<circle cx="320" cy="${y}" r="4" fill="#ffd43b" opacity=".8"/>`).join('');
+    // other road users
+    if (sc.other === 'oncoming') s += `<polygon points="255,100 285,100 330,200 215,195" fill="#fff3bf" opacity=".35"/>` + car(270, 70, '#e03131', 180);
+    if (sc.other === 'following') s += car(370, 95, '#868e96', 0, '<circle cx="-12" cy="29" r="5" fill="#ff3b3b"/><circle cx="12" cy="29" r="5" fill="#ff3b3b"/>');
+    if (sc.other === 'queue') s += [100, 25].map((y) => car(370, y, '#868e96', 0, '<circle cx="-12" cy="29" r="6" fill="#ff1f1f"/><circle cx="12" cy="29" r="6" fill="#ff1f1f"/>')).join('') + car(270, 60, '#868e96', 0);
+    // weather first, so our beams stay visible through it
+    if (sc.weather === 'fog') s += `<rect width="${W}" height="${H}" fill="#e9ecef" opacity=".7"/>`;
+    if (sc.weather === 'rain') s += `<rect width="${W}" height="${H}" fill="#adb5bd" opacity=".35"/>` + Array.from({ length: 60 }, (_, i) => { const x = (i * 97) % W, y = (i * 53) % H; return `<line x1="${x}" y1="${y}" x2="${x - 6}" y2="${y + 16}" stroke="#e7f5ff" stroke-width="2" opacity=".7"/>`; }).join('');
+    if (sc.weather === 'snow') s += `<rect width="${W}" height="${H}" fill="#f8f9fa" opacity=".45"/>` + Array.from({ length: 70 }, (_, i) => `<circle cx="${(i * 89) % W}" cy="${(i * 47) % H}" r="${2 + (i % 3)}" fill="#fff"/>`).join('');
+    // our beams
+    const fy = carY - 30;
+    if (on.has('high')) s += `<polygon points="${carX - 15},${fy} ${carX + 15},${fy} ${carX + 85},0 ${carX - 85},0" fill="#e7f5ff" opacity="${night ? .45 : .3}"/>`;
+    if (on.has('low')) s += `<polygon points="${carX - 15},${fy} ${carX + 15},${fy} ${carX + 85},${fy - 95} ${carX - 60},${fy - 85}" fill="#fff3bf" opacity="${night ? .6 : .45}"/>`;
+    if (on.has('ffog')) s += `<polygon points="${carX - 18},${fy + 4} ${carX + 18},${fy + 4} ${carX + 110},${fy - 45} ${carX - 110},${fy - 45}" fill="#fff9db" opacity=".55"/>`;
+    if (on.has('drl')) s += `<rect x="${carX - 15}" y="${fy - 3}" width="9" height="4" rx="2" fill="#fff"/><rect x="${carX + 6}" y="${fy - 3}" width="9" height="4" rx="2" fill="#fff"/>`;
+    // our car + its small lights
+    let lamps = '';
+    if (on.has('pos') || on.has('low') || on.has('high')) lamps += '<circle cx="-12" cy="-29" r="4" fill="#ffe066"/><circle cx="12" cy="-29" r="4" fill="#ffe066"/><circle cx="-12" cy="29" r="4" fill="#ff6b6b"/><circle cx="12" cy="29" r="4" fill="#ff6b6b"/>';
+    if (on.has('rfog')) lamps += '<circle cx="-11" cy="31" r="20" fill="#ff2b2b" opacity=".5"/><circle cx="-11" cy="30" r="5" fill="#ff2b2b"/>';
+    if (on.has('hazard')) lamps += [[-17, -27], [17, -27], [-17, 27], [17, 27]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#ffa94d">${blinkAnim}</circle>`).join('');
+    if (on.has('blink')) lamps += [[17, -27], [17, 27]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#ffa94d">${blinkAnim}</circle>`).join('');
+    s += car(carX, carY, '#2448b8', 0, lamps);
+    if (sc.turning || on.has('blink')) s += `<path d="M${carX} ${carY - 40} Q${carX} 110 ${carX + 90} 95" fill="none" stroke="#ffd43b" stroke-width="5" stroke-dasharray="10 8"/>`;
+    if (sc.breakdown) s += `<g transform="translate(${carX} 292)"><path d="M0 -26 L16 2 H-16 Z" fill="#fff" stroke="#e03131" stroke-width="5"/></g>`;
+    return `<svg class="lscene" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sit.title)}">${s}</svg>`;
+  }
+
+  const USE_LABEL = { yes: 'شعلو', opt: 'حسب الحالة', no: 'لا', '': '—' };
+  const getLight = (id) => LIGHTS?.lights.find((l) => l.id === id);
+  const getSit = (id) => LIGHTS?.situations.find((s) => s.id === id) || LIGHTS?.situations[0];
+  const lightsPractice = () => {
+    const n = QBANK.filter((q) => q.topic === 'lights').length;
+    return `<button class="btn btn-primary btn-block" data-act="practice" data-id="lights">${icon('bolt', 18)} تدرب على ${n} سؤال فالأضواء</button>`;
+  };
+
+  function viewLights() {
+    const L = LIGHTS;
+    return `
+      ${topbar('الأضواء')}
+      <section class="content lights">
+        <div class="lg-hero">
+          ${lightScene(getSit('country-night'))}
+          <div class="lg-hero-txt"><h2>أشمن ضو؟ وفوقاش؟</h2><p>كل ضو: الرمز ديالو فالطابلو، شنو كيدير، وفاش كتحتاجو.</p></div>
+        </div>
+        <button class="banner lg-sim-btn" data-act="lights-sim">
+          <span class="tile-icon">${icon('target', 24)}</span>
+          <span class="grow"><b>جرب: ختار الحالة وشوف الأضواء</b><small>الليل، الضباب، الشتا، النفق… شنو خاصك تشعل؟</small></span>
+          <span class="chev">${icon('fwd', 20)}</span>
+        </button>
+        <h2 class="section-title">أنواع الأضواء (${L.lights.length})</h2>
+        <nav class="lg-grid">${L.lights.map((l) => `
+          <button class="lg-card" data-act="light" data-id="${l.id}">
+            <span class="dash">${lightSymbol(l.id, 38)}</span>
+            <b>${esc(l.title)}</b><small>${esc(l.short)}</small>
+          </button>`).join('')}
+        </nav>
+        <button class="btn btn-ghost btn-block" data-act="lights-table">${icon('tests', 18)} الجدول الكامل: الأضواء × الحالات</button>
+        <div class="card lg-colors">
+          <b>ألوان الرموز فالطابلو</b>
+          ${L.colors.map((c) => `<div class="lg-color"><i style="background:${c.c}"></i><span><b>${c.t}</b> ${esc(c.d)}</span></div>`).join('')}
+        </div>
+        <div class="card lg-colors">
+          <b>ضوايات كيشعلو بوحدهم</b>
+          ${L.rear.map((r) => `<div class="lg-color"><i style="background:${r.c}"></i><span><b>${esc(r.t)}:</b> ${esc(r.d)}</span></div>`).join('')}
+        </div>
+        ${lightsPractice()}
+      </section>`;
+  }
+
+  function viewLight() {
+    const L = LIGHTS.lights;
+    const i = Math.max(0, L.findIndex((l) => l.id === state.id));
+    const l = L[i], prev = L[i - 1], next = L[i + 1];
+    const sits = LIGHTS.situations.filter((s) => s.use[l.id] === 'yes' || s.use[l.id] === 'opt');
+    const main = getSit(l.main);
+    return `
+      ${topbar(esc(l.title))}
+      <section class="content lights">
+        <div class="lg-detail-head">
+          <span class="dash big">${lightSymbol(l.id, 64)}</span>
+          <div class="grow"><h2>${esc(l.title)}</h2>${fr(l.fr)}
+            <span class="lg-tags">${l.range ? `<span class="lg-tag">${icon('target', 14)} <bdi>${esc(l.range)}</bdi></span>` : ''}<span class="lg-tag" style="--c:${l.color}"><i></i> رمز ${esc(LIGHTS.colors.find((c) => c.c === l.color)?.t || '')}</span></span>
+          </div>
+        </div>
+        <figure class="lg-scene">${lightScene(main, l.id)}<figcaption>${main.ic} ${esc(main.title)}</figcaption></figure>
+        <p class="lead">${esc(l.what)}</p>
+        <div class="card lg-list ok"><b>${icon('check', 18)} إمتى تشعلو</b><ul>${l.when.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+        ${l.never.length ? `<div class="card lg-list no"><b>${icon('close', 18)} إمتى لا</b><ul>${l.never.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+        ${sits.length ? `<h3 class="section-title">شوفو فهاد الحالات</h3>
+        <div class="lg-chips">${sits.map((s) => `<button class="lg-chip" data-act="lights-sim" data-id="${s.id}">${s.ic} ${esc(s.title)}</button>`).join('')}</div>` : ''}
+        <div class="actions">
+          <button class="btn btn-ghost" data-act="light-step" data-id="${prev ? prev.id : ''}" ${prev ? '' : 'disabled'}>→ السابق</button>
+          ${next ? `<button class="btn btn-primary" data-act="light-step" data-id="${next.id}">${esc(next.title)} ←</button>`
+                 : '<button class="btn btn-primary" data-act="lights-sim">جرب الحالات ←</button>'}
+        </div>
+      </section>`;
+  }
+
+  function viewLightsSim() {
+    const S = LIGHTS.situations;
+    const sit = getSit(state.sit);
+    const i = S.indexOf(sit);
+    const rank = { yes: 0, opt: 1, no: 2 };
+    const items = LIGHTS.lights.slice().sort((a, b) => (rank[sit.use[a.id]] ?? 3) - (rank[sit.use[b.id]] ?? 3));
+    return `
+      ${topbar('جرب الأضواء')}
+      <nav class="lg-sits" aria-label="الحالات">${S.map((s) => `
+        <button class="lg-chip ${s === sit ? 'on' : ''}" data-act="sit" data-id="${s.id}" aria-pressed="${s === sit}">${s.ic} ${esc(s.title)}</button>`).join('')}
+      </nav>
+      <section class="content lights">
+        <figure class="lg-scene">${lightScene(sit)}<figcaption>${sit.ic} ${esc(sit.title)}</figcaption></figure>
+        <div class="callout info">${esc(sit.note)}</div>
+        <div class="lg-panel">${items.map((l) => { const u = sit.use[l.id] || ''; return `
+          <button class="lg-item u-${u || 'none'}" data-act="light" data-id="${l.id}">
+            <span class="dash">${lightSymbol(l.id, 30)}</span>
+            <span class="grow">${esc(l.title)}</span>
+            <span class="lg-use">${u === 'yes' ? icon('check', 14) : u === 'no' ? icon('close', 14) : ''} ${USE_LABEL[u]}</span>
+          </button>`; }).join('')}
+        </div>
+        <div class="actions">
+          <button class="btn btn-ghost" data-act="sit" data-id="${S[i - 1]?.id || ''}" ${i > 0 ? '' : 'disabled'}>→ السابقة</button>
+          <button class="btn btn-primary" data-act="sit" data-id="${S[i + 1]?.id || ''}" ${i < S.length - 1 ? '' : 'disabled'}>الحالة الجاية ←</button>
+        </div>
+      </section>`;
+  }
+
+  function viewLightsTable() {
+    const L = LIGHTS.lights;
+    const cell = (u) => u ? `<td class="u-${u}" title="${USE_LABEL[u]}">${u === 'yes' ? '✓' : u === 'no' ? '✗' : '~'}</td>` : '<td></td>';
+    return `
+      ${topbar('جدول الأضواء')}
+      <section class="content lights">
+        <p class="lead muted">كل سطر = حالة. كل عمود = ضو (الرمز ديالو). ضغط على شي حالة باش تشوفها مرسومة.</p>
+        <div class="lg-legend"><span class="u-yes">✓ شعلو</span><span class="u-opt">~ حسب الحالة</span><span class="u-no">✗ لا</span></div>
+        <div class="lg-table-wrap">
+          <table class="lg-table">
+            <thead><tr><th>الحالة</th>${L.map((l) => `<th title="${esc(l.title)}"><span class="dash sm">${lightSymbol(l.id, 22)}</span></th>`).join('')}</tr></thead>
+            <tbody>${LIGHTS.situations.map((s) => `
+              <tr data-act="lights-sim" data-id="${s.id}"><th>${s.ic} ${esc(s.title)}</th>${L.map((l) => cell(s.use[l.id])).join('')}</tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div class="card lg-colors"><b>الرموز</b>${L.map((l) => `<div class="lg-color"><span class="dash sm">${lightSymbol(l.id, 22)}</span><span>${esc(l.title)}</span></div>`).join('')}</div>
+        ${lightsPractice()}
+      </section>`;
+  }
+
+
 
   /* ---------------- Signs (Les plaques) ---------------- */
   function viewSigns() {
@@ -1546,7 +1769,15 @@
       case 'lessons': go({ screen: 'lessons' }); break;
       case 'signs': go({ screen: 'signs' }); break;
       case 'infractions': go({ screen: 'infractions' }); break;
-      case 'jump': document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
+      case 'inf-sec': go({ screen: 'inf-sec', id }); break;
+      case 'lights': go({ screen: 'lights' }); break;
+      case 'light': go({ screen: 'light', id }); break;
+      case 'light-step': state.id = id; render(); break;
+      case 'lights-sim': go({ screen: 'lights-sim', sit: id || 'day' }); break;
+      case 'sit': if (id) { state.sit = id; render(); } break;
+      case 'lights-table': go({ screen: 'lights-table' }); break;
+      case 'inf-step': state.id = id; render(); break;
+      case 'infractions-home': back(); break;
       case 'mistakes': go({ screen: 'mistakes' }); break;
       case 'settings': go({ screen: 'settings' }); break;
       case 'profile': go({ screen: 'profile' }); break;
