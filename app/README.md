@@ -21,6 +21,15 @@ app/
   data/signs.js       les plaques (52 علامة) mrsoumin b SVG + groupes (خطر، منع، إجبار...)
   data/lessons.js     les cours (9 دروس) b blocks: p / h / list / tip / warn / signs
   data/infractions.js المخالفات والعقوبات (درجات، جنح، نقط، خلاص، محجز، أوراق) -> page infographic
+  data/signs-guide.js شنو خاصك دير + رسم (scene) لكل علامة -> popup f page العلامات
+  js/i18n.js         اللغات: _t('… {0} …', x) + ترجمة ملفات data فالتحميل (الدارجة هي الأصل)
+  data/i18n/ar.js    العربية الفصحى  ┐ مولدين بـ tools/i18n/build.py
+  data/i18n/zgh.js   الأمازيغية (تيفيناغ) ┘ من tools/i18n/out/*.json — ما تعدلهمش باليد
+  js/drive/          السوقان 3D (three.js من CDN، كيتحمل غير ملي كتحل الصفحة)
+    engine.js        World: rendu, physique (bicycle model), HUD (فولان، بيدالات، R/D، P، إشارات)، minimap، صوت
+    maneuvers.js     5 مناورات: créneau، bataille، marche arrière، الطلعة، circuit (قموع + STOP)
+    city.js          المدينة: علامات حقيقية، ضو، STOP، اتجاه ممنوع، مدرسة، zones ديال الوقوف، قصبة، 🔎 قلب على علامة
+    index.js         start(stage, opts) -> World
   data/lights.js      الأضواء: 8 أنواع (رمز الطابلو، إمتى نعم/لا) + 14 حالة (use: yes/opt/no) -> cours + simulateur + tableau
   assets/video1/      tsawer dyal kol so2al (q01.jpg ... q20.jpg)
   tools/build-data.ps1  y3awed ygénéré series.js + "video N/questions video N.txt"
@@ -55,6 +64,9 @@ powershell -ExecutionPolicy Bypass -File app\tools\build-data.ps1
 - **علامات المرور (Les plaques)**: 6 groupes → grille → détail dyal l-3alama (smiya b l-3arbia + français + charh).
 - **امتحان العلامات**: 10 3alamat 3achwa2iya, 4 ikhtiyarat (ola ghir groupe wa7ed).
 - **المخالفات**: hub b 8 cartes, kol qism f écran bo7do (السابق / الجاي + progress): مخالفة vs جنحة, 3 درجات (غرامات), السرعة, الجنح, رصيد النقط, خلاص الغرامة (flowchart), المركبة (توقيف/محجز/مصادرة), الأوراق.
+- **Splash (lancement)**: animation CSS pure (~9 KB, bla librairie): ضو أحمر → برتقالي → أخضر، الطوموبيل كتمشي فطريق 3D والعلامات كيدوزو على الجناب، من بعد كيبان اللوغو. كتبان مرة وحدة فكل lancement (sessionStorage)، tap كيدوزها، و prefers-reduced-motion كيبين غير اللوغو. Markup + script f index.html, style f css/styles.css (v8).
+- **السوقان (Conduite 3D)**: three.js 0.170 via importmap (jsdelivr)، كيتحمل بـ import() غير فهاد الصفحة. المناورات: ملي كدير حركة غالطة (ضربتي، رجعتي للور فالطلعة، تبدال بزاف ديال الفيتاسات…) الطوموبيل كتطفى ونعطيوك علاش + نصائح، والنجوم كيتسجلو فـ profile (drive.best). المدينة: ملي كتخالف شي علامة (وقفتي فين ممنوع، حرقتي الضو، ما وقفتيش فـ STOP، دخلتي فاتجاه ممنوع، سرعة حدا المدرسة…) كتبان بطاقة فيها العلامة، البداية ↑ والنهاية ↓، والعلامات كيتضاوو فـ 3D وفالخريطة. `?debug` فالرابط كيعطي `window.__drv` للتجارب.
+- **علامات المرور**: page wa7da: chips (الكل / الخطر / الأسبقية / المنع…) b l3adad, kol famille b rasha. Tap 3la 3alama -> popup m anime (ta7t wla fo9 3la 7sab l blassa) fih l ma3na, rasm dyal la situation (tomobil + tri9) w "شنو خاصك دير"; kaytsedd ila tapiti bra, scrollity l page wla Escape.
 - **الأضواء**: hub (8 أنواع b rmouz dyal tableau de bord) → page l kol ضو (rasm dyal la situation, إمتى تشعلو / إمتى لا) → simulateur (ختار الحالة: الليل، الضباب، الثلج، النفق، الطريق المبلولة… w chouf chno ycha3el) → جدول كامل (الحالات × الأضواء). Hadi hiya l9alib li nkhdmo bih f les autres thèmes.
 - **أخطائي**: les questions w les plaques li ghlatti fihom, b bouton "راجع".
 - **الملف (Profil)**: f l-awel l-user kaysawb profil (smiya + icône). Momkin bzaf dyal les profils f nafs l-telephone, kol wa7ed b les résultats dyalo.
@@ -107,3 +119,6 @@ F l-app: "الامتحانات" fiha les séries + "حسب نوع السؤال" 
 | `VIEWS` (home, tests, quiz, results, review, lessons, lesson, signs, sign-group, sign, signs-quiz, signs-result, mistakes, settings) | Widgets (screens) + `Navigator` |
 | `data/signs.js` (svg strings) | assets `.svg` + `flutter_svg` |
 | CSS variables | `ThemeData` (light + dark) |
+- **اللغات (الدارجة / العربية / ⵜⴰⵎⴰⵣⵉⵖⵜ)**: النص الأصلي فالكود وفـ data مكتوب بالدارجة. كل جملة فالواجهة داخل `_t('… {0} …', x)`؛ js/i18n.js كيحمل غير القاموس ديال اللغة المختارة (data/i18n/<lang>.js) وكيترجم ملفات data فالبلاصة. الأمازيغية مكتوبة فـ tools/i18n/out بالحروف اللاتينية ديال IRCAM وكتتحول لتيفيناغ أوتوماتيكيا (والصفحة كتولي LTR). تبديل اللغة: الإعدادات أو أول شاشة، وكيعاود يحمل الصفحة.
+  - زدتي نص جديد؟ `python3 tools/i18n/build.py extract` (نصوص الواجهة) و `node tools/i18n/extract-data.js` (نصوص data)، ترجم الناقص فـ tools/i18n/out، ومن بعد `python3 tools/i18n/build.py`. النص اللي ما عندوش ترجمة كيبان بالدارجة، و `PERMIS_I18N.missing` فالكونسول كيعطيك اللائحة.
+  - المصطلحات: tools/i18n/GLOSSARY.md.
