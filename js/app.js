@@ -4,6 +4,7 @@
  *   SIGNS   -> data/signs.js   (window.PERMIS_SIGNS)       => Flutter: svg assets + Sign model
  *   LESSONS -> data/lessons.js (window.PERMIS_LESSONS)     => Flutter: json assets + Lesson model
  *   INFR    -> data/infractions.js (window.PERMIS_INFRACTIONS) => Flutter: json asset + Infractions model
+ *   SG      -> data/signs-guide.js (window.PERMIS_SIGN_GUIDE) => what to do + scene per sign
  *   LIGHTS  -> data/lights.js (window.PERMIS_LIGHTS)       => Flutter: json asset + Light / Situation models
  *   Store   -> localStorage wrapper (global keys)           => Flutter: shared_preferences
  *   P       -> per-profile storage ("permis.p.<id>.<key>")  => Flutter: one box per profile
@@ -113,7 +114,8 @@
   const getLesson = (id) => LESSONS.find((l) => l.id === id);
   const fr = (t) => `<span class="fr"><bdi>${esc(t)}</bdi></span>`;
   const today = () => new Date().toISOString().slice(0, 10);
-  const fmtDate = (t) => new Date(t).toLocaleDateString('ar-MA', { day: 'numeric', month: 'short' });
+  const LANG = window.PERMIS_I18N || { lang: 'dar', langs: {}, info: { locale: 'ar-MA' } };
+  const fmtDate = (t) => new Date(t).toLocaleDateString(LANG.info.locale, { day: 'numeric', month: 'short' });
 
   const ICONS = {
     tests: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.5h6v3H9z"/><path d="m9 13 2 2 4-4"/>',
@@ -154,10 +156,10 @@
     shield: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
     car: '<path d="M5 16v-5l2-5h10l2 5v5"/><path d="M3 16h18v3H3z"/><path d="M5 11h14"/>',
   };
-  const icon = (name, size = 22) => `<svg class="ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
+  const icon = (name, size = 22) => `<svg class="ico ico-${name}" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`;
   const avatarEl = (avatarId, cls = '') => { const a = getAvatar(avatarId); return `<span class="avatar ${cls}" style="--c:${a.c}" aria-hidden="true">${a.e}</span>`; };
 
-  const topbar = (title, { act = 'back', iconName = 'back', label = 'رجوع', extra = '' } = {}) => `
+  const topbar = (title, { act = 'back', iconName = 'back', label = _t('رجوع'), extra = '' } = {}) => `
     <header class="topbar">
       <button class="icon-btn" data-act="${act}" aria-label="${label}">${icon(iconName)}</button>
       <h1>${title}</h1>${extra}
@@ -165,7 +167,7 @@
 
   /* ---------------- Theme (light by default) ---------------- */
   const THEMES = ['light', 'dark', 'auto'];
-  const THEME_LABEL = { light: 'فاتح', dark: 'داكن', auto: 'تلقائي' };
+  const THEME_LABEL = { light: _t('فاتح'), dark: _t('داكن'), auto: _t('تلقائي') };
   function applyTheme(t) {
     if (t === 'auto') document.documentElement.removeAttribute('data-theme');
     else document.documentElement.setAttribute('data-theme', t);
@@ -179,7 +181,7 @@
   const QBY = Object.fromEntries(QBANK.map((q) => [q.id, q]));
   const SERIES = (DATA.series || []).map((s) => ({ ...s, qs: s.questions.map((id) => QBY[id]).filter(Boolean) }));
   const getSeries = (id) => SERIES.find((s) => s.id === id);
-  const videoLabel = (keys) => keys.map((k) => VIDEOS[k]?.number).filter(Boolean).map((n) => 'س' + n).join('، ');
+  const videoLabel = (keys) => keys.map((k) => VIDEOS[k]?.number).filter(Boolean).map((n) => _t('س') + n).join('، ');
 
   function signOptions(s) {
     const ok = (x) => x.id !== s.id && x.name !== s.name && !(s.family && x.family === s.family); // never two signs with the same meaning
@@ -191,7 +193,7 @@
     const opts = signOptions(s);
     return {
       uid: 's:' + s.id, signId: s.id, svg: s.svg, topic: 'sign:' + s.group,
-      question: 'شنو كتعني هاد العلامة؟',
+      question: _t('شنو كتعني هاد العلامة؟'),
       answers: opts.map((id, k) => ({ n: k + 1, text: getSign(id).name })),
       correct: [opts.indexOf(s.id) + 1],
       explanation: s.desc,
@@ -247,11 +249,11 @@
   }
 
   const STATUS = {
-    new: { label: 'ما بديتيش', text: 'دوز أول امتحان باش نعرفو المستوى ديالك.' },
-    far: { label: 'مازال بعيد', text: 'خاصك تخدم بزاف: ابدا بالدروس والعلامات.' },
-    progress: { label: 'فالطريق', text: 'كتقدم مزيان، كمل على نقاط الضعف.' },
-    close: { label: 'قريب توجد', text: 'باقي ليك شوية! ركز على اللي تحت.' },
-    ready: { label: 'واجد للامتحان', text: 'المستوى ديالك كافي باش تنجح. بالتوفيق!' },
+    new: { label: _t('ما بديتيش'), text: _t('دوز أول امتحان باش نعرفو المستوى ديالك.') },
+    far: { label: _t('مازال بعيد'), text: _t('خاصك تخدم بزاف: ابدا بالدروس والعلامات.') },
+    progress: { label: _t('فالطريق'), text: _t('كتقدم مزيان، كمل على نقاط الضعف.') },
+    close: { label: _t('قريب توجد'), text: _t('باقي ليك شوية! ركز على اللي تحت.') },
+    ready: { label: _t('واجد للامتحان'), text: _t('المستوى ديالك كافي باش تنجح. بالتوفيق!') },
   };
 
   function readiness() {
@@ -285,12 +287,12 @@
     else key = 'far';
 
     const needs = [];
-    if (exams.length < 3) needs.push({ text: `دوز ${3 - exams.length === 1 ? 'امتحان واحد كامل' : `${3 - exams.length} امتحانات كاملين`} بالوقت (وضع "امتحان").`, act: 'tests', btn: 'امتحان' });
-    if (examAvg != null && examAvg < CONFIG.passRatio) needs.push({ text: `طلع المعدل ديال آخر الامتحانات لـ${pct(CONFIG.passRatio)}% (دابا ${pct(examAvg)}%).`, act: 'custom', btn: 'امتحان مخصص' });
-    else if (exams.length >= 3 && passedLast3 < 2) needs.push({ text: 'نجح فـ2 من آخر 3 امتحانات على الأقل.', act: 'tests', btn: 'امتحان' });
-    weak.slice(0, 3).forEach((t) => needs.push({ text: `حسن «${t.title}» (${pct(t.mastery)}% دابا، الهدف ${pct(CONFIG.weakBelow)}%).`, act: 'practice', id: t.id, btn: 'تدرب' }));
-    if (seen < target) needs.push({ text: `جرب ${target - seen} سؤال/علامة آخرين على الأقل (جربتي ${seen} من ${ALL_UIDS.length}).`, act: 'tests', btn: 'سلسلة' });
-    if (read < LESSONS.length) needs.push({ text: `قرا ${LESSONS.length - read} دروس باقيين.`, act: 'lessons', btn: 'الدروس' });
+    if (exams.length < 3) needs.push({ text: `${_t('دوز {0} بالوقت (وضع "امتحان").', 3 - exams.length === 1 ? _t('امتحان واحد كامل') : `${_t('{0} امتحانات كاملين', 3 - exams.length)}`)}`, act: 'tests', btn: _t('امتحان') });
+    if (examAvg != null && examAvg < CONFIG.passRatio) needs.push({ text: `${_t('طلع المعدل ديال آخر الامتحانات لـ{0}% (دابا {1}%).', pct(CONFIG.passRatio), pct(examAvg))}`, act: 'custom', btn: _t('امتحان مخصص') });
+    else if (exams.length >= 3 && passedLast3 < 2) needs.push({ text: _t('نجح فـ2 من آخر 3 امتحانات على الأقل.'), act: 'tests', btn: _t('امتحان') });
+    weak.slice(0, 3).forEach((t) => needs.push({ text: `${_t('حسن «{0}» ({1}% دابا، الهدف {2}%).', t.title, pct(t.mastery), pct(CONFIG.weakBelow))}`, act: 'practice', id: t.id, btn: _t('تدرب') }));
+    if (seen < target) needs.push({ text: `${_t('جرب {0} سؤال/علامة آخرين على الأقل (جربتي {1} من {2}).', target - seen, seen, ALL_UIDS.length)}`, act: 'tests', btn: _t('سلسلة') });
+    if (read < LESSONS.length) needs.push({ text: `${_t('قرا {0} دروس باقيين.', LESSONS.length - read)}`, act: 'lessons', btn: _t('الدروس') });
 
     return { key, value, ...STATUS[key], needs, exams, examAvg, knowledge, accuracy, seen, stats, weak, read };
   }
@@ -324,7 +326,7 @@
     stopTimer();
     if (goingHome) { goingHome = false; stack = []; state = activeProfile() ? { screen: 'home' } : { screen: 'profile-form', first: true, draft: { avatar: 'car' } }; render(); return; }
     if (!stack.length) { render(); return; }
-    if (state.screen === 'quiz' && !state.leaving && !confirm('بغيتي تخرج من الامتحان؟')) {
+    if (state.screen === 'quiz' && !state.leaving && !confirm(_t('بغيتي تخرج من الامتحان؟'))) {
       history.pushState({ d: stack.length }, '');
       render();
       return;
@@ -356,7 +358,7 @@
   function startCategory(id, mode, replace = false) {
     const t = getTopic(id);
     const qs = shuffle(QBANK.filter((q) => q.topic === id)).slice(0, CONFIG.examSize);
-    launchQuiz(qs, mode, { type: 'category', id }, `سلسلة: ${t.title}`, replace);
+    launchQuiz(qs, mode, { type: 'category', id }, `${_t('سلسلة: {0}', t.title)}`, replace);
   }
 
   // Custom exam: wrong answers first, then weak topics, then never-tried questions.
@@ -383,7 +385,7 @@
     if (t.kind === 'sign') { startSignsQuiz(SIGNS.signs.filter((s) => 'sign:' + s.group === id), replace); return; }
     let qs = shuffle(QBANK.filter((q) => q.topic === id)).slice(0, 20);
     if (id === 'signs') qs = qs.concat(shuffle(SIGNS.signs).slice(0, 5).map(signQuestion));
-    launchQuiz(qs, 'train', { type: 'topic', id }, `تدريب: ${t.title}`, replace);
+    launchQuiz(qs, 'train', { type: 'topic', id }, `${_t('تدريب: {0}', t.title)}`, replace);
   }
 
   function mistakeQuestions() {
@@ -482,7 +484,7 @@
     if (state.index < state.items.length - 1) { state.index++; state.picked = null; render(); return; }
     const score = state.results.filter((r) => r.ok).length;
     if (state.full) P.set('signs.best', Math.max(P.get('signs.best', 0) ?? 0, score));
-    addHistory({ kind: 'signs', mode: 'quiz', title: 'امتحان العلامات', score, total: state.items.length });
+    addHistory({ kind: 'signs', mode: 'quiz', title: _t('امتحان العلامات'), score, total: state.items.length });
     go({ ...state, screen: 'signs-result', score, total: state.items.length }, true);
   }
 
@@ -509,6 +511,8 @@
     category: viewCategory,
     infractions: viewInfractions,
     'inf-sec': viewInfSection,
+    drive: viewDrive,
+    'drive-play': viewDrivePlay,
     lights: viewLights,
     light: viewLight,
     'lights-sim': viewLightsSim,
@@ -517,10 +521,13 @@
 
   function render() {
     stopTimer();
+    closeSignPop(true);
+    unmountDrive();
     if (!activeProfile() && state.screen !== 'profile-form') state = { screen: 'profile-form', first: true, draft: { avatar: 'car' } };
     app.innerHTML = (VIEWS[state.screen] || viewHome)();
     if (state.screen === 'quiz' && state.mode === 'exam' && !state.revealed) startTimer();
     window.scrollTo(0, 0);
+    if (state.screen === 'drive-play') mountDrive();
     if (state.screen === 'lights-sim') document.querySelector('.lg-chip.on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
@@ -539,12 +546,12 @@
   function masteryRow(t) {
     const m = t.mastery;
     const lvl = m == null ? 'none' : m < 0.5 ? 'weak' : m < CONFIG.weakBelow ? 'mid' : m < 0.9 ? 'good' : 'top';
-    const word = { none: 'ما جربتيش', weak: 'ضعيف', mid: 'متوسط', good: 'مزيان', top: 'ممتاز' }[lvl];
+    const word = { none: _t('ما جربتيش'), weak: _t('ضعيف'), mid: _t('متوسط'), good: _t('مزيان'), top: _t('ممتاز') }[lvl];
     return `
       <button class="mastery" data-act="practice" data-id="${esc(t.id)}">
         <span class="m-head"><b>${esc(t.title)}</b><span class="m-val lvl-${lvl}">${m == null ? '—' : pct(m) + '%'} · ${word}</span></span>
         <span class="m-track"><i class="lvl-${lvl}" style="width:${m == null ? 0 : Math.max(3, pct(m))}%"></i><em style="inset-inline-start:${pct(CONFIG.weakBelow)}%"></em></span>
-        <small>جربتي ${t.seen}/${t.total} · ضغط باش تتدرب</small>
+        <small>${_t('جربتي {0}/{1} · ضغط باش تتدرب', t.seen, t.total)}</small>
       </button>`;
   }
 
@@ -558,46 +565,48 @@
     const signsBest = P.get('signs.best', null);
     const tip = r.needs[0]?.text || r.text;
 
+    // Home cards: icon beside the title (flex row follows the page direction: icon on the right in Arabic, left in French)
     const tiles = [
-      { act: 'tests', ic: 'tests', c: '#2448b8', title: 'الامتحانات', sub: 'Séries / Tests', meta: `${SERIES.length} سلسلة · ${nQuestions} سؤال · ${EXAM_TOPICS.length} أنواع`, primary: true },
-      { act: 'custom', ic: 'target', c: '#d6336c', title: 'امتحان مخصص', sub: 'Examen personnalisé', meta: r.weak.length ? `${r.weak.length} نقاط ضعف` : 'على حساب المستوى ديالك' },
-      { act: 'lessons', ic: 'book', c: '#0b9a55', title: 'الدروس', sub: 'Cours', meta: `${r.read}/${LESSONS.length} درس مقروء` },
-      { act: 'signs', ic: 'sign', c: '#e8590c', title: 'علامات المرور', sub: 'Les plaques', meta: `${SIGNS.signs.length} علامة` },
-      ...(LIGHTS ? [{ act: 'lights', ic: 'bulb', c: '#f08c00', title: 'الأضواء', sub: 'Les feux', meta: `${LIGHTS.lights.length} أنواع · ${LIGHTS.situations.length} حالة` }] : []),
-      ...(INFR ? [{ act: 'infractions', ic: 'gavel', c: '#dc2b2b', title: 'المخالفات', sub: 'Infractions', meta: 'الغرامات، النقط والعقوبات' }] : []),
-      { act: 'signs-quiz', ic: 'bolt', c: '#7048e8', title: 'امتحان العلامات', sub: 'Quiz plaques', meta: signsBest != null ? `أحسن نتيجة ${signsBest}/${CONFIG.signsQuizLength}` : `${CONFIG.signsQuizLength} أسئلة سريعة` },
-      { act: 'mistakes', ic: 'redo', c: '#c2255c', title: 'أخطائي', sub: 'Mes erreurs', meta: mistakes ? `${mistakes} للمراجعة` : 'ما كاين حتى غلط' },
-      { act: 'profile', ic: 'user', c: '#1c7ed6', title: 'الملف ديالي', sub: 'Mon profil', meta: `${xp} نقطة · المستوى ${level(xp).n}` },
+      { act: 'tests', ic: 'tests', c: '#2448b8', title: _t('الامتحانات'), badges: [`${_t('{0} سلسلة', SERIES.length)}`, `${_t('{0} سؤال', nQuestions)}`], primary: true },
+      { act: 'custom', ic: 'target', c: '#d6336c', title: _t('امتحان مخصص'), badges: [r.weak.length ? `${_t('{0} نقاط ضعف', r.weak.length)}` : _t('حسب مستواك')] },
+      { act: 'lessons', ic: 'book', c: '#0b9a55', title: _t('الدروس'), badges: [`${_t('{0}/{1} مقروء', r.read, LESSONS.length)}`] },
+      { act: 'signs', ic: 'sign', c: '#e8590c', title: _t('علامات المرور'), badges: [`${_t('{0} علامة', SIGNS.signs.length)}`] },
+      ...(LIGHTS ? [{ act: 'lights', ic: 'bulb', c: '#f08c00', title: _t('الأضواء'), badges: [`${_t('{0} أنواع', LIGHTS.lights.length)}`] }] : []),
+      ...(INFR ? [{ act: 'infractions', ic: 'gavel', c: '#dc2b2b', title: _t('المخالفات'), badges: [_t('8 أقسام')] }] : []),
+      { act: 'drive', ic: 'wheel', c: '#0ca678', title: _t('السوقان'), badges: ['3D', `${_t('{0} مناورات', DRIVE_LEVELS.length)}`] },
+      { act: 'signs-quiz', ic: 'bolt', c: '#7048e8', title: _t('امتحان العلامات'), badges: [signsBest != null ? `${_t('أحسن {0}/{1}', signsBest, CONFIG.signsQuizLength)}` : `${_t('{0} أسئلة', CONFIG.signsQuizLength)}`] },
+      { act: 'mistakes', ic: 'redo', c: '#c2255c', title: _t('أخطائي'), badges: [mistakes ? `${_t('{0} للمراجعة', mistakes)}` : _t('صفر غلط')] },
+      { act: 'profile', ic: 'user', c: '#1c7ed6', title: _t('الملف ديالي'), badges: [`${_t('المستوى {0}', level(xp).n)}`] },
     ].map((t) => `
       <button class="tile${t.primary ? ' primary' : ''}" style="--c:${t.c}" data-act="${t.act}">
-        <span class="tile-icon">${icon(t.ic, 26)}</span>
-        <span class="tile-text"><b>${t.title}</b>${fr(t.sub)}<span class="meta">${t.meta}</span></span>
+        <span class="tile-icon">${icon(t.ic, t.primary ? 26 : 22)}</span>
+        <span class="tile-text"><b>${t.title}</b><span class="tile-badges">${t.badges.map((x) => `<span class="badge">${x}</span>`).join('')}</span></span>
         ${t.primary ? `<span class="tile-go">${icon('fwd')}</span>` : ''}
       </button>`).join('');
 
     return `
       <header class="home-head">
         <div class="brand-row">
-          <button class="me" data-act="profile" aria-label="الملف ديالي">
+          <button class="me" data-act="profile" aria-label="${_t('الملف ديالي')}">
             ${avatarEl(me.avatar, 'md')}
-            <span><b>مرحبا، ${esc(me.name)} 👋</b><small>⭐ ${xp} نقطة · المستوى ${level(xp).n}</small></span>
+            <span><b>${_t('مرحبا، {0} 👋', esc(me.name))}</b><small>${_t('⭐ {0} نقطة · المستوى {1}', xp, level(xp).n)}</small></span>
           </button>
           <span class="grow"></span>
-          <button class="icon-btn" data-act="profiles" aria-label="بدل الملف" title="بدل الملف">${icon('users')}</button>
-          <button class="icon-btn" data-act="settings" aria-label="الإعدادات" title="الإعدادات">${icon('sliders')}</button>
+          <button class="icon-btn" data-act="profiles" aria-label="${_t('بدل الملف')}" title="${_t('بدل الملف')}">${icon('users')}</button>
+          <button class="icon-btn" data-act="settings" aria-label="${_t('الإعدادات')}" title="${_t('الإعدادات')}">${icon('sliders')}</button>
         </div>
       </header>
       <section class="content home-body">
         <button class="card ready-card s-${r.key}" data-act="profile">
           ${ring(r.value, { size: 'sm' })}
           <span class="grow">
-            <span class="ready-top"><b>الجاهزية للامتحان</b>${statusPill(r)}</span>
+            <span class="ready-top">${_t('<b>الجاهزية للامتحان</b>{0}', statusPill(r))}</span>
             <small>${esc(tip)}</small>
           </span>
           <span class="chev">${icon('fwd', 20)}</span>
         </button>
-        <h2 class="section-title">ختار القسم</h2>
-        <nav class="tiles" aria-label="الأقسام">${tiles}</nav>
+        <h2 class="section-title">${_t('ختار القسم')}</h2>
+        <nav class="tiles" aria-label="${_t('الأقسام')}">${tiles}</nav>
       </section>`;
   }
 
@@ -606,27 +615,28 @@
     const d = state.draft;
     const a = getAvatar(d.avatar);
     return `
-      ${state.first ? '' : topbar(d.id ? 'تعديل الملف' : 'ملف جديد')}
+      ${state.first ? '' : topbar(d.id ? _t('تعديل الملف') : _t('ملف جديد'))}
       <section class="content profile-form ${state.first ? 'first' : ''}">
         ${state.first ? `
           <div class="welcome">
             <span class="logo">${getSign('yield')?.svg || ''}</span>
-            <h1>مرحبا بيك فـ Permis B</h1>
-            <p>صاوب الملف ديالك باش نتبعو النتائج ديالك، نعرفو نقاط الضعف، ونقولو ليك إمتى توجد للامتحان.</p>
+            <h1>${_t('مرحبا بيك فـ Permis B')}</h1>
+            <p>${_t('صاوب الملف ديالك باش نتبعو النتائج ديالك، نعرفو نقاط الضعف، ونقولو ليك إمتى توجد للامتحان.')}</p>
+            ${langSeg()}
           </div>` : ''}
         <div class="card form-card">
           <div class="avatar-preview" id="avPreview" style="--c:${a.c}">${a.e}</div>
           <label class="field">
-            <span>سميتك</span>
-            <input id="pName" type="text" maxlength="20" autocomplete="off" placeholder="مثلا: ياسين" value="${esc(d.name || '')}">
-            <em class="field-error" id="pErr" hidden>كتب السمية ديالك</em>
+            <span>${_t('سميتك')}</span>
+            <input id="pName" type="text" maxlength="20" autocomplete="off" placeholder="${_t('مثلا: ياسين')}" value="${esc(d.name || '')}">
+            <em class="field-error" id="pErr" hidden>${_t('كتب السمية ديالك')}</em>
           </label>
-          <div class="field"><span>ختار أيقونة</span>
-            <div class="avatar-grid" role="radiogroup" aria-label="الأيقونة">
+          <div class="field"><span>${_t('ختار أيقونة')}</span>
+            <div class="avatar-grid" role="radiogroup" aria-label="${_t('الأيقونة')}">
               ${AVATARS.map((x) => `<button class="avatar-opt" role="radio" style="--c:${x.c}" data-act="pick-avatar" data-id="${x.id}" aria-checked="${x.id === d.avatar}">${x.e}</button>`).join('')}
             </div>
           </div>
-          <button class="btn btn-primary btn-block" data-act="save-profile">${d.id ? 'حفظ التعديلات' : 'صاوب الملف وبدا'}</button>
+          <button class="btn btn-primary btn-block" data-act="save-profile">${d.id ? _t('حفظ التعديلات') : _t('صاوب الملف وبدا')}</button>
         </div>
       </section>`;
   }
@@ -649,16 +659,16 @@
       return `
       <button class="list-item profile-item ${p.id === active ? 'is-active' : ''}" data-act="switch-profile" data-id="${esc(p.id)}">
         ${avatarEl(p.avatar, 'md')}
-        <span class="grow"><b>${esc(p.name)}</b><small>⭐ ${xp} نقطة · المستوى ${level(xp).n}</small></span>
-        ${p.id === active ? `<span class="pill s-ready">${icon('check', 14)} مفعل</span>` : `<span class="chev">${icon('fwd', 20)}</span>`}
+        <span class="grow"><b>${esc(p.name)}</b><small>${_t('⭐ {0} نقطة · المستوى {1}', xp, level(xp).n)}</small></span>
+        ${p.id === active ? `<span class="pill s-ready">${_t('{0} مفعل', icon('check', 14))}</span>` : `<span class="chev">${icon('fwd', 20)}</span>`}
       </button>`;
     }).join('');
     return `
-      ${topbar('الملفات')}
+      ${topbar(_t('الملفات'))}
       <section class="content">
-        <p class="lead muted">كل ملف هو شخص بوحدو: النتائج، الأخطاء والتقدم ديالو منفصلين.</p>
+        <p class="lead muted">${_t('كل ملف هو شخص بوحدو: النتائج، الأخطاء والتقدم ديالو منفصلين.')}</p>
         <div class="list">${list}</div>
-        <button class="btn btn-ghost btn-block dashed" data-act="new-profile">${icon('plus', 18)} زيد ملف جديد</button>
+        <button class="btn btn-ghost btn-block dashed" data-act="new-profile">${_t('{0} زيد ملف جديد', icon('plus', 18))}</button>
       </section>`;
   }
 
@@ -677,28 +687,28 @@
     const a = getAvatar(me.avatar);
 
     const chart = recent.length ? `
-      <div class="hist" role="list" aria-label="نتائج آخر الامتحانات">
-        <span class="hist-line" style="bottom:${pct(CONFIG.passRatio)}%"><i>${pct(CONFIG.passRatio)}% باش تنجح</i></span>
+      <div class="hist" role="list" aria-label="${_t('نتائج آخر الامتحانات')}">
+        <span class="hist-line" style="bottom:${pct(CONFIG.passRatio)}%"><i>${_t('{0}% باش تنجح', pct(CONFIG.passRatio))}</i></span>
         ${recent.map((h, i) => {
           const v = pct(h.score / h.total);
           const ok = v >= pct(CONFIG.passRatio);
           const label = i === recent.length - 1 ? `<span class="hval">${v}%</span>` : ''; // label only the latest bar
-          return `<button class="hbar ${ok ? 'ok' : 'bad'}" role="listitem" style="--h:${Math.max(4, v)}%" data-tip="${fmtDate(h.at)} · ${h.score}/${h.total} (${v}%)" aria-label="${fmtDate(h.at)}: ${h.score} من ${h.total}">${label}<i></i></button>`;
+          return `<button class="hbar ${ok ? 'ok' : 'bad'}" role="listitem" style="--h:${Math.max(4, v)}%" data-tip="${fmtDate(h.at)} · ${h.score}/${h.total} (${v}%)" aria-label="${_t('{0}: {1} من {2}', fmtDate(h.at), h.score, h.total)}">${label}<i></i></button>`;
         }).join('')}
       </div>
-      <p class="muted small chart-note">آخر ${recent.length} امتحانات بالوقت · ضغط على عمود باش تشوف التفاصيل.</p>` : `
-      <div class="empty-mini">ما دوزتي حتى امتحان بالوقت. <button class="link" data-act="tests">دوز أول امتحان ←</button></div>`;
+      <p class="muted small chart-note">${_t('آخر {0} امتحانات بالوقت · ضغط على عمود باش تشوف التفاصيل.', recent.length)}</p>` : `
+      <div class="empty-mini">${_t('ما دوزتي حتى امتحان بالوقت.')} <button class="link" data-act="tests">${_t('دوز أول امتحان ←')}</button></div>`;
 
     return `
-      ${topbar('الملف ديالي', { extra: `<button class="icon-btn" data-act="edit-profile" aria-label="تعديل الملف">${icon('edit')}</button>` })}
+      ${topbar(_t('الملف ديالي'), { extra: `<button class="icon-btn" data-act="edit-profile" aria-label="${_t('تعديل الملف')}">${icon('edit')}</button>` })}
       <section class="content">
         <div class="card profile-hero" style="--c:${a.c}">
           ${avatarEl(me.avatar, 'lg')}
           <div class="grow">
             <h2>${esc(me.name)}</h2>
-            <div class="xp-row"><span>⭐ ${xp} نقطة</span><span>المستوى ${lv.n}</span></div>
+            <div class="xp-row"><span>${_t('⭐ {0} نقطة', xp)}</span><span>${_t('المستوى {0}', lv.n)}</span></div>
             <div class="xp-track" role="progressbar" aria-valuenow="${pct(lv.progress)}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct(lv.progress)}%"></i></div>
-            <small class="muted">${CONFIG.xpPerLevel - (xp % CONFIG.xpPerLevel)} نقطة للمستوى ${lv.n + 1}</small>
+            <small class="muted">${_t('{0} نقطة للمستوى {1}', CONFIG.xpPerLevel - (xp % CONFIG.xpPerLevel), lv.n + 1)}</small>
           </div>
         </div>
 
@@ -706,48 +716,48 @@
           <div class="readiness-top">
             ${ring(r.value, { size: 'lg' })}
             <div class="grow">
-              <small class="muted">واش واجد للامتحان؟</small>
+              <small class="muted">${_t('واش واجد للامتحان؟')}</small>
               <div>${statusPill(r)}</div>
               <p>${esc(r.text)}</p>
             </div>
           </div>
           ${r.needs.length ? `
-          <h3>${r.key === 'ready' ? 'باش تزيد تحسن' : 'شنو خاصك باش تنجح'}</h3>
+          <h3>${r.key === 'ready' ? _t('باش تزيد تحسن') : _t('شنو خاصك باش تنجح')}</h3>
           <ul class="needs">
             ${r.needs.map((n) => `<li><span class="dot"></span><span class="grow">${esc(n.text)}</span>${n.act ? `<button class="btn btn-ghost btn-sm" data-act="${n.act}" ${n.id ? `data-id="${esc(n.id)}"` : ''}>${n.btn}</button>` : ''}</li>`).join('')}
           </ul>` : ''}
         </div>
 
         <div class="kpis">
-          <div class="kpi"><b>${r.exams.length}</b><span>امتحانات بالوقت</span></div>
-          <div class="kpi"><b>${passed}</b><span>نجحتي فيهم</span></div>
-          <div class="kpi"><b>${r.examAvg == null ? '—' : pct(r.examAvg) + '%'}</b><span>معدل آخر 5</span></div>
-          <div class="kpi"><b>${answered ? pct(correct / answered) + '%' : '—'}</b><span>دقة الأجوبة</span></div>
-          <div class="kpi"><b>${r.seen}<small>/${ALL_UIDS.length}</small></b><span>أسئلة جربتيها</span></div>
-          <div class="kpi"><b>${icon('fire', 16)} ${streak()}</b><span>أيام متتالية</span></div>
+          <div class="kpi"><b>${r.exams.length}</b><span>${_t('امتحانات بالوقت')}</span></div>
+          <div class="kpi"><b>${passed}</b><span>${_t('نجحتي فيهم')}</span></div>
+          <div class="kpi"><b>${r.examAvg == null ? '—' : pct(r.examAvg) + '%'}</b><span>${_t('معدل آخر 5')}</span></div>
+          <div class="kpi"><b>${answered ? pct(correct / answered) + '%' : '—'}</b><span>${_t('دقة الأجوبة')}</span></div>
+          <div class="kpi"><b>${r.seen}<small>/${ALL_UIDS.length}</small></b><span>${_t('أسئلة جربتيها')}</span></div>
+          <div class="kpi"><b>${icon('fire', 16)} ${streak()}</b><span>${_t('أيام متتالية')}</span></div>
         </div>
 
-        <h2 class="section-title">تطور النتائج</h2>
+        <h2 class="section-title">${_t('تطور النتائج')}</h2>
         <div class="card">${chart}</div>
 
-        <h2 class="section-title">نقاط الضعف</h2>
+        <h2 class="section-title">${_t('نقاط الضعف')}</h2>
         <div class="card weak-card">
           ${r.weak.length ? `
             <div class="chips">${r.weak.slice(0, 5).map((t) => `<button class="chip" data-act="practice" data-id="${esc(t.id)}">${esc(t.title)} <b>${pct(t.mastery)}%</b></button>`).join('')}</div>
-            <p class="muted small">هادو المواضيع اللي فيهم أقل من ${pct(CONFIG.weakBelow)}% ديال الأجوبة الصحيحة.</p>`
-          : `<p class="muted small">${r.seen ? 'ما عندك حتى نقطة ضعف واضحة دابا. كمل هكا! 💪' : 'جاوب على شي أسئلة باش نعرفو نقاط الضعف ديالك.'}</p>`}
-          <button class="btn btn-primary btn-block" data-act="custom">${icon('target', 18)} امتحان مخصص لنقاط الضعف</button>
+            <p class="muted small">${_t('هادو المواضيع اللي فيهم أقل من {0}% ديال الأجوبة الصحيحة.', pct(CONFIG.weakBelow))}</p>`
+          : `<p class="muted small">${r.seen ? _t('ما عندك حتى نقطة ضعف واضحة دابا. كمل هكا! 💪') : _t('جاوب على شي أسئلة باش نعرفو نقاط الضعف ديالك.')}</p>`}
+          <button class="btn btn-primary btn-block" data-act="custom">${_t('{0} امتحان مخصص لنقاط الضعف', icon('target', 18))}</button>
         </div>
 
-        <h2 class="section-title">مواضيع الامتحان</h2>
+        <h2 class="section-title">${_t('مواضيع الامتحان')}</h2>
         <div class="card mastery-list">${examStats.map(masteryRow).join('')}</div>
 
-        <h2 class="section-title">علامات المرور</h2>
+        <h2 class="section-title">${_t('علامات المرور')}</h2>
         <div class="card mastery-list">${signStats.map(masteryRow).join('')}</div>
 
         <div class="actions">
-          <button class="btn btn-ghost" data-act="profiles">${icon('users', 18)} بدل الملف</button>
-          <button class="btn btn-ghost text-bad" data-act="delete-profile">${icon('trash', 18)} مسح الملف</button>
+          <button class="btn btn-ghost" data-act="profiles">${_t('{0} بدل الملف', icon('users', 18))}</button>
+          <button class="btn btn-ghost text-bad" data-act="delete-profile">${_t('{0} مسح الملف', icon('trash', 18))}</button>
         </div>
       </section>`;
   }
@@ -760,24 +770,24 @@
     const fresh = picks.filter((p) => p.fresh).length;
     const signs = picks.filter((p) => p.uid.startsWith('s:')).length;
     return `
-      ${topbar('امتحان مخصص')}
+      ${topbar(_t('امتحان مخصص'))}
       <section class="content">
         <div class="card custom-hero">
           <span class="tile-icon" style="--c:#d6336c">${icon('target', 28)}</span>
-          <h2>مركز على نقاط الضعف ديالك</h2>
-          <p class="muted">${picks.length} سؤال مختارين على حساب الأجوبة ديالك: اللي غلطتي فيهم اللول، من بعد المواضيع الضعيفة، والأسئلة اللي مازال ما شفتيهمش.</p>
+          <h2>${_t('مركز على نقاط الضعف ديالك')}</h2>
+          <p class="muted">${_t('{0} سؤال مختارين على حساب الأجوبة ديالك: اللي غلطتي فيهم اللول، من بعد المواضيع الضعيفة، والأسئلة اللي مازال ما شفتيهمش.', picks.length)}</p>
           <div class="kpis three">
-            <div class="kpi"><b>${wrong}</b><span>غلطتي فيهم</span></div>
-            <div class="kpi"><b>${fresh}</b><span>جداد عليك</span></div>
-            <div class="kpi"><b>${signs}</b><span>علامات</span></div>
+            <div class="kpi"><b>${wrong}</b><span>${_t('غلطتي فيهم')}</span></div>
+            <div class="kpi"><b>${fresh}</b><span>${_t('جداد عليك')}</span></div>
+            <div class="kpi"><b>${signs}</b><span>${_t('علامات')}</span></div>
           </div>
           ${r.weak.length ? `<div class="chips">${r.weak.slice(0, 4).map((t) => `<span class="chip static">${esc(t.title)} <b>${pct(t.mastery)}%</b></span>`).join('')}</div>` : ''}
         </div>
         <div class="modes">
-          <button class="btn btn-primary mode-btn" data-act="start-custom" data-mode="exam">امتحان<small>${CONFIG.secondsPerQuestion} ثانية لكل سؤال</small></button>
-          <button class="btn btn-ghost mode-btn" data-act="start-custom" data-mode="train">تدريب<small>التصحيح والشرح مباشرة</small></button>
+          <button class="btn btn-primary mode-btn" data-act="start-custom" data-mode="exam">${_t('امتحان')}<small>${_t('{0} ثانية لكل سؤال', CONFIG.secondsPerQuestion)}</small></button>
+          <button class="btn btn-ghost mode-btn" data-act="start-custom" data-mode="train">${_t('تدريب')}<small>${_t('التصحيح والشرح مباشرة')}</small></button>
         </div>
-        <p class="muted small center">الامتحان بالوقت كيتحسب فالجاهزية ديالك للامتحان.</p>
+        <p class="muted small center">${_t('الامتحان بالوقت كيتحسب فالجاهزية ديالك للامتحان.')}</p>
       </section>`;
   }
 
@@ -795,11 +805,11 @@
         <span class="num">${i + 1}</span>
         <div class="grow">
           <b>${esc(s.title)}</b>
-          <small>${n} سؤال${s.videos?.length ? ` · ${esc(videoLabel(s.videos))}` : ''}${ex.best != null ? ` · أحسن نتيجة <span class="lvl-text ${state === 'passed' ? 'good' : 'weak'}">${ex.best}/${n}</span>` : ''}${ex.attempts + tr.attempts ? ` · ${ex.attempts + tr.attempts} محاولات` : ''}</small>
+          <small>${_t('{0} سؤال{1}{2}{3}', n, s.videos?.length ? ` · ${esc(videoLabel(s.videos))}` : '', ex.best != null ? ` ${_t('· أحسن نتيجة')} <span class="lvl-text ${state === 'passed' ? 'good' : 'weak'}">${ex.best}/${n}</span>` : '', ex.attempts + tr.attempts ? ` ${_t('· {0} محاولات', ex.attempts + tr.attempts)}` : '')}</small>
         </div>
         <div class="row-btns">
-          <button class="btn btn-primary btn-sm" data-act="start" data-series="${esc(s.id)}" data-mode="exam">امتحان</button>
-          <button class="btn btn-ghost btn-sm" data-act="start" data-series="${esc(s.id)}" data-mode="train">تدريب</button>
+          <button class="btn btn-primary btn-sm" data-act="start" data-series="${esc(s.id)}" data-mode="exam">${_t('امتحان')}</button>
+          <button class="btn btn-ghost btn-sm" data-act="start" data-series="${esc(s.id)}" data-mode="train">${_t('تدريب')}</button>
         </div>
       </article>`;
     }).join('');
@@ -814,30 +824,30 @@
       <button class="cat-card" data-act="category" data-id="${esc(c.id)}">
         <b>${esc(c.title)}</b>
         ${fr(c.fr)}
-        <span class="cat-meta"><span>${total} سؤال</span><span class="m-val lvl-${lvl}">${m == null ? 'جديد' : pct(m) + '%'}</span></span>
+        <span class="cat-meta"><span>${_t('{0} سؤال', total)}</span><span class="m-val lvl-${lvl}">${m == null ? _t('جديد') : pct(m) + '%'}</span></span>
         <span class="m-track"><i class="lvl-${lvl}" style="width:${m == null ? 0 : Math.max(3, pct(m))}%"></i></span>
       </button>`;
     }).join('');
 
     return `
-      ${topbar('الامتحانات')}
+      ${topbar(_t('الامتحانات'))}
       <section class="content">
-        <div class="callout info"><b>بحال الامتحان الحقيقي:</b> ${CONFIG.examSize} سؤال فكل سلسلة، وخاصك ${need} جواب صحيح على الأقل باش تنجح.</div>
+        <div class="callout info">${_t('<b>بحال الامتحان الحقيقي:</b> {0} سؤال فكل سلسلة، وخاصك {1} جواب صحيح على الأقل باش تنجح.', CONFIG.examSize, need)}</div>
         <button class="banner pink" data-act="custom">
           <span class="tile-icon">${icon('target', 24)}</span>
-          <span class="grow"><b>امتحان مخصص ليك</b><small>أسئلة مختارة على حساب نقاط الضعف ديالك</small></span>
+          <span class="grow"><b>${_t('امتحان مخصص ليك')}</b><small>${_t('أسئلة مختارة على حساب نقاط الضعف ديالك')}</small></span>
           <span class="chev">${icon('fwd', 20)}</span>
         </button>
-        <h2 class="section-title">حسب نوع السؤال</h2>
+        <h2 class="section-title">${_t('حسب نوع السؤال')}</h2>
         <div class="cat-grid">${cats}</div>
-        <h2 class="section-title">السلاسل (${SERIES.length})</h2>
-        <div class="list">${rows || '<div class="card">ما كاين حتى سلسلة.</div>'}</div>
-        <h3 class="section-title">كيفاش خدام</h3>
+        <h2 class="section-title">${_t('السلاسل ({0})', SERIES.length)}</h2>
+        <div class="list">${rows || `<div class="card">${_t('ما كاين حتى سلسلة.')}</div>`}</div>
+        <h3 class="section-title">${_t('كيفاش خدام')}</h3>
         <ul class="card tips">
-          <li>ختار الجواب (أو الأجوبة) بالضغط على الرقم.</li>
-          <li><b>تصحيح</b> كيمسح الاختيار، و<b>موافق</b> كيأكد الجواب.</li>
-          <li>يمكن يكونو جوج أجوبة صحاح فنفس السؤال.</li>
-          <li>فالكلافيي: 1-4 للاختيار، Enter = موافق، Backspace = تصحيح.</li>
+          <li>${_t('ختار الجواب (أو الأجوبة) بالضغط على الرقم.')}</li>
+          <li>${_t('<b>تصحيح</b> كيمسح الاختيار، و<b>موافق</b> كيأكد الجواب.')}</li>
+          <li>${_t('يمكن يكونو جوج أجوبة صحاح فنفس السؤال.')}</li>
+          <li>${_t('فالكلافيي: 1-4 للاختيار، Enter = موافق، Backspace = تصحيح.')}</li>
         </ul>
       </section>`;
   }
@@ -855,17 +865,17 @@
           <h2>${esc(t.title)}</h2>
           ${fr(t.fr)}
           <div class="kpis three">
-            <div class="kpi"><b>${qs.length}</b><span>سؤال فهاد النوع</span></div>
-            <div class="kpi"><b>${st?.seen || 0}</b><span>جربتيهم</span></div>
-            <div class="kpi"><b>${st?.mastery == null ? '—' : pct(st.mastery) + '%'}</b><span>المستوى</span></div>
+            <div class="kpi"><b>${qs.length}</b><span>${_t('سؤال فهاد النوع')}</span></div>
+            <div class="kpi"><b>${st?.seen || 0}</b><span>${_t('جربتيهم')}</span></div>
+            <div class="kpi"><b>${st?.mastery == null ? '—' : pct(st.mastery) + '%'}</b><span>${_t('المستوى')}</span></div>
           </div>
-          <p class="muted">${qs.length > CONFIG.examSize ? `كل مرة كناخدو ${CONFIG.examSize} سؤال عشوائي من هاد النوع.` : 'السلسلة فيها جميع الأسئلة ديال هاد النوع.'}${wrong ? ` غلطتي ف${wrong} منهم آخر مرة.` : ''}</p>
+          <p class="muted">${qs.length > CONFIG.examSize ? `${_t('كل مرة كناخدو {0} سؤال عشوائي من هاد النوع.', CONFIG.examSize)}` : _t('السلسلة فيها جميع الأسئلة ديال هاد النوع.')}${wrong ? ` ${_t('غلطتي ف{0} منهم آخر مرة.', wrong)}` : ''}</p>
         </div>
         <div class="modes">
-          <button class="btn btn-primary mode-btn" data-act="start-category" data-id="${esc(t.id)}" data-mode="exam">امتحان<small>${CONFIG.secondsPerQuestion} ثانية لكل سؤال</small></button>
-          <button class="btn btn-ghost mode-btn" data-act="start-category" data-id="${esc(t.id)}" data-mode="train">تدريب<small>التصحيح والشرح مباشرة</small></button>
+          <button class="btn btn-primary mode-btn" data-act="start-category" data-id="${esc(t.id)}" data-mode="exam">${_t('امتحان')}<small>${_t('{0} ثانية لكل سؤال', CONFIG.secondsPerQuestion)}</small></button>
+          <button class="btn btn-ghost mode-btn" data-act="start-category" data-id="${esc(t.id)}" data-mode="train">${_t('تدريب')}<small>${_t('التصحيح والشرح مباشرة')}</small></button>
         </div>
-        ${t.lesson ? `<button class="btn btn-ghost btn-block" data-act="lesson" data-id="${esc(t.lesson)}">${icon('book', 18)} قرا الدرس ديال هاد النوع</button>` : ''}
+        ${t.lesson ? `<button class="btn btn-ghost btn-block" data-act="lesson" data-id="${esc(t.lesson)}">${_t('{0} قرا الدرس ديال هاد النوع', icon('book', 18))}</button>` : ''}
       </section>`;
   }
 
@@ -896,15 +906,15 @@
     if (!q.image) return '';
     return `
       <div class="q-media">
-        <img src="${esc(q.image)}" alt="صورة السؤال ${num}" ${zoom ? 'data-act="zoom"' : ''}>
+        <img src="${esc(q.image)}" alt="${_t('صورة السؤال {0}', num)}" ${zoom ? 'data-act="zoom"' : ''}>
         <span class="q-num">${num}</span>
-        ${zoom ? '<button class="zoom-hint" data-act="zoom">تكبير 🔍</button>' : ''}
+        ${zoom ? `<button class="zoom-hint" data-act="zoom">${_t('تكبير 🔍')}</button>` : ''}
       </div>
-      ${q.placeholder && q.photo ? `<p class="photo-brief"><b>📷 صورة مؤقتة:</b> ${esc(q.photo)}</p>` : ''}`;
+      ${q.placeholder && q.photo ? `<p class="photo-brief">${_t('<b>📷 صورة مؤقتة:</b> {0}', esc(q.photo))}</p>` : ''}`;
   }
 
   const videoBtn = (q) => {
-    return q.youtubeId ? `<a class="btn btn-ghost" href="${ytLink(q.youtubeId, q.answerTimeSec)}" target="_blank" rel="noopener">▶ الشرح فالفيديو (${esc(q.time)})</a>` : '';
+    return q.youtubeId ? `<a class="btn btn-ghost" href="${ytLink(q.youtubeId, q.answerTimeSec)}" target="_blank" rel="noopener">${_t('▶ الشرح فالفيديو ({0})', esc(q.time))}</a>` : '';
   };
 
   function viewQuiz() {
@@ -918,26 +928,26 @@
     }).join('');
 
     const timer = state.mode === 'exam' ? `
-      <div class="timer" id="timer" aria-label="الوقت المتبقي">
+      <div class="timer" id="timer" aria-label="${_t('الوقت المتبقي')}">
         <svg viewBox="0 0 50 50"><circle class="track" cx="25" cy="25" r="21"/><circle class="bar" cx="25" cy="25" r="21" stroke-dasharray="131.9" stroke-dashoffset="0"/></svg>
         <b>${state.timeLeft}</b>
       </div>` : '';
 
     const feedback = reveal ? `
       <div class="feedback ${res.ok ? 'ok' : 'bad'}">
-        <h3>${res.ok ? '✓ جواب صحيح' : '✗ جواب غالط'} — الجواب الصحيح: ${q.correct.join(' و ')}</h3>
+        <h3>${_t('{0} — الجواب الصحيح: {1}', res.ok ? _t('✓ جواب صحيح') : _t('✗ جواب غالط'), q.correct.join(_t(' و ')))}</h3>
         <p>${esc(q.explanation)}</p>
         <div class="row">
           ${videoBtn(q)}
-          <button class="btn btn-primary" data-act="next">${state.index < total - 1 ? 'السؤال التالي ←' : 'شوف النتيجة'}</button>
+          <button class="btn btn-primary" data-act="next">${state.index < total - 1 ? _t('السؤال التالي ←') : _t('شوف النتيجة')}</button>
         </div>
       </div>` : '';
 
     return `
       <header class="topbar quiz-top">
         <div class="quiz-top-row">
-          <button class="icon-btn" data-act="quit" aria-label="خروج">${icon('close')}</button>
-          <div class="q-counter">السؤال ${state.index + 1} / ${total}<br><small>${state.mode === 'exam' ? 'امتحان' : 'تدريب'} · ${esc(state.title)}</small></div>
+          <button class="icon-btn" data-act="quit" aria-label="${_t('خروج')}">${icon('close')}</button>
+          <div class="q-counter">${_t('السؤال {0} / {1}<br>', state.index + 1, total)}<small>${state.mode === 'exam' ? _t('امتحان') : _t('تدريب')} · ${esc(state.title)}</small></div>
           ${timer}
         </div>
         <div class="progress"><i style="width:${(state.index / total) * 100}%"></i></div>
@@ -951,8 +961,8 @@
       ${reveal ? '' : `
       <nav class="keypad">
         ${keys}
-        <button class="btn btn-bad" data-act="clear">تصحيح</button>
-        <button class="btn btn-ok" data-act="validate">موافق</button>
+        <button class="btn btn-bad" data-act="clear">${_t('تصحيح')}</button>
+        <button class="btn btn-ok" data-act="validate">${_t('موافق')}</button>
       </nav>`}`;
   }
 
@@ -985,7 +995,7 @@
       <div class="score-ring">
         <svg viewBox="0 0 160 160"><circle class="track" cx="80" cy="80" r="70"/>
           <circle class="bar" cx="80" cy="80" r="70" stroke="${pass ? 'var(--ok)' : 'var(--bad)'}" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - score / total)}"/></svg>
-        <div class="label"><div><b>${score}</b><span>من ${total}</span></div></div>
+        <div class="label"><div><b>${score}</b><span>${_t('من {0}', total)}</span></div></div>
       </div>`;
   }
 
@@ -995,31 +1005,31 @@
     const pass = score >= need;
     const cells = state.questions.map((q, i) => {
       const ok = state.answers[q.uid]?.ok;
-      return `<button class="cell ${ok ? 'ok' : 'bad'}" data-act="review" data-i="${i}" aria-label="السؤال ${i + 1}">${i + 1}</button>`;
+      return `<button class="cell ${ok ? 'ok' : 'bad'}" data-act="review" data-i="${i}" aria-label="${_t('السؤال {0}', i + 1)}">${i + 1}</button>`;
     }).join('');
     const wrong = state.questions.filter((q) => !state.answers[q.uid]?.ok);
     const r = readiness();
 
     return `
-      ${topbar('النتيجة', { act: 'home', iconName: 'home', label: 'الرئيسية' })}
+      ${topbar(_t('النتيجة'), { act: 'home', iconName: 'home', label: _t('الرئيسية') })}
       <section class="content">
         <div class="card">
           ${scoreRing(score, total, pass)}
-          <p class="verdict ${pass ? 'ok' : 'bad'}">${pass ? 'مبروك! ناجح 🎉' : 'ما نجحتيش هاد المرة'}</p>
-          <p class="muted" style="text-align:center;margin:4px 0 0">خاصك ${need} على الأقل باش تنجح · +${score * 10} نقطة</p>
+          <p class="verdict ${pass ? 'ok' : 'bad'}">${pass ? _t('مبروك! ناجح 🎉') : _t('ما نجحتيش هاد المرة')}</p>
+          <p class="muted" style="text-align:center;margin:4px 0 0">${_t('خاصك {0} على الأقل باش تنجح · +{1} نقطة', need, score * 10)}</p>
         </div>
         <button class="card ready-card s-${r.key}" data-act="profile">
           ${ring(r.value, { size: 'sm' })}
-          <span class="grow"><span class="ready-top"><b>الجاهزية ديالك دابا</b>${statusPill(r)}</span><small>شوف التحليل الكامل فالملف ديالك</small></span>
+          <span class="grow"><span class="ready-top">${_t('<b>الجاهزية ديالك دابا</b>{0}', statusPill(r))}</span><small>${_t('شوف التحليل الكامل فالملف ديالك')}</small></span>
           <span class="chev">${icon('fwd', 20)}</span>
         </button>
-        <h3 class="section-title">راجع الأجوبة (ضغط على رقم السؤال)</h3>
+        <h3 class="section-title">${_t('راجع الأجوبة (ضغط على رقم السؤال)')}</h3>
         <div class="grid-results">${cells}</div>
         <div class="actions">
-          <button class="btn btn-primary" data-act="restart">عاود</button>
-          <button class="btn btn-ghost" data-act="retry-wrong" ${wrong.length ? '' : 'disabled'}>عاود الغالطين (${wrong.length})</button>
+          <button class="btn btn-primary" data-act="restart">${_t('عاود')}</button>
+          <button class="btn btn-ghost" data-act="retry-wrong" ${wrong.length ? '' : 'disabled'}>${_t('عاود الغالطين ({0})', wrong.length)}</button>
         </div>
-        <button class="btn btn-ghost btn-block" data-act="home">الرجوع للرئيسية</button>
+        <button class="btn btn-ghost btn-block" data-act="home">${_t('الرجوع للرئيسية')}</button>
       </section>`;
   }
 
@@ -1029,19 +1039,19 @@
     const res = state.answers[q.uid] || { chosen: [], ok: false };
     const vb = videoBtn(q);
     return `
-      ${topbar(`مراجعة السؤال ${i + 1}`)}
+      ${topbar(`${_t('مراجعة السؤال {0}', i + 1)}`)}
       ${qMedia(q, i + 1)}
       <section class="content">
         <p class="q-text">${esc(q.question)}</p>
         <div class="answers">${answerList(q, res.chosen, true)}</div>
         <div class="feedback ${res.ok ? 'ok' : 'bad'}">
-          <h3>${res.ok ? '✓ جاوبتي صحيح' : res.timedOut && !res.chosen.length ? '⏱ سالا الوقت' : '✗ جاوبتي غالط'} — الصحيح: ${q.correct.join(' و ')}${res.chosen.length ? ` · نتا: ${res.chosen.join(' و ')}` : ''}</h3>
+          <h3>${_t('{0} — الصحيح: {1}{2}', res.ok ? _t('✓ جاوبتي صحيح') : res.timedOut && !res.chosen.length ? _t('⏱ سالا الوقت') : _t('✗ جاوبتي غالط'), q.correct.join(_t(' و ')), res.chosen.length ? ` ${_t('· نتا: {0}', res.chosen.join(_t(' و ')))}` : '')}</h3>
           <p>${esc(q.explanation)}</p>
           ${vb ? `<div class="row">${vb}</div>` : ''}
         </div>
         <div class="actions">
-          <button class="btn btn-ghost" data-act="review-step" data-i="${i - 1}" ${i === 0 ? 'disabled' : ''}>→ السابق</button>
-          <button class="btn btn-ghost" data-act="review-step" data-i="${i + 1}" ${i === state.questions.length - 1 ? 'disabled' : ''}>التالي ←</button>
+          <button class="btn btn-ghost" data-act="review-step" data-i="${i - 1}" ${i === 0 ? 'disabled' : ''}>${_t('→ السابق')}</button>
+          <button class="btn btn-ghost" data-act="review-step" data-i="${i + 1}" ${i === state.questions.length - 1 ? 'disabled' : ''}>${_t('التالي ←')}</button>
         </div>
       </section>`;
   }
@@ -1057,17 +1067,17 @@
       </button>`).join('');
     const n = read.filter((id) => getLesson(id)).length;
     return `
-      ${topbar('الدروس')}
+      ${topbar(_t('الدروس'))}
       <section class="content">
-        <p class="lead muted">دروس قصيرة على أهم القواعد ديال كود الطريق. ${n ? `قريتي ${n} من ${LESSONS.length}.` : ''}</p>
+        <p class="lead muted">${_t('دروس قصيرة على أهم القواعد ديال كود الطريق. {0}', n ? `${_t('قريتي {0} من {1}.', n, LESSONS.length)}` : '')}</p>
         ${INFR ? `<button class="banner inf-banner" data-act="infractions">
           <span class="tile-icon">${icon('gavel', 24)}</span>
-          <span class="grow"><b>المخالفات والعقوبات بالرسومات</b><small>الغرامات، النقط، الجنح والمحجز فصفحة وحدة</small></span>
+          <span class="grow"><b>${_t('المخالفات والعقوبات بالرسومات')}</b><small>${_t('الغرامات، النقط، الجنح والمحجز فصفحة وحدة')}</small></span>
           <span class="chev">${icon('fwd', 20)}</span>
         </button>` : ''}
         ${LIGHTS ? `<button class="banner inf-banner lg-banner" data-act="lights">
           <span class="tile-icon">${icon('bulb', 24)}</span>
-          <span class="grow"><b>الأضواء: الرموز والحالات</b><small>أشمن ضو تشعل فالليل، الضباب، الشتا، النفق…</small></span>
+          <span class="grow"><b>${_t('الأضواء: الرموز والحالات')}</b><small>${_t('أشمن ضو تشعل فالليل، الضباب، الشتا، النفق…')}</small></span>
           <span class="chev">${icon('fwd', 20)}</span>
         </button>` : ''}
         <div class="list">${items}</div>
@@ -1089,8 +1099,8 @@
         case 'h': return `<h3>${esc(b.text)}</h3>`;
         case 'p': return `<p>${esc(b.text)}</p>`;
         case 'list': return `<ul>${b.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-        case 'tip': return `<div class="callout tip"><b>نصيحة:</b> ${esc(b.text)}</div>`;
-        case 'warn': return `<div class="callout warn"><b>انتباه:</b> ${esc(b.text)}</div>`;
+        case 'tip': return `<div class="callout tip">${_t('<b>نصيحة:</b> {0}', esc(b.text))}</div>`;
+        case 'warn': return `<div class="callout warn">${_t('<b>انتباه:</b> {0}', esc(b.text))}</div>`;
         case 'signs': return signStrip(b.ids);
         default: return '';
       }
@@ -1105,12 +1115,12 @@
           <div><h2>${esc(l.title)}</h2>${fr(l.fr)}</div>
         </div>
         <article class="card lesson-body">${body}</article>
-        ${topic ? `<button class="btn btn-ghost btn-block" data-act="practice" data-id="${topic.id}">${icon('bolt', 18)} تدرب على «${esc(topic.title)}»</button>` : ''}
+        ${topic ? `<button class="btn btn-ghost btn-block" data-act="practice" data-id="${topic.id}">${_t('{0} تدرب على «{1}»', icon('bolt', 18), esc(topic.title))}</button>` : ''}
         <div class="actions">
-          <button class="btn btn-ghost" data-act="lesson-step" data-id="${prev ? esc(prev.id) : ''}" ${prev ? '' : 'disabled'}>→ السابق</button>
+          <button class="btn btn-ghost" data-act="lesson-step" data-id="${prev ? esc(prev.id) : ''}" ${prev ? '' : 'disabled'}>${_t('→ السابق')}</button>
           ${nextL
-            ? `<button class="btn btn-primary" data-act="lesson-step" data-id="${esc(nextL.id)}">الدرس التالي ←</button>`
-            : '<button class="btn btn-primary" data-act="tests">دوز للامتحانات ←</button>'}
+            ? `<button class="btn btn-primary" data-act="lesson-step" data-id="${esc(nextL.id)}">${_t('الدرس التالي ←')}</button>`
+            : `<button class="btn btn-primary" data-act="tests">${_t('دوز للامتحانات ←')}</button>`}
         </div>
       </section>`;
   }
@@ -1122,14 +1132,14 @@
 
   /* ---------------- Infractions & sanctions (infographic) ---------------- */
   const CONS = {
-    fine: { ic: 'coins', label: 'غرامة' },
-    points: { ic: 'minus', label: 'خصم النقط' },
-    suspend: { ic: 'pause', label: 'توقيف الرخصة' },
-    stop: { ic: 'wheel', label: 'توقيف المركبة' },
-    pound: { ic: 'tow', label: 'المحجز' },
-    seize: { ic: 'lock', label: 'المصادرة' },
-    jail: { ic: 'jail', label: 'الحبس' },
-    ban: { ic: 'ban', label: 'منع / حرمان' },
+    fine: { ic: 'coins', label: _t('غرامة') },
+    points: { ic: 'minus', label: _t('خصم النقط') },
+    suspend: { ic: 'pause', label: _t('توقيف الرخصة') },
+    stop: { ic: 'wheel', label: _t('توقيف المركبة') },
+    pound: { ic: 'tow', label: _t('المحجز') },
+    seize: { ic: 'lock', label: _t('المصادرة') },
+    jail: { ic: 'jail', label: _t('الحبس') },
+    ban: { ic: 'ban', label: _t('منع / حرمان') },
   };
   const dh = (n) => n.toLocaleString('de-DE');
   // keep signed numbers (−4, +4) readable inside right-to-left text
@@ -1158,9 +1168,9 @@
           <div class="grow"><b>${esc(c.title)}</b>${fr(c.fr)}</div>
           <span class="cls-pts">${icon('minus', 14)} ${esc(c.points)}</span>
         </div>
-        <div class="range" aria-label="${c.min} – ${c.max} درهم">
+        <div class="range" aria-label="${_t('{0} – {1} درهم', c.min, c.max)}">
           <span class="range-track"><i style="inset-inline-start:${(c.min / SCALE) * 100}%;width:${((c.max - c.min) / SCALE) * 100}%"></i></span>
-          <span class="range-val"><b>${dh(c.min)} – ${dh(c.max)}</b> درهم</span>
+          <span class="range-val">${_t('<b>{0} – {1}</b> درهم', dh(c.min), dh(c.max))}</span>
         </div>
         <div class="ex">${c.examples.map((e) => `
           <span class="ex-chip">${esc(e.t)}${e.p ? `<em><bdi dir="ltr">−${e.p}</bdi></em>` : ''}${e.note ? `<small>${esc(e.note)}</small>` : ''}</span>`).join('')}</div>
@@ -1177,11 +1187,11 @@
       </div>
       <div class="sp-example">
         <span class="sp-sign">60</span>
-        <span>${icon('car', 18)} <b>107</b> كلم/س</span>
+        <span>${_t('{0} <b>107</b> كلم/س', icon('car', 18))}</span>
         <span class="sp-arrow">←</span>
-        <span>فتّي بـ <b>47</b></span>
+        <span>${_t('فتّي بـ <b>47</b>')}</span>
         <span class="sp-arrow">←</span>
-        <span class="cons k-points">درجة 1 · <bdi dir="ltr">−4</bdi> نقط</span>
+        <span class="cons k-points">${_t('درجة 1 · <bdi dir="ltr">−4</bdi> نقط')}</span>
       </div>`;
 
     const legend = Object.entries(CONS).map(([k, v]) => `<span class="cons k-${k}">${icon(v.ic, 14)}<span>${v.label}</span></span>`).join('');
@@ -1206,7 +1216,7 @@
       <article class="veh k-${v.k}">
         <div class="veh-top"><span class="veh-ic">${icon(CONS[v.k].ic, 22)}</span>
           <div class="grow"><b>${esc(v.title)}</b>${fr(v.fr)}</div>
-          <span class="veh-lvl" aria-label="الخطورة ${i + 1}/3">${[0, 1, 2].map((j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</span>
+          <span class="veh-lvl" aria-label="${_t('الخطورة {0}/3', i + 1)}">${[0, 1, 2].map((j) => `<i class="${j <= i ? 'on' : ''}"></i>`).join('')}</span>
         </div>
         <p>${esc(v.desc)}</p>
         <ul>${v.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
@@ -1219,68 +1229,68 @@
       </div>`).join('');
 
     return [
-      { id: 'inf-what', ic: 'gavel', c: '#7b2cbf', title: 'مخالفة ولا جنحة؟', sub: 'جوج أنواع ديال الأخطاء، وماشي نفس العقوبة', body: `
+      { id: 'inf-what', ic: 'gavel', c: '#7b2cbf', title: _t('مخالفة ولا جنحة؟'), sub: _t('جوج أنواع ديال الأخطاء، وماشي نفس العقوبة'), body: `
           <div class="vs">
             ${compareCol(I.compare.contravention, 'c')}
             <span class="vs-mid">VS</span>
             ${compareCol(I.compare.delit, 'd')}
           </div>
         ` },
-      { id: 'inf-classes', ic: 'coins', c: '#dc2b2b', title: 'الدرجات ديال المخالفات', sub: 'كلما كان الرقم صغير، كلما كانت المخالفة خطيرة', body: `
-          <div class="scale-axis"><span>0</span><span>700</span><span>1.400 درهم</span></div>
+      { id: 'inf-classes', ic: 'coins', c: '#dc2b2b', title: _t('الدرجات ديال المخالفات'), sub: _t('كلما كان الرقم صغير، كلما كانت المخالفة خطيرة'), body: `
+          <div class="scale-axis"><span>0</span><span>700</span><span>${_t('1.400 درهم')}</span></div>
           ${classes}
-          <p class="inf-tip">${icon('clock', 16)}<span>الغرامة كتخلصها فالحين ولا خلال <b>30 يوم</b>. من بعد كتمشي للمحكمة.</span></p>
+          <p class="inf-tip">${icon('clock', 16)}<span>${_t('الغرامة كتخلصها فالحين ولا خلال <b>30 يوم</b>. من بعد كتمشي للمحكمة.')}</span></p>
         ` },
-      { id: 'inf-speed', ic: 'car', c: '#e8590c', title: 'السرعة: شحال فتّي؟', sub: 'العقوبة كتبدل على حساب الفرق مع السرعة المسموح بها (كلم/س)', body: `
+      { id: 'inf-speed', ic: 'car', c: '#e8590c', title: _t('السرعة: شحال فتّي؟'), sub: _t('العقوبة كتبدل على حساب الفرق مع السرعة المسموح بها (كلم/س)'), body: `
           ${speed}
         ` },
-      { id: 'inf-delits', ic: 'jail', c: '#495057', title: 'الجنح الكبار', sub: 'هادو ماشي غير غرامة: المحكمة، الرخصة والطوموبيل', body: `
+      { id: 'inf-delits', ic: 'jail', c: '#495057', title: _t('الجنح الكبار'), sub: _t('هادو ماشي غير غرامة: المحكمة، الرخصة والطوموبيل'), body: `
           <div class="legend">${legend}</div>
           <div class="delits">${delits}</div>
         ` },
-      { id: 'inf-points', ic: 'minus', c: '#2448b8', title: 'رصيد النقط', sub: 'كل مربع = نقطة', body: `
+      { id: 'inf-points', ic: 'minus', c: '#2448b8', title: _t('رصيد النقط'), sub: _t('كل مربع = نقطة'), body: `
           <div class="pts-row">
-            <div class="pts-label"><b>سائق جديد</b><small>فترة اختبارية عامين · 90 كلم/س</small></div>
+            <div class="pts-label"><b>${_t('سائق جديد')}</b><small>${_t('فترة اختبارية عامين · 90 كلم/س')}</small></div>
             ${pips(P_.newDriver)}<span class="pts-n">${P_.newDriver}</span>
           </div>
-          <div class="pts-arrow">${icon('clock', 15)} من بعد عامين بلا مشاكل</div>
+          <div class="pts-arrow">${_t('{0} من بعد عامين بلا مشاكل', icon('clock', 15))}</div>
           <div class="pts-row">
-            <div class="pts-label"><b>سائق عادي</b><small>الرصيد الكامل</small></div>
+            <div class="pts-label"><b>${_t('سائق عادي')}</b><small>${_t('الرصيد الكامل')}</small></div>
             ${pips(P_.normal)}<span class="pts-n">${P_.normal}</span>
           </div>
 
-          <h3 class="inf-sub">${icon('minus', 16)} أكثر ما يمكن يتنقص ليك فمرة وحدة</h3>
+          <h3 class="inf-sub">${_t('{0} أكثر ما يمكن يتنقص ليك فمرة وحدة', icon('minus', 16))}</h3>
           ${P_.maxLoss.map((m) => `
             <div class="pts-row loss">
               <div class="pts-label"><b><bdi dir="ltr">−${m.v}</bdi></b><small>${esc(m.t)}</small></div>
               ${pips(30, m.v)}
             </div>`).join('')}
 
-          <h3 class="inf-sub">${icon('redo', 16)} كيفاش ترجع النقط</h3>
+          <h3 class="inf-sub">${_t('{0} كيفاش ترجع النقط', icon('redo', 16))}</h3>
           <ol class="timeline">${recover}</ol>
 
-          <h3 class="inf-sub zero">${icon('ban', 16)} إلا وصلتي لـ 0 نقطة</h3>
+          <h3 class="inf-sub zero">${_t('{0} إلا وصلتي لـ 0 نقطة', icon('ban', 16))}</h3>
           <ol class="flow">${P_.zero.map((z, i) => `<li><span>${i + 1}</span>${esc(z)}</li>`).join('')}</ol>
 
-          <div class="callout warn"><b>الدورة فالسلامة الطرقية إجبارية:</b>
+          <div class="callout warn"><b>${_t('الدورة فالسلامة الطرقية إجبارية:')}</b>
             <ul>${P_.courseRequired.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
         ` },
-      { id: 'inf-pay', ic: 'card', c: '#0b9a55', title: 'خلاص الغرامة', sub: 'شنو كيوقع من بعد ما يوقفك العون', body: `
+      { id: 'inf-pay', ic: 'card', c: '#0b9a55', title: _t('خلاص الغرامة'), sub: _t('شنو كيوقع من بعد ما يوقفك العون'), body: `
           <div class="fc">
-            <div class="fc-node start">${icon('shield', 18)} العون سجل المخالفة</div>
+            <div class="fc-node start">${_t('{0} العون سجل المخالفة', icon('shield', 18))}</div>
             <div class="fc-split">
               <div class="fc-branch">
-                <span class="fc-edge">خلصتي فالحين</span>
-                <div class="fc-node ok">${icon('check', 18)} صافي، سالات</div>
+                <span class="fc-edge">${_t('خلصتي فالحين')}</span>
+                <div class="fc-node ok">${_t('{0} صافي، سالات', icon('check', 18))}</div>
               </div>
               <div class="fc-branch">
-                <span class="fc-edge">ما خلصتيش</span>
-                <div class="fc-node warn">${icon('card', 18)} العون يقدر يحتفظ بالرخصة</div>
+                <span class="fc-edge">${_t('ما خلصتيش')}</span>
+                <div class="fc-node warn">${_t('{0} العون يقدر يحتفظ بالرخصة', icon('card', 18))}</div>
                 <span class="fc-down">↓</span>
-                <div class="fc-node">${icon('clock', 18)}<span>عندك <b>30 يوم</b> باش تخلص</span></div>
+                <div class="fc-node">${icon('clock', 18)}<span>${_t('عندك <b>30 يوم</b> باش تخلص')}</span></div>
                 <div class="fc-split mini">
-                  <div class="fc-branch"><span class="fc-edge">خلصتي</span><div class="fc-node ok">ترجع ليك الرخصة</div></div>
-                  <div class="fc-branch"><span class="fc-edge">ما خلصتيش</span><div class="fc-node bad">${icon('gavel', 16)} المحكمة</div></div>
+                  <div class="fc-branch"><span class="fc-edge">${_t('خلصتي')}</span><div class="fc-node ok">${_t('ترجع ليك الرخصة')}</div></div>
+                  <div class="fc-branch"><span class="fc-edge">${_t('ما خلصتيش')}</span><div class="fc-node bad">${_t('{0} المحكمة', icon('gavel', 16))}</div></div>
                 </div>
               </div>
             </div>
@@ -1289,12 +1299,12 @@
             ${I.pay.how.map((h) => `<span class="pay ok">${icon('check', 15)} ${esc(h)}</span>`).join('')}
             <span class="pay no">${icon('close', 15)} ${esc(I.pay.notHow)}</span>
           </div>
-          <p class="inf-tip">${icon('redo', 16)}<span>عاودتي نفس المخالفة (بحال الهاتف) قبل ما يدوز عام؟ الغرامة <b>كتضاعف ×2</b>.</span></p>
+          <p class="inf-tip">${icon('redo', 16)}<span>${_t('عاودتي نفس المخالفة (بحال الهاتف) قبل ما يدوز عام؟ الغرامة <b>كتضاعف ×2</b>.')}</span></p>
         ` },
-      { id: 'inf-car', ic: 'tow', c: '#1c7ed6', title: 'الطوموبيل: شنو يوقع ليها؟', sub: 'من الأخف للأخطر', body: `
+      { id: 'inf-car', ic: 'tow', c: '#1c7ed6', title: _t('الطوموبيل: شنو يوقع ليها؟'), sub: _t('من الأخف للأخطر'), body: `
           <div class="vehs">${vehicle}</div>
         ` },
-      { id: 'inf-docs', ic: 'doc', c: '#d99a00', title: 'الأوراق عند المراقبة', sub: 'خاصهم يكونو ديما فالطوموبيل', body: `
+      { id: 'inf-docs', ic: 'doc', c: '#d99a00', title: _t('الأوراق عند المراقبة'), sub: _t('خاصهم يكونو ديما فالطوموبيل'), body: `
           <div class="docs">${docs}</div>
         ` },
     ];
@@ -1302,33 +1312,33 @@
 
   const infPractice = () => {
     const nQ = QBANK.filter((q) => q.topic === 'infractions').length;
-    return `<button class="btn btn-primary btn-block" data-act="practice" data-id="infractions">${icon('bolt', 18)} تدرب على ${nQ} سؤال فالمخالفات</button>`;
+    return `<button class="btn btn-primary btn-block" data-act="practice" data-id="infractions">${_t('{0} تدرب على {1} سؤال فالمخالفات', icon('bolt', 18), nQ)}</button>`;
   };
 
   function viewInfractions() {
     const secs = infSections();
     return `
-      ${topbar('المخالفات والعقوبات')}
+      ${topbar(_t('المخالفات والعقوبات'))}
       <section class="content inf">
         <div class="inf-hero">
           <span class="inf-hero-ic">${icon('gavel', 30)}</span>
-          <h2>شنو كيوقع إلا خالفتي؟</h2>
-          <p>كلشي فصفحة وحدة: الغرامات، النقط، الجنح والمحجز. شوف الرسومات وفهم دغيا.</p>
+          <h2>${_t('شنو كيوقع إلا خالفتي؟')}</h2>
+          <p>${_t('كلشي فصفحة وحدة: الغرامات، النقط، الجنح والمحجز. شوف الرسومات وفهم دغيا.')}</p>
           <div class="inf-kpis">
-            <span><b>3</b>درجات ديال المخالفات</span>
-            <span><b>30</b>نقطة فالرخصة</span>
-            <span><b>30</b>يوم باش تخلص</span>
+            <span>${_t('<b>3</b>درجات ديال المخالفات')}</span>
+            <span>${_t('<b>30</b>نقطة فالرخصة')}</span>
+            <span>${_t('<b>30</b>يوم باش تخلص')}</span>
           </div>
         </div>
-        <h2 class="section-title">ختار الموضوع</h2>
-        <nav class="inf-grid" aria-label="الأقسام">${secs.map((x, i) => `
+        <h2 class="section-title">${_t('ختار الموضوع')}</h2>
+        <nav class="inf-grid" aria-label="${_t('الأقسام')}">${secs.map((x, i) => `
           <button class="inf-card" style="--c:${x.c}" data-act="inf-sec" data-id="${x.id}">
             <span class="inf-card-top"><span class="inf-card-ic">${icon(x.ic, 22)}</span><span class="inf-card-n">${i + 1}</span></span>
             <b>${x.title}</b><small>${x.sub}</small>
           </button>`).join('')}
         </nav>
         ${infPractice()}
-        <p class="inf-foot muted">المعلومات مأخوذة من الأسئلة ديال السلاسل (القانون 52.05). تأكد ديما من الجديد عند مدرسة السياقة ديالك.</p>
+        <p class="inf-foot muted">${_t('المعلومات مأخوذة من الأسئلة ديال السلاسل (القانون 52.05). تأكد ديما من الجديد عند مدرسة السياقة ديالك.')}</p>
       </section>`;
   }
 
@@ -1341,15 +1351,15 @@
       <section class="content inf">
         <div class="step-head" style="--c:${x.c}">
           <span class="inf-card-ic">${icon(x.ic, 22)}</span>
-          <div class="grow"><small>القسم ${i + 1} من ${secs.length}</small><b>${x.sub}</b></div>
+          <div class="grow"><small>${_t('القسم {0} من {1}', i + 1, secs.length)}</small><b>${x.sub}</b></div>
         </div>
         <div class="step-dots" aria-hidden="true">${secs.map((_, k) => `<i class="${k === i ? 'on' : k < i ? 'done' : ''}"></i>`).join('')}</div>
         <section class="card inf-sec">${x.body}</section>
         ${next ? '' : infPractice()}
         <div class="actions">
-          <button class="btn btn-ghost" data-act="inf-step" data-id="${prev ? prev.id : ''}" ${prev ? '' : 'disabled'}>→ السابق</button>
+          <button class="btn btn-ghost" data-act="inf-step" data-id="${prev ? prev.id : ''}" ${prev ? '' : 'disabled'}>${_t('→ السابق')}</button>
           ${next ? `<button class="btn btn-primary" data-act="inf-step" data-id="${next.id}">${next.title} ←</button>`
-                 : '<button class="btn btn-primary" data-act="infractions-home">رجع للمواضيع</button>'}
+                 : `<button class="btn btn-primary" data-act="infractions-home">${_t('رجع للمواضيع')}</button>`}
         </div>
       </section>`;
   }
@@ -1422,43 +1432,41 @@
     return `<svg class="lscene" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(sit.title)}">${s}</svg>`;
   }
 
-  const USE_LABEL = { yes: 'شعلو', opt: 'حسب الحالة', no: 'لا', '': '—' };
+  const USE_LABEL = { yes: _t('شعلو'), opt: _t('حسب الحالة'), no: _t('لا'), '': '—' };
   const getLight = (id) => LIGHTS?.lights.find((l) => l.id === id);
   const getSit = (id) => LIGHTS?.situations.find((s) => s.id === id) || LIGHTS?.situations[0];
   const lightsPractice = () => {
     const n = QBANK.filter((q) => q.topic === 'lights').length;
-    return `<button class="btn btn-primary btn-block" data-act="practice" data-id="lights">${icon('bolt', 18)} تدرب على ${n} سؤال فالأضواء</button>`;
+    return `<button class="btn btn-primary btn-block" data-act="practice" data-id="lights">${_t('{0} تدرب على {1} سؤال فالأضواء', icon('bolt', 18), n)}</button>`;
   };
 
   function viewLights() {
     const L = LIGHTS;
     return `
-      ${topbar('الأضواء')}
+      ${topbar(_t('الأضواء'))}
       <section class="content lights">
         <div class="lg-hero">
           ${lightScene(getSit('country-night'))}
-          <div class="lg-hero-txt"><h2>أشمن ضو؟ وفوقاش؟</h2><p>كل ضو: الرمز ديالو فالطابلو، شنو كيدير، وفاش كتحتاجو.</p></div>
+          <div class="lg-hero-txt"><h2>${_t('أشمن ضو؟ وفوقاش؟')}</h2><p>${_t('كل ضو: الرمز ديالو فالطابلو، شنو كيدير، وفاش كتحتاجو.')}</p></div>
         </div>
         <button class="banner lg-sim-btn" data-act="lights-sim">
           <span class="tile-icon">${icon('target', 24)}</span>
-          <span class="grow"><b>جرب: ختار الحالة وشوف الأضواء</b><small>الليل، الضباب، الشتا، النفق… شنو خاصك تشعل؟</small></span>
+          <span class="grow"><b>${_t('جرب: ختار الحالة وشوف الأضواء')}</b><small>${_t('الليل، الضباب، الشتا، النفق… شنو خاصك تشعل؟')}</small></span>
           <span class="chev">${icon('fwd', 20)}</span>
         </button>
-        <h2 class="section-title">أنواع الأضواء (${L.lights.length})</h2>
+        <h2 class="section-title">${_t('أنواع الأضواء ({0})', L.lights.length)}</h2>
         <nav class="lg-grid">${L.lights.map((l) => `
           <button class="lg-card" data-act="light" data-id="${l.id}">
             <span class="dash">${lightSymbol(l.id, 38)}</span>
             <b>${esc(l.title)}</b><small>${esc(l.short)}</small>
           </button>`).join('')}
         </nav>
-        <button class="btn btn-ghost btn-block" data-act="lights-table">${icon('tests', 18)} الجدول الكامل: الأضواء × الحالات</button>
+        <button class="btn btn-ghost btn-block" data-act="lights-table">${_t('{0} الجدول الكامل: الأضواء × الحالات', icon('tests', 18))}</button>
         <div class="card lg-colors">
-          <b>ألوان الرموز فالطابلو</b>
-          ${L.colors.map((c) => `<div class="lg-color"><i style="background:${c.c}"></i><span><b>${c.t}</b> ${esc(c.d)}</span></div>`).join('')}
+          ${_t('<b>ألوان الرموز فالطابلو</b>\n          {0}', L.colors.map((c) => `<div class="lg-color"><i style="background:${c.c}"></i><span><b>${c.t}</b> ${esc(c.d)}</span></div>`).join(''))}
         </div>
         <div class="card lg-colors">
-          <b>ضوايات كيشعلو بوحدهم</b>
-          ${L.rear.map((r) => `<div class="lg-color"><i style="background:${r.c}"></i><span><b>${esc(r.t)}:</b> ${esc(r.d)}</span></div>`).join('')}
+          ${_t('<b>ضوايات كيشعلو بوحدهم</b>\n          {0}', L.rear.map((r) => `<div class="lg-color"><i style="background:${r.c}"></i><span><b>${esc(r.t)}:</b> ${esc(r.d)}</span></div>`).join(''))}
         </div>
         ${lightsPractice()}
       </section>`;
@@ -1476,19 +1484,19 @@
         <div class="lg-detail-head">
           <span class="dash big">${lightSymbol(l.id, 64)}</span>
           <div class="grow"><h2>${esc(l.title)}</h2>${fr(l.fr)}
-            <span class="lg-tags">${l.range ? `<span class="lg-tag">${icon('target', 14)} <bdi>${esc(l.range)}</bdi></span>` : ''}<span class="lg-tag" style="--c:${l.color}"><i></i> رمز ${esc(LIGHTS.colors.find((c) => c.c === l.color)?.t || '')}</span></span>
+            <span class="lg-tags">${l.range ? `<span class="lg-tag">${icon('target', 14)} <bdi>${esc(l.range)}</bdi></span>` : ''}<span class="lg-tag" style="--c:${l.color}"><i></i> ${_t('رمز {0}', esc(LIGHTS.colors.find((c) => c.c === l.color)?.t || ''))}</span></span>
           </div>
         </div>
         <figure class="lg-scene">${lightScene(main, l.id)}<figcaption>${main.ic} ${esc(main.title)}</figcaption></figure>
         <p class="lead">${esc(l.what)}</p>
-        <div class="card lg-list ok"><b>${icon('check', 18)} إمتى تشعلو</b><ul>${l.when.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
-        ${l.never.length ? `<div class="card lg-list no"><b>${icon('close', 18)} إمتى لا</b><ul>${l.never.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-        ${sits.length ? `<h3 class="section-title">شوفو فهاد الحالات</h3>
+        <div class="card lg-list ok"><b>${_t('{0} إمتى تشعلو', icon('check', 18))}</b><ul>${l.when.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>
+        ${l.never.length ? `<div class="card lg-list no"><b>${_t('{0} إمتى لا', icon('close', 18))}</b><ul>${l.never.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+        ${sits.length ? `<h3 class="section-title">${_t('شوفو فهاد الحالات')}</h3>
         <div class="lg-chips">${sits.map((s) => `<button class="lg-chip" data-act="lights-sim" data-id="${s.id}">${s.ic} ${esc(s.title)}</button>`).join('')}</div>` : ''}
         <div class="actions">
-          <button class="btn btn-ghost" data-act="light-step" data-id="${prev ? prev.id : ''}" ${prev ? '' : 'disabled'}>→ السابق</button>
+          <button class="btn btn-ghost" data-act="light-step" data-id="${prev ? prev.id : ''}" ${prev ? '' : 'disabled'}>${_t('→ السابق')}</button>
           ${next ? `<button class="btn btn-primary" data-act="light-step" data-id="${next.id}">${esc(next.title)} ←</button>`
-                 : '<button class="btn btn-primary" data-act="lights-sim">جرب الحالات ←</button>'}
+                 : `<button class="btn btn-primary" data-act="lights-sim">${_t('جرب الحالات ←')}</button>`}
         </div>
       </section>`;
   }
@@ -1500,8 +1508,8 @@
     const rank = { yes: 0, opt: 1, no: 2 };
     const items = LIGHTS.lights.slice().sort((a, b) => (rank[sit.use[a.id]] ?? 3) - (rank[sit.use[b.id]] ?? 3));
     return `
-      ${topbar('جرب الأضواء')}
-      <nav class="lg-sits" aria-label="الحالات">${S.map((s) => `
+      ${topbar(_t('جرب الأضواء'))}
+      <nav class="lg-sits" aria-label="${_t('الحالات')}">${S.map((s) => `
         <button class="lg-chip ${s === sit ? 'on' : ''}" data-act="sit" data-id="${s.id}" aria-pressed="${s === sit}">${s.ic} ${esc(s.title)}</button>`).join('')}
       </nav>
       <section class="content lights">
@@ -1515,8 +1523,8 @@
           </button>`; }).join('')}
         </div>
         <div class="actions">
-          <button class="btn btn-ghost" data-act="sit" data-id="${S[i - 1]?.id || ''}" ${i > 0 ? '' : 'disabled'}>→ السابقة</button>
-          <button class="btn btn-primary" data-act="sit" data-id="${S[i + 1]?.id || ''}" ${i < S.length - 1 ? '' : 'disabled'}>الحالة الجاية ←</button>
+          <button class="btn btn-ghost" data-act="sit" data-id="${S[i - 1]?.id || ''}" ${i > 0 ? '' : 'disabled'}>${_t('→ السابقة')}</button>
+          <button class="btn btn-primary" data-act="sit" data-id="${S[i + 1]?.id || ''}" ${i < S.length - 1 ? '' : 'disabled'}>${_t('الحالة الجاية ←')}</button>
         </div>
       </section>`;
   }
@@ -1525,50 +1533,338 @@
     const L = LIGHTS.lights;
     const cell = (u) => u ? `<td class="u-${u}" title="${USE_LABEL[u]}">${u === 'yes' ? '✓' : u === 'no' ? '✗' : '~'}</td>` : '<td></td>';
     return `
-      ${topbar('جدول الأضواء')}
+      ${topbar(_t('جدول الأضواء'))}
       <section class="content lights">
-        <p class="lead muted">كل سطر = حالة. كل عمود = ضو (الرمز ديالو). ضغط على شي حالة باش تشوفها مرسومة.</p>
-        <div class="lg-legend"><span class="u-yes">✓ شعلو</span><span class="u-opt">~ حسب الحالة</span><span class="u-no">✗ لا</span></div>
+        <p class="lead muted">${_t('كل سطر = حالة. كل عمود = ضو (الرمز ديالو). ضغط على شي حالة باش تشوفها مرسومة.')}</p>
+        <div class="lg-legend"><span class="u-yes">${_t('✓ شعلو')}</span><span class="u-opt">${_t('~ حسب الحالة')}</span><span class="u-no">${_t('✗ لا')}</span></div>
         <div class="lg-table-wrap">
           <table class="lg-table">
-            <thead><tr><th>الحالة</th>${L.map((l) => `<th title="${esc(l.title)}"><span class="dash sm">${lightSymbol(l.id, 22)}</span></th>`).join('')}</tr></thead>
+            <thead><tr><th>${_t('الحالة')}</th>${L.map((l) => `<th title="${esc(l.title)}"><span class="dash sm">${lightSymbol(l.id, 22)}</span></th>`).join('')}</tr></thead>
             <tbody>${LIGHTS.situations.map((s) => `
               <tr data-act="lights-sim" data-id="${s.id}"><th>${s.ic} ${esc(s.title)}</th>${L.map((l) => cell(s.use[l.id])).join('')}</tr>`).join('')}
             </tbody>
           </table>
         </div>
-        <div class="card lg-colors"><b>الرموز</b>${L.map((l) => `<div class="lg-color"><span class="dash sm">${lightSymbol(l.id, 22)}</span><span>${esc(l.title)}</span></div>`).join('')}</div>
+        <div class="card lg-colors">${_t('<b>الرموز</b>{0}', L.map((l) => `<div class="lg-color"><span class="dash sm">${lightSymbol(l.id, 22)}</span><span>${esc(l.title)}</span></div>`).join(''))}</div>
         ${lightsPractice()}
       </section>`;
   }
 
 
 
-  /* ---------------- Signs (Les plaques) ---------------- */
-  function viewSigns() {
-    const stats = Object.fromEntries(topicStats().map((t) => [t.id, t]));
-    const groups = SIGNS.groups.map((g) => {
-      const list = SIGNS.signs.filter((s) => s.group === g.id);
-      const t = stats['sign:' + g.id];
-      return `
-      <button class="list-item group-item" data-act="sign-group" data-id="${esc(g.id)}">
-        <span class="sign-svg md">${list[0]?.svg || ''}</span>
-        <span class="grow"><b>${esc(g.title)}</b><small>${fr(g.fr)} · ${list.length} علامة${t?.mastery != null ? ` · <span class="lvl-text ${t.mastery < CONFIG.weakBelow ? 'weak' : 'good'}">${pct(t.mastery)}%</span>` : ''}</small></span>
-        <span class="chev">${icon('fwd', 20)}</span>
-      </button>`;
-    }).join('');
+  /* ---------------- Driving (السوقان): 3D maneuvers + city ---------------- */
+  // Metadata only; the 3D engine (js/drive/*, three.js from CDN) is loaded when a level opens.
+  const DRIVE_LEVELS = [
+    { id: 'creneau', ic: '🅿️', title: _t('الوقوف بين جوج طوموبيلات'), fr: 'Créneau', desc: _t('دخل لور بين جوج طوموبيلات، موازي للطروطوار.') },
+    { id: 'bataille', ic: '🚗', title: _t('الوقوف فبلاصة (لور)'), fr: 'Rangement en bataille', desc: _t('دخل لور لبلاصة بين جوج طوموبيلات.') },
+    { id: 'reverse', ic: '↩️', title: _t('المارشاريير'), fr: 'Marche arrière', desc: _t('رجع للور وسط الأقماع، مستقيم ومن بعد منعرج.') },
+    { id: 'hill', ic: '⛰️', title: _t('الطلعة'), fr: 'Démarrage en côte', desc: _t('طلع فعقبة 10% بلا ما ترجع للور.') },
+    { id: 'circuit', ic: '🔶', title: _t('الدورة'), fr: 'Slalom + stop', desc: _t('دوز بين الأقماع ووقف قبل خط "قف".') },
+  ];
+  const stars = (n) => `<span class="drv-stars" aria-label="${n || 0}/3">${'★'.repeat(n || 0)}<i>${'★'.repeat(3 - (n || 0))}</i></span>`;
+
+  function viewDrive() {
+    const best = P.get('drive.best', {});
     return `
-      ${topbar('علامات المرور')}
-      <section class="content">
-        <button class="banner" data-act="signs-quiz">
-          <span class="banner-signs">${['stop', 'no-entry', 'curve-right'].map((id) => `<span class="sign-svg">${getSign(id)?.svg || ''}</span>`).join('')}</span>
-          <span class="grow"><b>امتحن راسك فالعلامات</b><small>${CONFIG.signsQuizLength} علامات عشوائية، 4 اختيارات لكل وحدة</small></span>
+      ${topbar(_t('السوقان'))}
+      <section class="content drive">
+        <div class="drv-hero">
+          <span class="drv-hero-road"></span>
+          <div><h2>${_t('سوق فـ 3D')}</h2><p>${_t('تدرب على المناورات ديال الامتحان، ولا سوق فمدينة عامرة بالعلامات.')}</p></div>
+        </div>
+        <h2 class="section-title">${_t('مناورات الامتحان')}</h2>
+        <div class="list">${DRIVE_LEVELS.map((l) => `
+          <button class="list-item drv-item" data-act="drive-level" data-id="${l.id}">
+            <span class="drv-ic">${l.ic}</span>
+            <span class="grow"><b>${esc(l.title)}</b><small>${esc(l.desc)}</small></span>
+            ${stars(best[l.id])}
+          </button>`).join('')}
+        </div>
+        <h2 class="section-title">${_t('المدينة')}</h2>
+        <button class="card drv-city" data-act="drive-level" data-id="city">
+          <span class="drv-city-art" aria-hidden="true">🏙️</span>
+          <span class="grow"><b>${_t('سوق فالمدينة')}</b>
+            <small>${_t('مدينة صغيرة فيها الضو، قف، ممنوع الوقوف، المدرسة، السبيطار، الموقع السياحي… إلا درتي شي غلطة كنشرحو ليك العلامة. وتقدر تقلب على أي علامة فالخريطة.')}</small></span>
           <span class="chev">${icon('fwd', 20)}</span>
         </button>
-        <h2 class="section-title">الأنواع</h2>
-        <div class="list">${groups}</div>
+        <p class="muted small drv-keys">${_t('على البيسي: ← → الفولان · ↑ الغاز · ↓ الفران · R لور · P فران اليد · Q / E الإشارات · C الكاميرا')}</p>
       </section>`;
   }
+
+  function viewDrivePlay() {
+    return `<div class="drive-stage" id="driveStage"><div class="drv-loading"><span class="drv-spin"></span><b>${_t('كيتوجد الطريق…')}</b></div></div>`;
+  }
+
+  let driveWorld = null;
+  function mountDrive() {
+    const stage = document.getElementById('driveStage');
+    const id = state.id;
+    document.body.classList.add('drv-open');
+    import('./drive/index.js?v=30')
+      .then((m) => m.start(stage, {
+        id, signs: SIGNS, guide: window.PERMIS_SIGN_GUIDE,
+        onExit: () => back(),
+        onResult: (lid, n) => { const b = P.get('drive.best', {}); b[lid] = Math.max(b[lid] || 0, n); P.set('drive.best', b); },
+      }))
+      .then((w) => { if (state.screen === 'drive-play' && document.getElementById('driveStage') === stage) driveWorld = w; else w.destroy(); })
+      .catch((e) => {
+        console.error(e);
+        stage.innerHTML = `<div class="drv-loading"><b>${_t('ما قدرناش نحلو الـ 3D')}</b><small>${_t('خاصك الأنترنت فالمرة الأولى، ولا التيليفون ما كيدعمش WebGL.')}</small>
+          <button class="btn btn-primary" data-act="back">${_t('رجع')}</button></div>`;
+      });
+  }
+  function unmountDrive() {
+    if (driveWorld) { driveWorld.destroy(); driveWorld = null; }
+    document.body.classList.remove('drv-open');
+  }
+
+  /* ---------------- Signs catalogue (one page, grouped) + sign popup ---------------- */
+  const SG = window.PERMIS_SIGN_GUIDE || { groups: {}, signs: {} };
+  const sgColor = (gid) => SG.groups[gid]?.color || 'var(--brand-2)';
+
+  // Top-down scene of a sign: our blue car, the road, the sign on its post, allowed / forbidden paths.
+  function signScene(s) {
+    const sc = SG.signs[s.id]?.scene;
+    if (!sc) return '';
+    const W = 640, H = 340, ROAD = '#5f6672', GRASS = '#cfe3b4', COL = { ok: '#2fb344', no: '#e03131', wait: '#f08c00', other: '#4dabf7' };
+    const u = 'sg' + s.id.replace(/[^a-z0-9]/gi, '');
+    let g = '';
+    const rect = (x, y, w, h, f, extra = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${extra}/>`;
+    const dashV = (x, y1, y2) => `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#fff" stroke-width="4" stroke-dasharray="20 16"/>`;
+    const dashH = (y, x1, x2) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#fff" stroke-width="4" stroke-dasharray="20 16"/>`;
+    const strokeRoad = (d) => `<path d="${d}" fill="none" stroke="${ROAD}" stroke-width="100"/><path d="${d}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="20 16"/>`;
+    const car = (x, y, rot = 0, c = '#2448b8') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-16" y="-28" width="32" height="56" rx="8" fill="${c}" stroke="#000" stroke-opacity=".25"/><rect x="-11" y="-19" width="22" height="10" rx="3" fill="#d0ebff"/><rect x="-11" y="14" width="22" height="6" rx="2" fill="#d0ebff" opacity=".7"/></g>`;
+    const truck = (x, y, rot = 0, c = '#e8590c') => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-19" y="-48" width="38" height="24" rx="6" fill="${c}"/><rect x="-14" y="-44" width="28" height="9" rx="2" fill="#d0ebff"/><rect x="-21" y="-22" width="42" height="74" rx="4" fill="#dee2e6" stroke="#868e96"/></g>`;
+    const emo = (e, x, y, size = 32) => `<circle cx="${x}" cy="${y}" r="${Math.round(size * .62)}" fill="#fff" opacity=".55"/><text x="${x}" y="${y}" font-size="${Math.round(size * 1.35)}" text-anchor="middle" dominant-baseline="central">${e}</text>`;
+    const xmark = (x, y) => `<g transform="translate(${x} ${y})"><circle r="15" fill="#fff" stroke="${COL.no}" stroke-width="4"/><path d="M-6 -6 L6 6 M6 -6 L-6 6" stroke="${COL.no}" stroke-width="4" stroke-linecap="round"/></g>`;
+    const special = { 'hill-down': 1, 'hill-up': 1, gauge: 1 };
+
+    // ---- background + road
+    g += rect(0, 0, W, H, GRASS);
+    const vroad = (y1 = -10, y2 = H + 10) => rect(270, y1, 100, y2 - y1, ROAD);
+    switch (sc.road) {
+      case 'straight': g += vroad() + dashV(320, -10, H); break;
+      case 'cross': g += vroad() + rect(-10, 130, W + 20, 100, ROAD) + dashV(320, 235, H) + dashV(320, -10, 125) + dashH(180, -10, 265) + dashH(180, 375, W); break;
+      case 'side-r': g += vroad() + rect(370, 130, W, 100, ROAD) + dashV(320, -10, H) + dashH(180, 375, W); break;
+      case 'curve-r': g += strokeRoad('M320 380 L320 250 Q320 150 420 150 L660 150'); break;
+      case 'curve-l': g += strokeRoad('M320 380 L320 250 Q320 150 220 150 L-20 150'); break;
+      case 's-r': g += strokeRoad('M300 380 C300 250 460 260 460 170 C460 80 300 80 300 -30'); break;
+      case 's-l': g += strokeRoad('M340 380 C340 250 180 260 180 170 C180 80 340 80 340 -30'); break;
+      case 'narrow': g += `<polygon points="270,${H} 370,${H} 370,230 345,170 345,-10 295,-10 295,170 270,230" fill="${ROAD}"/>` + dashV(320, -10, H); break;
+      case 'narrow-r': g += `<polygon points="270,${H} 370,${H} 370,230 340,170 340,-10 270,-10" fill="${ROAD}"/>` + dashV(305, -10, 170) + dashV(320, 230, H); break;
+      case 'narrow-l': g += `<polygon points="270,${H} 370,${H} 370,-10 300,-10 300,170 270,230" fill="${ROAD}"/>` + dashV(335, -10, 170) + dashV(320, 230, H); break;
+      case 'one-lane': g += rect(0, 120, W, 100, '#74c0fc') + `<polygon points="270,${H} 370,${H} 370,240 345,220 345,120 370,100 370,-10 270,-10 270,100 295,120 295,220 270,240" fill="${ROAD}"/>`
+        + rect(287, 120, 6, 100, '#adb5bd') + rect(347, 120, 6, 100, '#adb5bd') + dashV(320, 240, H) + dashV(320, -10, 100); break;
+      case 'rail': g += vroad() + dashV(320, 220, H) + dashV(320, -10, 90)
+        + Array.from({ length: 22 }, (_, i) => rect(i * 30, 126, 10, 48, '#8d6e63')).join('') + rect(0, 134, W, 5, '#495057') + rect(0, 161, W, 5, '#495057'); break;
+      case 'motorway': g += rect(190, -10, 260, H + 20, ROAD) + rect(314, -10, 12, H + 20, '#8ce99a') + dashV(255, -10, H) + dashV(388, -10, H)
+        + `<line x1="194" y1="-10" x2="194" y2="${H}" stroke="#fff" stroke-width="4"/><line x1="446" y1="-10" x2="446" y2="${H}" stroke="#fff" stroke-width="4"/>`
+        + (sc.end ? rect(190, -10, 260, 120, GRASS, 'opacity=".55"') : ''); break;
+      case 'one-way': g += vroad() + dashV(320, -10, H) + [[295, 90], [345, 90], [295, 220]].map(([x, y]) =>
+        `<path d="M${x} ${y - 22} l12 16 h-7 v26 h-10 v-26 h-7 z" fill="#fff" opacity=".85" transform="rotate(${sc.arrows === 'down' ? 180 : 0} ${x} ${y})"/>`).join(''); break;
+      case 'dead-end': g += vroad(70) + dashV(320, 80, H) + Array.from({ length: 5 }, (_, i) => rect(270 + i * 20, 58, 20, 12, i % 2 ? '#fff' : '#e03131')).join('') + emo('🌳', 250, 30, 34) + emo('🌳', 390, 34, 34); break;
+      case 'lot': g += vroad() + dashV(320, -10, H) + rect(375, 60, 250, 210, '#868e96', 'rx="10"')
+        + Array.from({ length: 4 }, (_, i) => `<line x1="${430 + i * 50}" y1="70" x2="${430 + i * 50}" y2="130" stroke="#fff" stroke-width="3"/>`).join('')
+        + car(455, 100, 0, '#e03131') + car(555, 100, 0, '#2b8a3e') + `<text x="580" y="235" font-size="44" font-weight="900" fill="#fff" text-anchor="middle">P</text>`; break;
+      case 'round': g += vroad() + rect(-10, 130, W + 20, 100, ROAD) + `<circle cx="320" cy="170" r="105" fill="${ROAD}"/><circle cx="320" cy="170" r="48" fill="#8ce99a" stroke="#fff" stroke-width="4"/>`
+        + `<circle cx="320" cy="170" r="78" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="14 12" opacity=".7"/>`; break;
+    }
+
+    // ---- special full scenes (side views and speedometer)
+    if (sc.road === 'hill-down' || sc.road === 'hill-up') {
+      const down = sc.road === 'hill-down';
+      const y0 = down ? 110 : 290, y1 = down ? 290 : 110, ang = (Math.atan2(y1 - y0, W) * 180) / Math.PI;
+      const cx = 300, cy = y0 + ((y1 - y0) * cx) / W - 22;
+      g = rect(0, 0, W, H, '#d0ebff') + `<polygon points="0,${y0} ${W},${y1} ${W},${H} 0,${H}" fill="#8ce99a"/><line x1="0" y1="${y0}" x2="${W}" y2="${y1}" stroke="${ROAD}" stroke-width="14"/>`
+        + `<g transform="translate(${cx} ${cy}) rotate(${ang})"><path d="M-48 8 L-44 -10 Q-30 -30 0 -30 Q24 -30 34 -12 L48 -8 L50 8 Z" fill="#2448b8"/><path d="M-26 -12 Q-20 -25 -2 -25 L-2 -12 Z M4 -25 Q22 -25 28 -12 L4 -12 Z" fill="#d0ebff"/><circle cx="-28" cy="10" r="10" fill="#212529"/><circle cx="30" cy="10" r="10" fill="#212529"/></g>`
+        + `<g transform="translate(${cx + 120} ${cy + (down ? 34 : -34) - 30})"><rect x="-34" y="-18" width="68" height="36" rx="10" fill="#fff" stroke="#212529" stroke-width="2"/><text y="7" font-size="20" font-weight="900" text-anchor="middle" direction="ltr">10%</text></g>`;
+      return `<svg class="sg-scene" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.name)}">${g}${signPost(s, down ? [80, 50] : [560, 50])}</svg>`;
+    }
+    if (sc.road === 'gauge') {
+      const cx = 320, cy = 250, r = 150, MAX = 140;
+      const pt = (v, rr = r) => { const a = Math.PI - (v / MAX) * Math.PI; return [cx + rr * Math.cos(a), cy - rr * Math.sin(a)]; };
+      const arc = (a, b, c) => { const [x1, y1] = pt(a), [x2, y2] = pt(b); return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${c}" stroke-width="24"/>`; };
+      let z = '', needle = 50;
+      if (sc.max) { z = arc(0, sc.max, COL.ok) + arc(sc.max, MAX, COL.no); needle = sc.max - 6; }
+      if (sc.min) { z = arc(0, sc.min, COL.no) + arc(sc.min, MAX, COL.ok); needle = sc.min + 25; }
+      if (sc.end) { z = arc(0, MAX, COL.ok); needle = sc.end + 25; }
+      const ticks = Array.from({ length: 8 }, (_, i) => { const v = i * 20, [x1, y1] = pt(v, r - 18), [x2, y2] = pt(v, r - 34), [tx, ty] = pt(v, r - 56);
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#212529" stroke-width="3"/><text x="${tx}" y="${ty + 6}" font-size="17" font-weight="700" text-anchor="middle">${v}</text>`; }).join('');
+      const [nx, ny] = pt(needle, r - 40);
+      const old = sc.end ? (() => { const [x, y] = pt(sc.end, r + 26); return `<g transform="translate(${x} ${y})"><circle r="17" fill="#fff" stroke="#adb5bd" stroke-width="3"/><text y="6" font-size="15" font-weight="800" text-anchor="middle" fill="#868e96">${sc.end}</text><line x1="-14" y1="12" x2="14" y2="-12" stroke="#495057" stroke-width="3"/></g>`; })() : '';
+      g = rect(0, 0, W, H, '#f1f3f5') + `<circle cx="${cx}" cy="${cy}" r="${r + 14}" fill="#fff"/>` + z + ticks + old
+        + `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="#212529" stroke-width="6" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="12" fill="#212529"/>`
+        + `<text x="${cx}" y="${cy + 50}" font-size="18" font-weight="700" text-anchor="middle" fill="#495057" direction="ltr">km/h</text>`;
+      return `<svg class="sg-scene" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.name)}">${g}${signPost(s, [560, 70])}</svg>`;
+    }
+
+    // ---- marks on the road
+    for (const [k, ...a] of sc.add || []) {
+      switch (k) {
+        case 'zebra': g += Array.from({ length: 6 }, (_, i) => rect(276 + i * 16, a[0] - 22, 10, 44, '#fff')).join(''); break;
+        case 'bump': g += Array.from({ length: 10 }, (_, i) => rect(270 + i * 10, a[0] - 9, 10, 18, i % 2 ? '#fff' : '#fab005')).join(''); break;
+        case 'dip': g += `<ellipse cx="320" cy="${a[0]}" rx="50" ry="16" fill="#343a40"/><ellipse cx="320" cy="${a[0] - 4}" rx="36" ry="8" fill="#212529"/>`; break;
+        case 'slip': g += `<path d="M330 ${a[0] + 60} q-24 -20 0 -40 t0 -40 t0 -40 M350 ${a[0] + 60} q-24 -20 0 -40 t0 -40 t0 -40" fill="none" stroke="#212529" stroke-width="5" opacity=".55"/>` + emo('💧', 300, a[0] - 10, 22) + emo('💧', 360, a[0] + 30, 18); break;
+        case 'gravel': g += Array.from({ length: 16 }, (_, i) => `<circle cx="${a[0] - 40 + (i * 37) % 80}" cy="${a[1] + (i * 23) % 60}" r="${2 + (i % 3)}" fill="#868e96"/>`).join(''); break;
+        case 'cliff': g += `<polygon points="370,-10 470,-10 430,120 460,200 410,${H} 370,${H}" fill="#a1887f"/>`; break;
+        case 'rock': g += `<polygon points="${a[0] - 14},${a[1] + 10} ${a[0] - 8},${a[1] - 10} ${a[0] + 10},${a[1] - 12} ${a[0] + 16},${a[1] + 8}" fill="#6d4c41"/>`; break;
+        case 'trees': g += [[200, 60], [230, 200], [450, 90], [470, 250], [190, 300]].map(([x, y]) => emo('🌲', x, y, 40)).join(''); break;
+        case 'wind': g += [80, 170, 260].map((y) => `<path d="M30 ${y} q60 -24 120 0 t100 0" fill="none" stroke="#4dabf7" stroke-width="6" stroke-linecap="round" marker-end="url(#${u}-other)"/>`).join(''); break;
+        case 'barrier': g += `${rect(200, a[0] - 6, 115, 12, '#fff', 'rx="5"')}${Array.from({ length: 5 }, (_, i) => rect(205 + i * 22, a[0] - 6, 11, 12, '#e03131')).join('')}<circle cx="200" cy="${a[0]}" r="9" fill="#212529"/>`
+          + `${rect(325, a[0] - 6, 115, 12, '#fff', 'rx="5"')}${Array.from({ length: 5 }, (_, i) => rect(330 + i * 22, a[0] - 6, 11, 12, '#e03131')).join('')}<circle cx="440" cy="${a[0]}" r="9" fill="#212529"/>`; break;
+        case 'train': g += `<g transform="translate(140 ${a[0]})"><rect x="-150" y="-24" width="300" height="48" rx="14" fill="${a[1] || '#e03131'}"/>${Array.from({ length: 7 }, (_, i) => rect(-130 + i * 38, -12, 24, 24, '#d0ebff', 'rx="4"')).join('')}</g>`
+          + `<path d="M300 ${a[0]} h40" stroke="${COL.other}" stroke-width="6" marker-end="url(#${u}-other)"/>`; break;
+        case 'cones': g += [[a[0] - 18, a[1] + 40], [a[0], a[1]], [a[0] + 18, a[1] - 40], [a[0] + 18, a[1] + 10]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#ff922b" stroke="#fff" stroke-width="3"/>`).join(''); break;
+        case 'stopline': g += rect(322, 236, 48, 8, '#fff'); break;
+        case 'yieldline': g += Array.from({ length: 4 }, (_, i) => rect(324 + i * 12, 236, 8, 8, '#fff')).join('') + Array.from({ length: 3 }, (_, i) => `<polygon points="${330 + i * 14},262 ${340 + i * 14},262 ${335 + i * 14},252" fill="#fff"/>`).join(''); break;
+        case 'island': g += `<rect x="${a[0] - 13}" y="${a[1] - 45}" width="26" height="90" rx="13" fill="#8ce99a" stroke="#fff" stroke-width="3"/>`; break;
+        case 'bridge': g += rect(0, a[0] - 20, W, 40, '#495057') + rect(0, a[0] - 22, W, 5, '#adb5bd') + `<text x="150" y="${a[0] + 8}" font-size="20" font-weight="800" fill="#fff" text-anchor="middle">${_t('4,5 م')}</text>`; break;
+        case 'bikelane': g += rect(372, -10, 40, H + 20, '#2f9e44', 'opacity=".55"'); break;
+        case 'bay': g += rect(370, 70, 50, 170, ROAD, 'rx="6"'); break;
+        case 'bus': g += `<g transform="translate(${a[0]} ${a[1]})"><rect x="-19" y="-55" width="38" height="110" rx="8" fill="#fab005"/>${Array.from({ length: 4 }, (_, i) => rect(-13, -44 + i * 24, 26, 14, '#d0ebff', 'rx="3"')).join('')}</g>` + emo('🧍', 440, 120, 28) + emo('🧍', 440, 170, 28); break;
+        case 'horn': g += emo('📢', a[0], a[1], 34) + `<line x1="${a[0] - 22}" y1="${a[1] + 22}" x2="${a[0] + 22}" y2="${a[1] - 22}" stroke="${COL.no}" stroke-width="6" stroke-linecap="round"/>`; break;
+      }
+    }
+
+    // ---- our paths
+    const PATH = {
+      straight: { d: 'M345 268 L345 30', x: [345, 110] },
+      short: { d: 'M345 268 L345 110', x: [345, 160] },
+      narrow: { d: 'M345 268 L345 235 L333 175 L333 30' },
+      'narrow-r': { d: 'M345 268 L345 235 L322 175 L322 30' },
+      stop: { d: 'M345 268 L345 250', x: null },
+      right: { d: 'M345 268 L345 225 Q345 205 365 205 L615 205', x: [530, 205] },
+      left: { d: 'M345 268 L345 175 Q345 155 325 155 L25 155', x: [120, 155] },
+      uturn: { d: 'M345 268 L345 190 Q345 140 320 140 Q295 140 295 190 L295 300', x: [320, 140] },
+      overtake: { d: 'M345 268 C345 215 295 220 295 150 C295 80 345 90 345 25', x: [295, 150] },
+      'curve-r': { d: 'M345 268 L345 250 Q345 175 420 175 L620 175' },
+      'curve-l': { d: 'M345 268 L345 250 Q345 125 220 125 L20 125' },
+      's-r': { d: 'M322 268 C322 230 482 250 482 170 C482 80 322 80 322 10' },
+      's-l': { d: 'M362 268 C362 230 202 250 202 170 C202 80 362 80 362 10' },
+      round: { d: 'M345 268 L347 243 A78 78 0 0 0 347 97 L345 20' },
+      'keep-left': { d: 'M345 268 L345 235 Q345 215 305 205 L305 120 Q305 100 345 90 L345 20' },
+      lot: { d: 'M345 268 L345 210 Q345 190 380 190 L470 190' },
+      mw: { d: 'M418 268 L418 25' },
+    };
+    const line = (d, st, x) => `<path d="${d}" fill="none" stroke="${COL[st]}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${st === 'ok' ? '0' : '14 10'}" marker-end="url(#${u}-${st})" opacity="${st === 'no' ? .9 : 1}"/>`
+      + (st === 'no' && x ? xmark(x[0], x[1]) : '');
+    const add = sc.add || [];
+    add.filter(([k]) => k === 'path').forEach(([, d, st, x]) => { g += line(d, st, x); });
+    const me = sc.me || [];
+    // forbidden first so the allowed arrows stay on top
+    [...me].sort((a, b) => (a[1] === 'no' ? -1 : 1) - (b[1] === 'no' ? -1 : 1)).forEach(([k, st]) => { const p = PATH[k]; if (p) g += line(p.d, st, p.x); });
+    if (me.some(([, st]) => st === 'wait')) g += emo('✋', 298, 262, 24);
+    // other vehicles and people on top of the road
+    add.forEach(([k, ...a]) => {
+      if (k === 'car') g += car(a[0], a[1], a[2], a[3]);
+      else if (k === 'truck') g += truck(a[0], a[1], a[2]);
+      else if (k === 'emo') g += emo(a[0], a[1], a[2], a[3]);
+      else if (k === 'xmark') g += xmark(a[0], a[1]);
+    });
+    if (me.length) { const m = /^M(\d+) (\d+)/.exec(PATH[me[0][0]].d); g += car(+m[1], +m[2] + 32); }
+
+    const defs = Object.entries(COL).map(([k, c]) => `<marker id="${u}-${k}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="${c}"/></marker>`).join('');
+    const pos = sc.sign || (sc.road === 'motorway' ? [490, 230] : special[sc.road] ? [560, 60] : [410, 250]);
+    return `<svg class="sg-scene" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(s.name)}"><defs>${defs}</defs>${g}${signPost(s, pos)}</svg>`;
+  }
+
+  function signPost(s, [x, y]) {
+    return `<g><line x1="${x}" y1="${y}" x2="${x}" y2="${y + 52}" stroke="#495057" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="${x}" cy="${y}" r="30" fill="#fff" opacity=".85"/><image href="${s.img}" x="${x - 26}" y="${y - 26}" width="52" height="52"/></g>`;
+  }
+
+  function viewSigns() {
+    const filter = state.filter || 'all';
+    const items = P.get('items', {});
+    const groups = SIGNS.groups.map((g) => ({ ...g, list: SIGNS.signs.filter((s) => s.group === g.id) }));
+    const shown = filter === 'all' ? groups : groups.filter((g) => g.id === filter);
+    const cell = (s) => {
+      const h = items['s:' + s.id];
+      const mark = h ? (h.at(-1) ? `<span class="sign-mark ok" aria-label="${_t('عرفتيها')}">✓</span>` : `<span class="sign-mark bad" aria-label="${_t('غلطتي فيها')}">✗</span>`) : '';
+      return `<button class="sign-cell" data-act="sign-pop" data-id="${esc(s.id)}" aria-haspopup="dialog">${mark}<span class="sign-svg">${s.svg}</span><span>${esc(s.name)}</span></button>`;
+    };
+    return `
+      ${topbar(_t('علامات المرور'))}
+      <nav class="sg-nav" aria-label="${_t('أنواع العلامات')}">
+        <button class="sg-chip ${filter === 'all' ? 'on' : ''}" data-act="sg-filter" data-id="all">${_t('الكل <em>{0}</em>', SIGNS.signs.length)}</button>
+        ${groups.map((g) => `<button class="sg-chip ${filter === g.id ? 'on' : ''}" style="--c:${sgColor(g.id)}" data-act="sg-filter" data-id="${g.id}"><i></i>${esc(SG.groups[g.id]?.short || g.title)} <em>${g.list.length}</em></button>`).join('')}
+      </nav>
+      <section class="content">
+        ${shown.map((g) => `
+        <section class="sg-sec" style="--c:${sgColor(g.id)}">
+          <header class="sg-head">
+            <div class="grow"><h2>${esc(g.title)}</h2>${fr(g.fr)}</div>
+            <span class="sg-count">${g.list.length}</span>
+          </header>
+          <p class="sg-rule">${esc(g.rule)}${SG.groups[g.id]?.tip ? ` ${esc(SG.groups[g.id].tip)}` : ''}</p>
+          <div class="sign-grid">${g.list.map(cell).join('')}</div>
+          ${filter !== 'all' ? `<button class="btn btn-primary btn-block" data-act="practice" data-id="sign:${g.id}">${_t('{0} امتحن راسك فـ{1}', icon('bolt', 18), esc(SG.groups[g.id]?.short || g.title))}</button>` : ''}
+        </section>`).join('')}
+        <button class="banner" data-act="signs-quiz">
+          <span class="banner-signs">${['stop', 'no-entry', 'curve-right'].map((id) => `<span class="sign-svg">${getSign(id)?.svg || ''}</span>`).join('')}</span>
+          <span class="grow"><b>${_t('امتحن راسك فالعلامات')}</b><small>${_t('{0} علامات عشوائية، 4 اختيارات لكل وحدة', CONFIG.signsQuizLength)}</small></span>
+          <span class="chev">${icon('fwd', 20)}</span>
+        </button>
+      </section>`;
+  }
+
+  // Popup under (or above) the tapped sign. Closes on outside tap, page scroll, resize, Escape or navigation.
+  let signPop = null;
+  function closeSignPop(now = false) {
+    const p = signPop;
+    if (!p) return;
+    signPop = null;
+    document.querySelectorAll('.sign-cell.is-active').forEach((c) => c.classList.remove('is-active'));
+    if (now) { p.remove(); return; }
+    p.classList.remove('open');
+    setTimeout(() => p.remove(), 200);
+  }
+  function openSignPop(cell, id) {
+    const same = signPop?.dataset.id === id;
+    closeSignPop(true);
+    if (same) return;
+    const s = getSign(id), g = getGroup(s.group), G = SG.signs[id] || {};
+    const el = document.createElement('div');
+    el.className = 'sp-pop';
+    el.dataset.id = id;
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', s.name);
+    el.style.setProperty('--c', sgColor(s.group));
+    el.innerHTML = `
+      <span class="sp-arrow"></span>
+      <div class="sp-scroll">
+        <div class="sp-head">
+          <span class="sign-svg">${s.svg}</span>
+          <div class="grow"><span class="sp-tag">${esc(SG.groups[s.group]?.short || g.title)} · <bdi>${esc(s.code)}</bdi></span><h3>${esc(s.name)}</h3>${fr(s.fr)}</div>
+        </div>
+        <p class="sp-desc">${esc(s.desc)}</p>
+        ${signScene(s) ? `<figure class="sp-fig">${signScene(s)}<figcaption><span class="k ok"></span>${_t('مسموح')} <span class="k no"></span>${_t('ممنوع')} <span class="k wait"></span>${_t('نقص / تسنا')}</figcaption></figure>` : ''}
+        ${G.do?.length ? `<div class="sp-do"><b>${_t('{0} شنو خاصك دير', icon('check', 16))}</b><ul>${G.do.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      </div>`;
+    document.body.appendChild(el);
+    cell.classList.add('is-active');
+    signPop = el;
+
+    const r = cell.getBoundingClientRect();
+    const frame = (document.querySelector('.phone') || document.body).getBoundingClientRect();
+    const topLimit = (document.querySelector('.sg-nav')?.getBoundingClientRect().bottom ?? 68) + 8;
+    const m = 10, width = Math.min(frame.width - 2 * m, 460), left = frame.left + (frame.width - width) / 2;
+    const below = innerHeight - r.bottom >= r.top - topLimit;
+    const space = below ? innerHeight - r.bottom - 14 - m : r.top - topLimit - 14;
+    el.style.left = left + 'px';
+    el.style.width = width + 'px';
+    el.querySelector('.sp-scroll').style.maxHeight = Math.max(200, space) + 'px';
+    if (below) el.style.top = r.bottom + 10 + 'px'; else el.style.bottom = innerHeight - r.top + 10 + 'px';
+    const ax = Math.min(Math.max(r.left + r.width / 2 - left, 24), width - 24);
+    el.style.setProperty('--ax', ax + 'px');
+    el.classList.add(below ? 'below' : 'above');
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
+  }
+  document.addEventListener('pointerdown', (e) => {
+    if (signPop && !signPop.contains(e.target) && !e.target.closest('[data-act="sign-pop"]')) closeSignPop();
+  });
+  window.addEventListener('scroll', () => closeSignPop(), { passive: true });
+  window.addEventListener('resize', () => closeSignPop(true));
 
   function viewSignGroup() {
     const g = getGroup(state.id);
@@ -1581,14 +1877,14 @@
         <div class="sign-grid">
           ${list.map((s) => {
             const h = items['s:' + s.id];
-            const mark = h ? (h.at(-1) ? '<span class="sign-mark ok" aria-label="عرفتيها">✓</span>' : '<span class="sign-mark bad" aria-label="غلطتي فيها">✗</span>') : '';
+            const mark = h ? (h.at(-1) ? `<span class="sign-mark ok" aria-label="${_t('عرفتيها')}">✓</span>` : `<span class="sign-mark bad" aria-label="${_t('غلطتي فيها')}">✗</span>`) : '';
             return `
             <button class="sign-cell" data-act="sign" data-id="${esc(s.id)}">
               ${mark}<span class="sign-svg">${s.svg}</span><span>${esc(s.name)}</span>
             </button>`;
           }).join('')}
         </div>
-        <button class="btn btn-primary btn-block" data-act="practice" data-id="sign:${esc(g.id)}">${icon('bolt', 18)} امتحن راسك فهاد النوع</button>
+        <button class="btn btn-primary btn-block" data-act="practice" data-id="sign:${esc(g.id)}">${_t('{0} امتحن راسك فهاد النوع', icon('bolt', 18))}</button>
       </section>`;
   }
 
@@ -1609,8 +1905,8 @@
         </div>
         <div class="callout info"><b>${esc(g.title)}:</b> ${esc(g.rule)}</div>
         <div class="actions">
-          <button class="btn btn-ghost" data-act="sign-step" data-id="${list[i - 1] ? esc(list[i - 1].id) : ''}" ${i > 0 ? '' : 'disabled'}>→ السابقة</button>
-          <button class="btn btn-ghost" data-act="sign-step" data-id="${list[i + 1] ? esc(list[i + 1].id) : ''}" ${i < list.length - 1 ? '' : 'disabled'}>التالية ←</button>
+          <button class="btn btn-ghost" data-act="sign-step" data-id="${list[i - 1] ? esc(list[i - 1].id) : ''}" ${i > 0 ? '' : 'disabled'}>${_t('→ السابقة')}</button>
+          <button class="btn btn-ghost" data-act="sign-step" data-id="${list[i + 1] ? esc(list[i + 1].id) : ''}" ${i < list.length - 1 ? '' : 'disabled'}>${_t('التالية ←')}</button>
         </div>
         <p class="muted center small">${i + 1} / ${list.length}</p>
       </section>`;
@@ -1636,20 +1932,20 @@
     return `
       <header class="topbar quiz-top">
         <div class="quiz-top-row">
-          <button class="icon-btn" data-act="back" aria-label="خروج">${icon('close')}</button>
-          <div class="q-counter">العلامة ${state.index + 1} / ${total}<br><small>امتحان العلامات</small></div>
+          <button class="icon-btn" data-act="back" aria-label="${_t('خروج')}">${icon('close')}</button>
+          <div class="q-counter">${_t('العلامة {0} / {1}<br>', state.index + 1, total)}<small>${_t('امتحان العلامات')}</small></div>
         </div>
         <div class="progress"><i style="width:${(state.index / total) * 100}%"></i></div>
       </header>
       <div class="sign-hero"><span class="sign-svg">${s.svg}</span></div>
       <section class="content">
-        <p class="q-text">شنو كتعني هاد العلامة؟</p>
+        <p class="q-text">${_t('شنو كتعني هاد العلامة؟')}</p>
         <div class="answers">${options}</div>
         ${picked ? `
         <div class="feedback ${ok ? 'ok' : 'bad'}">
-          <h3>${ok ? '✓ جواب صحيح' : `✗ الجواب الصحيح: ${esc(s.name)}`}</h3>
+          <h3>${ok ? _t('✓ جواب صحيح') : `${_t('✗ الجواب الصحيح: {0}', esc(s.name))}`}</h3>
           <p>${esc(s.desc)}</p>
-          <div class="row"><button class="btn btn-primary" data-act="next-sign">${state.index < total - 1 ? 'العلامة التالية ←' : 'شوف النتيجة'}</button></div>
+          <div class="row"><button class="btn btn-primary" data-act="next-sign">${state.index < total - 1 ? _t('العلامة التالية ←') : _t('شوف النتيجة')}</button></div>
         </div>` : ''}
       </section>`;
   }
@@ -1659,23 +1955,23 @@
     const pass = score >= Math.round(total * CONFIG.passRatio);
     const wrong = state.results.filter((r) => !r.ok).map((r) => getSign(r.id));
     return `
-      ${topbar('نتيجة العلامات', { act: 'home', iconName: 'home', label: 'الرئيسية' })}
+      ${topbar(_t('نتيجة العلامات'), { act: 'home', iconName: 'home', label: _t('الرئيسية') })}
       <section class="content">
         <div class="card">
           ${scoreRing(score, total, pass)}
-          <p class="verdict ${pass ? 'ok' : 'bad'}">${pass ? 'مزيان بزاف! 👏' : 'خاصك تراجع العلامات شوية'}</p>
-          <p class="muted center small">+${score * 10} نقطة</p>
+          <p class="verdict ${pass ? 'ok' : 'bad'}">${pass ? _t('مزيان بزاف! 👏') : _t('خاصك تراجع العلامات شوية')}</p>
+          <p class="muted center small">${_t('+{0} نقطة', score * 10)}</p>
         </div>
         ${wrong.length ? `
-          <h3 class="section-title">العلامات اللي غلطتي فيها</h3>
+          <h3 class="section-title">${_t('العلامات اللي غلطتي فيها')}</h3>
           <div class="sign-grid">${wrong.map((s) => `
             <button class="sign-cell" data-act="sign" data-id="${esc(s.id)}"><span class="sign-svg">${s.svg}</span><span>${esc(s.name)}</span></button>`).join('')}
           </div>` : ''}
         <div class="actions">
-          <button class="btn btn-primary" data-act="signs-retry">عاود</button>
-          <button class="btn btn-ghost" data-act="profile">الملف ديالي</button>
+          <button class="btn btn-primary" data-act="signs-retry">${_t('عاود')}</button>
+          <button class="btn btn-ghost" data-act="profile">${_t('الملف ديالي')}</button>
         </div>
-        <button class="btn btn-ghost btn-block" data-act="home">الرجوع للرئيسية</button>
+        <button class="btn btn-ghost btn-block" data-act="home">${_t('الرجوع للرئيسية')}</button>
       </section>`;
   }
 
@@ -1684,18 +1980,18 @@
     const { questions, signs } = mistakeQuestions();
     const empty = !questions.length && !signs.length;
     return `
-      ${topbar('أخطائي')}
+      ${topbar(_t('أخطائي'))}
       <section class="content">
         ${empty ? `
           <div class="card empty">
             <span class="tile-icon" style="--c:var(--ok)">${icon('check', 28)}</span>
-            <b>ما كاين حتى غلط دابا</b>
-            <p class="muted">دوز شي امتحان ولا امتحان العلامات، والأسئلة اللي غادي تغلط فيها غادي تبان هنا باش تراجعها. ملي تجاوب عليها صحيح، كتحيد من هنا.</p>
-            <button class="btn btn-primary" data-act="tests">بدا امتحان</button>
+            <b>${_t('ما كاين حتى غلط دابا')}</b>
+            <p class="muted">${_t('دوز شي امتحان ولا امتحان العلامات، والأسئلة اللي غادي تغلط فيها غادي تبان هنا باش تراجعها. ملي تجاوب عليها صحيح، كتحيد من هنا.')}</p>
+            <button class="btn btn-primary" data-act="tests">${_t('بدا امتحان')}</button>
           </div>` : `
-          <button class="btn btn-primary btn-block" data-act="train-mistakes">${icon('redo', 18)} راجع جميع الأخطاء (${questions.length + signs.length})</button>`}
+          <button class="btn btn-primary btn-block" data-act="train-mistakes">${_t('{0} راجع جميع الأخطاء ({1})', icon('redo', 18), questions.length + signs.length)}</button>`}
         ${questions.length ? `
-          <h2 class="section-title">أسئلة الامتحانات (${questions.length})</h2>
+          <h2 class="section-title">${_t('أسئلة الامتحانات ({0})', questions.length)}</h2>
           <div class="list">${questions.map((q) => `
             <div class="list-item mistake-row">
               ${q.image ? `<img class="series-thumb" src="${esc(q.image)}" alt="">` : `<span class="num">${icon('tests', 20)}</span>`}
@@ -1703,7 +1999,7 @@
             </div>`).join('')}
           </div>` : ''}
         ${signs.length ? `
-          <h2 class="section-title">العلامات (${signs.length})</h2>
+          <h2 class="section-title">${_t('العلامات ({0})', signs.length)}</h2>
           <div class="sign-grid">${signs.map((s) => `
             <button class="sign-cell" data-act="sign" data-id="${esc(s.id)}"><span class="sign-svg">${s.svg}</span><span>${esc(s.name)}</span></button>`).join('')}
           </div>` : ''}
@@ -1711,35 +2007,42 @@
   }
 
   /* ---------------- Settings ---------------- */
+  // language names stay in their own language and script
+  const langSeg = () => `<div class="seg lang-seg" role="group" aria-label="${_t('اللغة')}">
+    ${Object.entries(LANG.langs).map(([k, l]) => `<button data-act="set-lang" data-v="${k}" lang="${l.html}" dir="${l.dir}" aria-pressed="${k === LANG.lang}">${l.name}</button>`).join('')}</div>`;
   function viewSettings() {
     const theme = Store.get('theme', 'light');
     const shuffleOn = Store.get('shuffle', false);
     const me = activeProfile();
     return `
-      ${topbar('الإعدادات')}
+      ${topbar(_t('الإعدادات'))}
       <section class="content">
         <button class="list-item" data-act="profiles">
           ${avatarEl(me.avatar, 'md')}
-          <span class="grow"><b>${esc(me.name)}</b><small>بدل ولا زيد ملف</small></span>
+          <span class="grow"><b>${esc(me.name)}</b><small>${_t('بدل ولا زيد ملف')}</small></span>
           <span class="chev">${icon('fwd', 20)}</span>
         </button>
+        <div class="card setting lang-setting">
+          <div class="grow"><b>${_t('اللغة')}</b><small class="muted">${_t('الدارجة، العربية ولا الأمازيغية')}</small></div>
+          ${langSeg()}
+        </div>
         <div class="card setting">
-          <div class="grow"><b>المظهر</b><small class="muted">الفاتح هو الافتراضي</small></div>
-          <div class="seg" role="group" aria-label="المظهر">
+          <div class="grow"><b>${_t('المظهر')}</b><small class="muted">${_t('الفاتح هو الافتراضي')}</small></div>
+          <div class="seg" role="group" aria-label="${_t('المظهر')}">
             ${THEMES.map((t) => `<button data-act="set-theme" data-v="${t}" aria-pressed="${t === theme}">${THEME_LABEL[t]}</button>`).join('')}
           </div>
         </div>
         <div class="card setting">
-          <div class="grow"><b>خلط ترتيب الأسئلة</b><small class="muted">فالامتحانات والتدريب</small></div>
-          <button class="switch" role="switch" aria-checked="${shuffleOn}" data-act="shuffle" aria-label="خلط ترتيب الأسئلة"><i></i></button>
+          <div class="grow"><b>${_t('خلط ترتيب الأسئلة')}</b><small class="muted">${_t('فالامتحانات والتدريب')}</small></div>
+          <button class="switch" role="switch" aria-checked="${shuffleOn}" data-act="shuffle" aria-label="${_t('خلط ترتيب الأسئلة')}"><i></i></button>
         </div>
         <details class="card credits">
-          <summary><b>مصدر صور العلامات</b><small class="muted">العلامات الرسمية ديال المغرب</small></summary>
-          <p class="muted small">الصور من Wikimedia Commons (ملفات «MA road sign»، والعلامات اللي هي نفسها ففرنسا من ملفات «France road sign»)، تحت تراخيص CC BY-SA 3.0 / 4.0 وCC0 والملكية العامة.</p>
+          <summary><b>${_t('مصدر صور العلامات')}</b><small class="muted">${_t('العلامات الرسمية ديال المغرب')}</small></summary>
+          <p class="muted small">${_t('الصور من Wikimedia Commons (ملفات «MA road sign»، والعلامات اللي هي نفسها ففرنسا من ملفات «France road sign»)، تحت تراخيص CC BY-SA 3.0 / 4.0 وCC0 والملكية العامة.')}</p>
           <ul>${SIGNS.signs.map((x) => `<li><a href="${esc(x.credit.url)}" target="_blank" rel="noopener"><bdi>${esc(x.credit.file)}</bdi></a> — <bdi>${esc(x.credit.author || '—')}</bdi> · <bdi>${esc(x.credit.license)}</bdi></li>`).join('')}</ul>
         </details>
-        <button class="btn btn-ghost btn-block text-bad" data-act="reset">مسح التقدم ديال «${esc(me.name)}»</button>
-        <p class="muted small center">هاد التطبيق للتعلم. القواعد الرسمية هي اللي فمدونة السير (القانون 52.05).</p>
+        <button class="btn btn-ghost btn-block text-bad" data-act="reset">${_t('مسح التقدم ديال «{0}»', esc(me.name))}</button>
+        <p class="muted small center">${_t('هاد التطبيق للتعلم. القواعد الرسمية هي اللي فمدونة السير (القانون 52.05).')}</p>
       </section>`;
   }
 
@@ -1771,6 +2074,8 @@
       case 'infractions': go({ screen: 'infractions' }); break;
       case 'inf-sec': go({ screen: 'inf-sec', id }); break;
       case 'lights': go({ screen: 'lights' }); break;
+      case 'drive': go({ screen: 'drive' }); break;
+      case 'drive-level': go({ screen: 'drive-play', id }); break;
       case 'light': go({ screen: 'light', id }); break;
       case 'light-step': state.id = id; render(); break;
       case 'lights-sim': go({ screen: 'lights-sim', sit: id || 'day' }); break;
@@ -1797,7 +2102,7 @@
       case 'switch-profile': Store.set('active', id); goHome(); break;
       case 'delete-profile': {
         const p = activeProfile();
-        if (confirm(`واش متأكد بغيتي تمسح الملف ديال «${p.name}» وجميع النتائج ديالو؟ ما يمكنش ترجعو.`)) { deleteProfile(p.id); resetTo({ screen: 'home' }); }
+        if (confirm(`${_t('واش متأكد بغيتي تمسح الملف ديال «{0}» وجميع النتائج ديالو؟ ما يمكنش ترجعو.', p.name)}`)) { deleteProfile(p.id); resetTo({ screen: 'home' }); }
         break;
       }
       // series quiz
@@ -1806,11 +2111,11 @@
       case 'clear': clearSelection(); break;
       case 'validate': validate(false); break;
       case 'next': next(); break;
-      case 'quit': if (confirm('بغيتي تخرج من الامتحان؟')) { state.leaving = true; back(); } break;
+      case 'quit': if (confirm(_t('بغيتي تخرج من الامتحان؟'))) { state.leaving = true; back(); } break;
       case 'restart': restartQuiz(); break;
       case 'retry-wrong': {
         const wrong = state.questions.filter((q) => !state.answers[q.uid]?.ok);
-        launchQuiz(wrong, 'train', { type: 'retry' }, 'عاود الغالطين', true);
+        launchQuiz(wrong, 'train', { type: 'retry' }, _t('عاود الغالطين'), true);
         break;
       }
       case 'review': go({ ...state, screen: 'review', reviewIndex: Number(el.dataset.i) }); break;
@@ -1818,12 +2123,12 @@
       case 'zoom': openLightbox(currentImage()); break;
       case 'train-mistakes': {
         const m = mistakeQuestions();
-        launchQuiz(shuffle([...m.questions, ...m.signs.map(signQuestion)]), 'train', { type: 'mistakes' }, 'مراجعة الأخطاء');
+        launchQuiz(shuffle([...m.questions, ...m.signs.map(signQuestion)]), 'train', { type: 'mistakes' }, _t('مراجعة الأخطاء'));
         break;
       }
       // custom exam & practice
       case 'custom': go({ screen: 'custom', build: buildCustom() }); break;
-      case 'start-custom': launchQuiz(state.build.questions, el.dataset.mode, { type: 'custom' }, 'امتحان مخصص'); break;
+      case 'start-custom': launchQuiz(state.build.questions, el.dataset.mode, { type: 'custom' }, _t('امتحان مخصص')); break;
       case 'practice': practiceTopic(id); break;
       case 'category': go({ screen: 'category', id }); break;
       case 'start-category': startCategory(id, el.dataset.mode); break;
@@ -1832,6 +2137,8 @@
       case 'lesson-step': markRead(id); state.id = id; render(); break;
       // signs
       case 'sign-group': go({ screen: 'sign-group', id }); break;
+      case 'sign-pop': openSignPop(el, id); break;
+      case 'sg-filter': state.filter = id; render(); break;
       case 'sign': go({ screen: 'sign', id }); break;
       case 'sign-step': state.id = id; render(); break;
       case 'signs-quiz': startSignsQuiz(SIGNS.signs); break;
@@ -1840,16 +2147,18 @@
       case 'next-sign': nextSign(); break;
       // settings
       case 'shuffle': Store.set('shuffle', !Store.get('shuffle', false)); render(); break;
+      case 'set-lang': LANG.set?.(el.dataset.v); break;
       case 'set-theme': Store.set('theme', el.dataset.v); applyTheme(el.dataset.v); render(); break;
       case 'reset': {
         const p = activeProfile();
-        if (confirm(`واش متأكد بغيتي تمسح النتائج، الأخطاء والدروس المقروءة ديال «${p.name}»؟`)) { Store.removePrefix(`p.${p.id}.`); render(); }
+        if (confirm(`${_t('واش متأكد بغيتي تمسح النتائج، الأخطاء والدروس المقروءة ديال «{0}»؟', p.name)}`)) { Store.removePrefix(`p.${p.id}.`); render(); }
         break;
       }
     }
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && signPop) { closeSignPop(); return; }
     const box = document.querySelector('.lightbox');
     if (box) { if (e.key === 'Escape') box.remove(); return; }
     if (state.screen === 'profile-form') {
