@@ -61,8 +61,8 @@
         ${win ? `<div class="go-stars">${[1, 2, 3].map((k) => `<i class="${k <= stars ? 'on' : ''}">★</i>`).join('')}</div>` : ''}
         ${text ? `<small>${text}</small>` : ''}
         <div class="go-btns">
-          <button class="btn btn-gray" data-go="retry">${o.icon('redo', 18, 2.2)} ${o.L('عاود', 'أعد')}</button>
-          ${win && next ? `<button class="btn btn-filled" data-go="next">${o.L('الجاي', 'التالي')} ${o.icon('fwd', 18, 2.4)}</button>` : ''}
+          <button class="btn btn-gray" data-go="retry">${o.icon('redo', 18, 2.2)} ${_t('عاود')}</button>
+          ${win && next ? `<button class="btn btn-filled" data-go="next">${_t('الجاي')} ${o.icon('fwd', 18, 2.4)}</button>` : ''}
         </div>
       </div>`;
     box.addEventListener('click', (e) => {
@@ -146,10 +146,10 @@
     const ui = document.createElement('div');
     ui.className = 'game-ui';
     ui.innerHTML = `
-      <label class="steer"><span>${o.icon('back', 18, 2.6)}</span><input type="range" min="-100" max="100" value="0" dir="ltr" aria-label="${o.L('الفولان', 'المقود')}"><span>${o.icon('fwd', 18, 2.6)}</span></label>
+      <label class="steer"><span>${o.icon('back', 18, 2.6)}</span><input type="range" min="-100" max="100" value="0" dir="ltr" aria-label="${_t('الفولان')}"><span>${o.icon('fwd', 18, 2.6)}</span></label>
       <div class="pedals">
-        <button class="pedal" data-p="rev">${o.icon('back', 18, 2.6).replace('<svg', '<svg style="transform:rotate(90deg)"')} ${o.L('اللور', 'الخلف')}</button>
-        <button class="pedal" data-p="fwd">${o.icon('back', 18, 2.6).replace('<svg', '<svg style="transform:rotate(-90deg)"')} ${o.L('القدام', 'الأمام')}</button>
+        <button class="pedal" data-p="rev">${o.icon('back', 18, 2.6).replace('<svg', '<svg style="transform:rotate(90deg)"')} ${_t('اللور')}</button>
+        <button class="pedal" data-p="fwd">${o.icon('back', 18, 2.6).replace('<svg', '<svg style="transform:rotate(-90deg)"')} ${_t('القدام')}</button>
       </div>`;
     root.append(ui);
     const range = ui.querySelector('input');
@@ -176,8 +176,8 @@
       const stars = moves <= 2 ? 3 : moves <= 4 ? 2 : 1;
       if (win) o.onWin?.(stars);
       overlay(root, o, {
-        win, stars, title: win ? o.L('مزيان!', 'أحسنت!') : why,
-        text: win ? (moves === 1 ? o.L('حركة وحدة', 'حركة واحدة') : o.L(`${moves} ديال الحركات`, `${moves} حركات`)) : '',
+        win, stars, title: win ? _t('مزيان!') : why,
+        text: win ? (moves === 1 ? _t('حركة وحدة') : _t('{0} ديال الحركات', moves)) : '',
         retry: reset, next: o.next,
       });
     };
@@ -197,8 +197,8 @@
         car.y -= car.v * Math.cos(car.th) * dt;
         car.th += (car.v / CAR.base) * Math.tan(car.delta) * dt;
         const poly = carPoly(car);
-        if (obstacles.some((ob) => overlap(poly, ob))) end(false, o.L('ضربتي!', 'اصطدمت!'));
-        else if (poly.some(([x, y]) => x < -0.5 || x > lv.W + 0.5 || y < -1 || y > lv.H + 1)) end(false, o.L('خرجتي من الطريق', 'خرجت من الطريق'));
+        if (obstacles.some((ob) => overlap(poly, ob))) end(false, _t('ضربتي!'));
+        else if (poly.some(([x, y]) => x < -0.5 || x > lv.W + 0.5 || y < -1 || y > lv.H + 1)) end(false, _t('خرجتي من الطريق'));
         else {
           const ok = inside(poly, lv.target) && lv.aligned(car.th);
           still = ok && car.v === 0 ? still + dt : 0;
@@ -247,10 +247,10 @@
     const ui = document.createElement('div');
     ui.className = 'game-ui';
     ui.innerHTML = `
-      <label class="steer clutch" dir="ltr"><b>${o.L('الدبرياج', 'القابض')}</b><input type="range" min="0" max="100" value="100" dir="ltr" aria-label="${o.L('الدبرياج', 'القابض')}"><small><span>${o.L('مطلوق', 'محرر')}</span><span>${o.L('مزير', 'مضغوط')}</span></small></label>
+      <label class="steer clutch" dir="ltr"><b>${_t('الدبرياج')}</b><input type="range" min="0" max="100" value="100" dir="ltr" aria-label="${_t('الدبرياج')}"><small><span>${_t('مطلوق')}</span><span>${_t('مزير')}</span></small></label>
       <div class="pedals three">
-        <button class="pedal hb on" data-p="hb">${o.icon('flag', 18, 2.4)} ${o.L('فران اليد', 'فرامل اليد')}</button>
-        <button class="pedal" data-p="gas">${o.icon('bolt', 18, 2.4)} ${o.L('البنزين', 'البنزين')}</button>
+        <button class="pedal hb on" data-p="hb">${o.icon('flag', 18, 2.4)} ${_t('فران اليد')}</button>
+        <button class="pedal" data-p="gas">${o.icon('bolt', 18, 2.4)} ${_t('البنزين')}</button>
       </div>`;
     root.append(ui);
     const clutch = ui.querySelector('input');
@@ -274,7 +274,7 @@
       done = true;
       const stars = s.back < 0.05 && s.t < 14 ? 3 : s.back < 0.2 ? 2 : 1;
       if (win) o.onWin?.(stars);
-      overlay(root, o, { win, stars, title: win ? o.L('مزيان!', 'أحسنت!') : why, text: '', retry: reset, next: o.next });
+      overlay(root, o, { win, stars, title: win ? _t('مزيان!') : why, text: '', retry: reset, next: o.next });
     };
 
     function step(dt) {
@@ -294,9 +294,9 @@
         s.v += a * dt;
         s.pos += s.v * dt;
         if (s.pos < 0) s.back = Math.max(s.back, -s.pos);
-        if (e - s.eSlow > 0.7 && s.v < 0.5) end(false, o.L('طلقتي الدبرياج بزربة', 'حررت القابض بسرعة'));
-        else if (s.rpm < 520) end(false, o.L('طفات ليك الطوموبيل', 'توقف المحرك'));
-        else if (s.pos < -0.5) end(false, o.L('رجعتي اللور', 'رجعت إلى الخلف'));
+        if (e - s.eSlow > 0.7 && s.v < 0.5) end(false, _t('طلقتي الدبرياج بزربة'));
+        else if (s.rpm < 520) end(false, _t('طفات ليك الطوموبيل'));
+        else if (s.pos < -0.5) end(false, _t('رجعتي اللور'));
         else if (s.pos >= GOAL) end(true);
       }
       draw();

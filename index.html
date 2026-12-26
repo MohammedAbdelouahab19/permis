@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="light">
+<html lang="ar-MA" dir="rtl" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,24 +12,83 @@
       if (t === 'auto') document.documentElement.removeAttribute('data-theme');
       else document.documentElement.setAttribute('data-theme', t);
     } catch (e) { /* storage blocked: stay light */ }
+    // language: direction + font before the first paint (the dictionary itself is loaded by js/i18n.js)
+    try {
+      var l = JSON.parse(localStorage.getItem('permis.lang') || '"dar"');
+      var H = { dar: ['ar-MA', 'rtl'], ar: ['ar', 'rtl'], zgh: ['zgh', 'ltr'] }[l];
+      if (H) { document.documentElement.lang = H[0]; document.documentElement.dir = H[1]; }
+      if (l === 'zgh') document.write('<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tifinagh&display=swap" rel="stylesheet">');
+    } catch (e) { /* stay Darija */ }
   </script>
+  <!-- only the glyphs of the word ⵜⴰⵎⴰⵣⵉⵖⵜ (language picker); the full Tifinagh font loads only in Amazigh -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tifinagh&text=%E2%B5%9C%E2%B4%B0%E2%B5%8E%E2%B4%B0%E2%B5%A3%E2%B5%89%E2%B5%96%E2%B5%9C&display=swap" rel="stylesheet">
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/styles.css?v=17">
+  <link rel="stylesheet" href="css/styles.css?v=40">
 </head>
 <body>
   <div class="backdrop" aria-hidden="true">
     <svg class="w1" viewBox="0 0 1200 220" preserveAspectRatio="none"><path d="M0 110 C100 50 200 50 300 110 S500 170 600 110 S800 50 900 110 S1100 170 1200 110"/><path d="M0 150 C100 100 200 100 300 150 S500 200 600 150 S800 100 900 150 S1100 200 1200 150"/></svg>
     <svg class="w2" viewBox="0 0 1200 220" preserveAspectRatio="none"><path d="M0 110 C100 50 200 50 300 110 S500 170 600 110 S800 50 900 110 S1100 170 1200 110"/><path d="M0 150 C100 100 200 100 300 150 S500 200 600 150 S800 100 900 150 S1100 200 1200 150"/></svg>
   </div>
+  <!-- Launch animation (pure CSS, ~9 KB): red → amber → green, then our car drives off down a 3D road past road signs.
+       Shown once per launch (sessionStorage), tap / any key skips it. Flutter later: same timeline as a native splash + Lottie/Rive. -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="spl-sky"><i class="spl-glow"></i>
+      <svg class="spl-city" viewBox="0 0 400 40" preserveAspectRatio="none"><path d="M0 40V28h14V18h10v10h8V12h12v16h10V22h8V8l6-4 6 4v24h10V20h14v20h6V16h10v8h12V10h8v14h10V26h12V14l8-6 8 6v26h8V20h14v20h10V24h10V12h12v14h8V18h12v22h8V28h14v12z"/></svg>
+    </div>
+    <div class="spl-world"><div class="spl-ground"><div class="spl-road"></div></div></div>
+    <div class="spl-signs">
+      <span class="spl-sign r" style="--d:1.15s"><img src="assets/signs/speed-60.svg" alt=""></span>
+      <span class="spl-sign l" style="--d:1.35s"><img src="assets/signs/pedestrians.svg" alt=""></span>
+      <span class="spl-sign r" style="--d:1.6s"><img src="assets/signs/priority-road.svg" alt=""></span>
+      <span class="spl-sign l" style="--d:1.8s"><img src="assets/signs/no-overtake.svg" alt=""></span>
+    </div>
+    <div class="spl-tl"><i class="red"></i><i class="amber"></i><i class="green"></i></div>
+    <svg class="spl-car" viewBox="0 0 160 110">
+      <ellipse cx="80" cy="104" rx="74" ry="7" fill="rgba(0,0,0,.45)"/>
+      <rect x="10" y="78" width="26" height="26" rx="6" fill="#111827"/><rect x="124" y="78" width="26" height="26" rx="6" fill="#111827"/>
+      <path d="M30 40 Q36 14 58 12 H102 Q124 14 130 40 Z" fill="#0a4d35"/>
+      <path d="M40 38 Q45 20 61 19 H99 Q115 20 120 38 Z" fill="#b9e5d0" opacity=".75"/>
+      <rect x="6" y="38" width="148" height="50" rx="14" fill="#0e6b4a"/>
+      <rect x="6" y="66" width="148" height="22" rx="10" fill="#0b5c40"/>
+      <rect class="spl-tail" x="12" y="46" width="30" height="13" rx="5"/><rect class="spl-tail" x="118" y="46" width="30" height="13" rx="5"/>
+      <rect x="56" y="62" width="48" height="16" rx="3" fill="#fff"/>
+      <text x="80" y="74.5" font-size="11" font-weight="800" text-anchor="middle" fill="#121a2e" font-family="system-ui, sans-serif" direction="ltr">B | ب</text>
+    </svg>
+    <div class="spl-brand"><span class="spl-b">B</span><b>Permis</b><small data-i18n>رخصة السياقة</small></div>
+  </div>
+  <script>
+    (function () {
+      var s = document.getElementById('splash');
+      var seen = false;
+      try { seen = sessionStorage.getItem('permis.splash') === '1'; sessionStorage.setItem('permis.splash', '1'); } catch (e) {}
+      if (seen) { s.remove(); return; }
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var done = function () {
+        if (!s.parentNode || s.classList.contains('out')) return;
+        s.classList.add('out');
+        setTimeout(function () { s.remove(); }, 420);
+      };
+      var t = setTimeout(done, reduce ? 900 : 2900);
+      var skip = function () { clearTimeout(t); done(); };
+      s.addEventListener('pointerdown', skip);
+      addEventListener('keydown', skip, { once: true });
+    })();
+  </script>
   <div class="phone">
     <main id="app" aria-live="polite"></main>
   </div>
 
-  <script src="data/series.js?v=17"></script>
-  <script src="data/signs.js?v=17"></script>
-  <script src="data/lessons.js?v=17"></script>
-  <script src="data/rules.js?v=17"></script>
-  <script src="js/drive.js?v=17"></script>
-  <script src="js/app.js?v=17"></script>
+  <script src="data/series.js?v=40"></script>
+  <script src="data/signs.js?v=40"></script>
+  <script src="data/lessons.js?v=40"></script>
+  <script src="data/rules.js?v=40"></script>
+  <script src="data/infractions.js?v=40"></script>
+  <script src="data/lights.js?v=40"></script>
+  <script src="data/signs-guide.js?v=40"></script>
+  <script src="js/i18n.js?v=40"></script>
+  <script src="js/drive.js?v=40"></script>
+  <script src="js/app.js?v=40"></script>
 </body>
 </html>

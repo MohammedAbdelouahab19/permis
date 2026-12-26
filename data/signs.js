@@ -750,7 +750,7 @@ window.PERMIS_SIGNS = {
   {
    "id": "no-parking",
    "group": "prohibition",
-   "name": "الوقوف ممنوع",
+   "name": "التوقف ممنوع",
    "fr": "Stationnement interdit",
    "desc": "ممنوع تخلي الطوموبيل واقفة مدة (stationnement)، ولكن مسموح تتوقف شوية باش يطلع ولا ينزل شي واحد.",
    "code": "FR B6a1",
@@ -962,7 +962,7 @@ window.PERMIS_SIGNS = {
    "group": "indication",
    "name": "موقف السيارات",
    "fr": "Parking",
-   "desc": "بلاصة مخصصة للوقوف ديال الطوموبيلات.",
+   "desc": "بلاصة مخصصة للتوقف ديال الطوموبيلات.",
    "code": "FR C1a",
    "img": "assets/signs/parking.svg",
    "credit": {
