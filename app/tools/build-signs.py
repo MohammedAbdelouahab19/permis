@@ -72,7 +72,7 @@ SIGNS = {
     'no-horn': ('prohibition', 'ممنوع استعمال المنبه', 'Signaux sonores interdits', 'ممنوع تضرب الكلاكسون، من غير فحالة خطر حال ما يمكنش تتفاداه.'),
     'no-trucks': ('prohibition', 'ممنوع على شاحنات البضائع', 'Accès interdit aux véhicules de transport de marchandises', 'ممنوع على الشاحنات ديال نقل البضائع يدخلو لهاد الطريق.'),
     'height': ('prohibition', 'العلو محدود فـ4,5 متر', 'Hauteur limitée', 'ممنوع تدوز إلا كان العلو ديال العربة (مع الحمولة) كيفوت الرقم المكتوب (هنا 4,5 متر). غالبا قبل قنطرة ولا نفق.'),
-    'no-parking': ('prohibition', 'الوقوف ممنوع', 'Stationnement interdit', 'ممنوع تخلي الطوموبيل واقفة مدة (stationnement)، ولكن مسموح تتوقف شوية باش يطلع ولا ينزل شي واحد.'),
+    'no-parking': ('prohibition', 'التوقف ممنوع', 'Stationnement interdit', 'ممنوع تخلي الطوموبيل واقفة مدة (stationnement)، ولكن مسموح تتوقف شوية باش يطلع ولا ينزل شي واحد.'),
     'no-stopping': ('prohibition', 'التوقف والوقوف ممنوعان', 'Arrêt et stationnement interdits', 'ممنوع تحبس الطوموبيل نهائيا فهاد الجهة ديال الطريق، حتى لشوية.'),
     # End of prohibition
     'end-all': ('end', 'نهاية جميع المنوعات', 'Fin de toutes les interdictions', 'كتلغي جميع المنوعات اللي كانت مفروضة على العربات وهي كتسير (السرعة، التجاوز...).'),
@@ -89,7 +89,7 @@ SIGNS = {
     'min-30': ('obligation', 'السرعة الدنيا 30 كلم/س', 'Vitesse minimale obligatoire', 'ما خاصكش تسوق بأقل من 30 كلم فالساعة، إلا إذا كانت الظروف كتفرض عليك.'),
     'bike': ('obligation', 'ممر إجباري للدراجات', 'Piste obligatoire pour cycles', 'هاد الممر خاص بالدراجات العادية، وأصحاب الدراجات ملزمين يستعملوه.'),
     # Indication
-    'parking': ('indication', 'موقف السيارات', 'Parking', 'بلاصة مخصصة للوقوف ديال الطوموبيلات.'),
+    'parking': ('indication', 'موقف السيارات', 'Parking', 'بلاصة مخصصة للتوقف ديال الطوموبيلات.'),
     'hospital': ('indication', 'مؤسسة طبية (مستشفى)', 'Établissement médical', 'قريب من مستشفى ولا مؤسسة طبية. سوق بهدوء وتفادى استعمال المنبه.'),
     'first-aid': ('indication', 'مركز الإسعاف', 'Poste de secours', 'كاين مركز ديال الإسعافات الأولية قريب.'),
     'one-way': ('indication', 'طريق ذات اتجاه واحد', 'Sens unique', 'الطريق كاملة كتمشي فهاد الاتجاه، ما كاينش اللي جاي من القدام.'),

@@ -25,6 +25,12 @@ app/
   data/lessons.js     les cours (9 دروس) b blocks: p / h / list / tip / warn / signs
   data/rules.js       القواعد الذهبية: 9 decks (58 carte), kol carte: qa3ida 9sira + حيلة + plaques ola ra9m kbir
   js/drive.js         السوق: mini-jeux dyal l-examen pratique (الكرينو، البلاصة باللور، الطلعة), canvas
+  js/drive/           السوق 3D (three.js mn CDN, kayt7mmel ghir mnin kat7ell): engine / maneuvers / city / index
+  js/i18n.js          3 loghat: _t('… {0} …', x) + tarjama dyal les fichiers data (الدارجة hiya l-asl)
+  data/i18n/          ar.js w zgh.js, mولّدين b tools/i18n/build.py (ma t3eddelhomch b l-yed)
+  data/infractions.js المخالفات والعقوبات (page infographic)
+  data/lights.js      الأضواء: 8 anwa3 + 14 7ala (cours, simulateur, tableau)
+  data/signs-guide.js chno khassek dir + rasm l kol 3alama (popup)
   assets/videos/      tsawer dyal les questions (dossier l kol vidéo: q01.jpg, q02.jpg...)
   assets/audio/       sout dyal les questions (<id>.mp3), mn tools/tts (ila kayn)
   tools/build-data.ps1  y3awed ygénéré series.js + "video N/questions video N.txt"
@@ -89,13 +95,23 @@ Tlanci b Python 3la Mac: `python3 -m http.server 8080` men dossier `app/`.
 - الكرينو w البلاصة باللور: voiture mn l-fou9 (modèle bicyclette), volant = slider, pedals قدام / لور (wla les flèches). Darba ola khrouj = khasra. Rbe7 = l-voiture west l-blassa, msta9ima w wa9fa. Les étoiles 3la 7sab 3adad l-7arakat.
 - الطلعة: dbriyaj (slider), بنزين, فران اليد. Kat-tfa ila nzel l-moteur ta7t 520 tr/min, ola ila tle9ti d-dbriyaj b zerba; khasra ila rje3ti l-lor ktar mn 50 cm.
 - Les niveaux t-testaw b simulation (nafs l-physique) bach nt2akdo belli kayt9ddo ytrb7o.
-- Les étoiles f `permis.p.<id>.drive.best`.
+- Les étoiles f `permis.p.<id>.drive.mini`.
 
 ### Les catégories dyal l-permis
 - Daba ghir B. Ghadi nzidou les autres (Maroc) mn ba3d: kol catégorie ghadi tkoun 3ndha `series.json` dyalha.
 
-### Langue
-- `L(darija, arabic)` f `app.js`: kol texte b jouj (الدارجة / العربية), switch f l-accueil w f الإعدادات (`permis.lang`). Les questions b9aw kima homa.
+### Langues (الدارجة / العربية / ⵜⴰⵎⴰⵣⵉⵖⵜ)
+- Kol nas f l-code w f `data/` mktoub b darija. F l-interface: `_t('… {0} …', x)`; `js/i18n.js` kay7mmel ghir l-qamous dyal l-logha l-mkhtara w kaytarjem les fichiers data. Tbdil l-logha (première page wla الإعدادات) kay3awed y7mmel l-page.
+- Amazigh mktoub f `tools/i18n/out/` b l-7ourouf l-latinia dyal IRCAM w kayt7ewwel l Tifinagh; l-page katweli LTR. Khassha mouraja3a mn chi wa7ed kayhder biha.
+- Zdti nas jdid? `node tools/i18n/extract-data.js` (data), `python3 tools/i18n/build.py extract` (interface), tarjem li naqes f `tools/i18n/out/`, mn ba3d `python3 tools/i18n/build.py` (khasso y3ti 0 missing). Les termes: `tools/i18n/GLOSSARY.md`.
+
+### Les pages l-khrin
+- **المخالفات والعقوبات**: hub b 8 cartes, kol qism f page bou7dha.
+- **الأضواء**: 8 anwa3, page l kol ضو, simulateur dyal l-7alat, w tableau (الحالات × الأضواء).
+- **علامات المرور**: page wa7da b chips l kol 3a2ila; tap 3la 3alama -> popup b rasm w "شنو خاصك دير".
+- **السوق 3D**: 5 مناورات + مدينة (khassa l-internet l-merra l-wla bach t7mmel three.js). `?debug` kay3ti `window.__drv`. Les étoiles f `drive.best`, w dyal les mini-jeux f `drive.mini`.
+- **الوقوف = arrêt (7bsa 9sira), التوقف = stationnement** (b7al les questions dyal l-banque).
+- **Splash**: animation CSS mnin kat7ell l-app (merra wa7da f kol session, tap kaydouzha).
 
 ### Offline (tsawer f t-téléphone)
 - `sw.js` kay7fed kol fichier dyal `assets/` l-merra l-wla li kayban. Mnin kat7ell série, tsawer dyalha kayt7mlou 9bel.
@@ -111,7 +127,10 @@ node gemini-tts.mjs                # ga3 li ma 3ndhomch sout (y9der ytwe9ef w y3
 - L-clé: dirha nta f `tools/tts/.env` (`GEMINI_API_KEY=...`, mn https://aistudio.google.com/apikey). `.env` ma kaytla3ch l git.
 - Kaykteb `app/assets/audio/<id>.mp3` (mono 32 kbps, ~4 Ko/s) w kayzid `audio` f series.json/js. L-app kat9ra l-mp3 ila kayn, sinon sout dyal l-appareil.
 
-## Les questions (1409 so2al mn 113 vidéo dyal la chaîne)
+## Les questions (1409 so2al mn 113 vidéo dyal la chaîne + 80 dyalna)
+
+Les 80 dyalna (`o-…`, ماشي منقولين) f `tools/original/questions.json`, b chno khass ytsawer f `tools/original/PHOTOS.md`.
+`node tools/original/add-to-bank.mjs` kayzidhom l series.json/js bla ma y3awed yبني kolchi. `build-series.mjs` kay7taj `out/storyboards` (machi f git).
 
 Pipeline f `tools/youtube/` (Windows / Mac, khass Node + Chrome):
 
@@ -147,9 +166,9 @@ F l-app: "الامتحانات" fiha les séries + "حسب نوع السؤال" 
 | `P` (clés `permis.p.<id>.*`) | box/table wa7ed l kol profil (Hive / sqflite) |
 | `readiness()`, `topicStats()`, `buildCustom()` | service Dart pur (testable) |
 | state dyal quiz f `app.js` | `ChangeNotifier` / Riverpod / Bloc |
-| `VIEWS` (welcome, home, hub, rules, rule-deck, drive-play, tests, sign-series, intro, quiz, results, review, lessons, lesson, signs, sign-group, sign, signs-quiz, signs-result, mistakes, settings, profile, profiles, profile-form) | Widgets (screens, Cupertino) + `Navigator` |
+| `VIEWS` (welcome, home, hub, rules, rule-deck, drive-play, tests, sign-series, intro, quiz, results, review, lessons, lesson, signs, sign, infractions, inf-sec, lights, light, lights-sim, lights-table, drive-3d, signs-quiz, signs-result, mistakes, settings, profile, profiles, profile-form) | Widgets (screens, Cupertino) + `Navigator` |
 | `Voice` (mp3 mn Gemini, sinon speechSynthesis) | `just_audio` + `flutter_tts` |
-| `L()` (darija / arabic) | `intl` + fichiers `.arb` |
+| `_t()` (darija / arabic / amazigh) | `intl` + fichiers `.arb` |
 | `data/rules.js` | json asset + `RuleDeck` / `RuleCard` |
 | `js/drive.js` (canvas) | `flame` (un jeu par niveau) |
 | `sw.js` (cache offline) | assets f l-app (déjà offline) |

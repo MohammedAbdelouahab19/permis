@@ -1,0 +1,4626 @@
+[
+ {
+  "id": "signs-01",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "مخارج الطريق السيار",
+  "rule": "لوحة المخرج (سهم مائل + اسم المدينة) كتبين المسافة (400 م، 1000 م) ورقم المخرج؛ باش نخرج نشد المسلك اليمين، واللي غادي لوجهة أخرى يبقى فالمسلك الرئيسي (تحقق)",
+  "weight": 9,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s35"
+  ]
+ },
+ {
+  "id": "signs-02",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "الخط المتصل والمتقطع بين المسالك",
+  "rule": "الخط المتقطع كيسمح بتغيير المسلك، والخط المتصل ما كيتقطعش وما كنبدلش المسلك عبرو",
+  "weight": 7,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-t01"
+  ]
+ },
+ {
+  "id": "signs-03",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "الألوان الإرشادية: بني وأزرق",
+  "rule": "البني = أماكن ومسارات سياحية (متاحف، غابات، معالم)، والمربع الأزرق = إرشاد (منظر، مستشفى...)",
+  "weight": 7,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s32"
+  ]
+ },
+ {
+  "id": "signs-04",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "العلامات الصفراء المؤقتة (الأشغال)",
+  "rule": "العلامة الصفراء مؤقتة؛ علامة الأشغال كتنبه على خطر ممكن من اليمين ولا اليسار وكتفرض نقص السرعة",
+  "weight": 6,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s30"
+  ]
+ },
+ {
+  "id": "signs-05",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "لون لوحات الطريق السيار",
+  "rule": "لوحات الطريق السيار عندها لون خاص وساعات عليها شعار الطريق السيار؛ واللوحة البيضاء ديال مدينة = طريق عادية",
+  "weight": 6,
+  "visual": true,
+  "covered": "no",
+  "ours": [],
+  "conflict": "مدخلين كيقولو لوحات الطريق السيار زرقاء، ومدخل واحد كيقول خضراء"
+ },
+ {
+  "id": "signs-06",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "اللوحة التكميلية بالأسهم = الامتداد",
+  "rule": "اللوحة اللي فيها أسهم تحت علامة الخطر كتبين طول المنطقة الخطيرة (مثلا 5 كلم) ماشي البعد؛ البعد كيبقى 150 م خارج المدينة و50 م داخلها",
+  "weight": 5,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v82-11"
+  ]
+ },
+ {
+  "id": "signs-07",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة المنعرج الخطير",
+  "rule": "السهم داخل المثلث = منعرج قدام، كنقص السرعة؛ وإلا كانت تحتها دائرة 60، التحديد كيبدا من العلامة",
+  "weight": 5,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s01",
+   "v82-11"
+  ]
+ },
+ {
+  "id": "signs-08",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "السكة الحديدية بلا حواجز",
+  "rule": "المثلث اللي فيه قطار كينبه على سكة بلا حواجز ولا بنصف حواجز، خاصني نكون مستعد نوقف",
+  "weight": 5,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s02"
+  ]
+ },
+ {
+  "id": "signs-09",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامات مجتمعة: منع + إجبار",
+  "rule": "منع (يسار ولا لقدام) مع إجبار اليمين = اليمين وحدو مسموح؛ طريق منحرفة لليمين والمباشرة ممنوعة",
+  "weight": 5,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s05"
+  ]
+ },
+ {
+  "id": "signs-10",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامات الإجبار الزرقاء بالسهم",
+  "rule": "الدائرة الزرقاء بالسهم كتفرض الاتجاه: يمين، يسار، لقدام ولا لقدام ويسار",
+  "weight": 5,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s06"
+  ]
+ },
+ {
+  "id": "signs-11",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "لوحات تأكيد الاتجاه والمسافات",
+  "rule": "اللوحة الزرقاء كتأكد أن الطريق صحيحة نحو المدن المذكورة، والرقم حدا المدينة = الكيلومترات المتبقية (رقم المخرج كيكون فدائرة)",
+  "weight": 5,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s33"
+  ]
+ },
+ {
+  "id": "signs-12",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "الأسهم المرسومة فالمسالك",
+  "rule": "السهم المرسوم فالمسلك كيلزم نتبع الاتجاه ديالو: سهم لقدام = غير لقدام، مسلك اليسار للدوران يسار واليمين لليمين مع الغمازة",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s34"
+  ]
+ },
+ {
+  "id": "signs-13",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة تضييق الطريق",
+  "rule": "علامة كتبين الطريق غادي تضيق من الجهة اللي فالرسم (اليسار ولا اليمين)، والمؤقتة صفراء",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s07"
+  ]
+ },
+ {
+  "id": "signs-14",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة تحديد السرعة = حد أقصى",
+  "rule": "الدائرة الحمراء بالرقم (40، 60، 80...) كتحدد السرعة القصوى، ماشي سرعة إجبارية",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v82-04"
+  ]
+ },
+ {
+  "id": "signs-15",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامات منع المرور",
+  "rule": "المنع الكلي كيمنع جميع المركبات فالاتجاهين؛ كاين علامات كتمنع الراجلين ولا الدراجات بمحرك، وبعضها كيعني حتى الراكبين والمارين",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s08"
+  ]
+ },
+ {
+  "id": "signs-16",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "ألوان ترقيم الطرق",
+  "rule": "الإطار فوق رقم الطريق ولا العمود الكيلومتري: أحمر = وطنية، أصفر = جهوية، أبيض = إقليمية؛ والطريق الوطنية تقدر تكون عادية ولا سريعة",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s31"
+  ]
+ },
+ {
+  "id": "signs-17",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "باحة الاستراحة",
+  "rule": "باحة الاستراحة جزء من الطريق السيار، مفتوحة للجميع ومجانية، وفيها وقود وموقف ومطعم",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s37"
+  ]
+ },
+ {
+  "id": "signs-18",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "لافتات التحويل المؤقتة",
+  "rule": "لافتات صفراء مؤقتة كتعلن طريق منحرفة ولا مقطوعة على بعد (300 م، 500 م) مع الاتجاه البديل، وكنلتزم بيها",
+  "weight": 4,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-19",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "تغيير المسلك المؤقت",
+  "rule": "اللافتة الصفراء المؤقتة كتلزمني نبدل المسلك (نشد الأيمن مثلا) على بعد 200 م، ماشي بالضرورة ندور",
+  "weight": 4,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-20",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "مسافة وضع علامات الخطر",
+  "rule": "علامة الخطر كتتحط 150 م قبل الخطر خارج المدينة (حيوانات، ضباب...) و50 م داخلها؛ كنقص السرعة ونزيد مسافة الأمان",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v82-11",
+   "v82-14"
+  ]
+ },
+ {
+  "id": "signs-21",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة المنحدر الخطير",
+  "rule": "علامة الخطر ديال الانحدار كتنبه لمنحدر خطير، ماشي لطريق زلقة",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s10"
+  ]
+ },
+ {
+  "id": "signs-22",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "الشرطات الحمراء قبل السكة",
+  "rule": "كل شرطة حمراء تحت علامة السكة = 50 م: 3 شرطات = 150 م، 2 = 100 م",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s04"
+  ]
+ },
+ {
+  "id": "signs-23",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة الأطفال والمدارس",
+  "rule": "علامة خطر الأطفال/المدرسة كتفرض نقص السرعة ونكون مستعد نفرمل حيت الدراري يقدرو يقطعو فجأة",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s12"
+  ]
+ },
+ {
+  "id": "signs-24",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة إرشاد ممر الراجلين",
+  "rule": "المربع الأزرق ديال الراجلين علامة إرشاد (ماشي منع ولا إجبار) كتبين مكان الممر، كنقص ونحضي",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v82-08"
+  ]
+ },
+ {
+  "id": "signs-25",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "نهاية تحديد السرعة",
+  "rule": "الدائرة البيضاء بخطوط مائلة كتعلن نهاية التحديد والرجوع للسرعة القانونية (100 كلم/س فالطريق العادية)",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s13"
+  ]
+ },
+ {
+  "id": "signs-26",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "منع الشاحنات وعربات المواد الخطيرة",
+  "rule": "علامات المنع كتمنع عربات نقل البضائع وعربات المواد الخطيرة/القابلة للاشتعال، ماشي الدراجات ولا السيارات العادية",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s14"
+  ]
+ },
+ {
+  "id": "signs-27",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "منع العلو فوق 4.5 م",
+  "rule": "الدائرة الحمراء فيها 4.5 م كتمنع غير العربات اللي علوها كيفوت 4.5 م، والمساوي ولا الأقل يدوز",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s15"
+  ]
+ },
+ {
+  "id": "signs-28",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "السهم تحت علامة المنع ولا السرعة",
+  "rule": "السهم تحت علامة المنع ولا تحديد السرعة كيخص غير اللي غادي لجهة السهم (المخرج)، واللي كمل نيشان ما كيعنيهش",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s09"
+  ]
+ },
+ {
+  "id": "signs-29",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "الانشعاب فالطريق السيار",
+  "rule": "علامة الانشعاب كتعلم على تفرع داخل الطريق السيار؛ كنبقى فالمسلك المناسب للاتجاه ديالي",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-30",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "الخط العرضي: متقطع ولا متصل",
+  "rule": "الخط العرضي المتقطع كيجي مع علامة إعطاء الأسبقية، والمتصل كيجي مع علامة قف",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s28",
+   "o-s29",
+   "o-p03"
+  ]
+ },
+ {
+  "id": "signs-31",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "الخطوط الصفراء وخطوط الأشغال",
+  "rule": "الخط الأصفر المتصل مع الأشغال تشوير خاص بمنطقة الإصلاح (تحقق)",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": [],
+  "conflict": "مدخل كيقول الخط الأصفر المتصل فالأشغال = تشوير مؤقت، ومدخل آخر كيقول الخطوط كتدل على طريق تحت الإصلاح وماشي مؤقتة"
+ },
+ {
+  "id": "signs-32",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "لوحة المسافة ونسبة الانحدار",
+  "rule": "اللوحة التكميلية كتعطي بعد الخطر (مثلا 800 م)، والرقم فعلامة الانحدار هو النسبة: شحال من متر كتنزل فكل 100 م",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s11"
+  ]
+ },
+ {
+  "id": "signs-33",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "مجرى مياه ومنعرج لليسار",
+  "rule": "العلامة الزرقاء كتعلم بمجرى مياه، والمثلث بالسهم كيعلم بمنعرج لليسار",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-34",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة خطر ممر الترامواي",
+  "rule": "مثلث كينبه على ممر ترامواي، كنقص السرعة قبل العبور",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s18"
+  ]
+ },
+ {
+  "id": "signs-35",
+  "ourCat": "signs",
+  "theirCat": "priorities",
+  "topic": "علامة خطر ممر الراجلين",
+  "rule": "المثلث ديال الراجلين كينبه على خطر ممر الراجلين، وكيتحط فبلاصتو بلا 50 ولا 150 م",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s19"
+  ]
+ },
+ {
+  "id": "signs-36",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامات مجتمعة: ممر الراجلين ومخفض السرعة",
+  "rule": "علامتين متتابعين ولا علامة مركبة: ممر راجلين + مخفض سرعة/طريق محدودبة",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-37",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "منع مسببات الحريق",
+  "rule": "علامة كتمنع رمي أعقاب السجائر وكل ما يشعل النار، وكتعني السائق واقف ولا ماشي",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-38",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "مسلك ممنوع على الشاحنات",
+  "rule": "علامة فوق مسلك كتمنع عربات البضائع من داك المسلك، والسيارة العادية تقدر تدوز",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-39",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "منع السير لقدام",
+  "rule": "الدائرة الحمراء اللي كتمنع السير لقدام كتخلي غير الدوران يمين ولا يسار",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-40",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "طريق بدون مخرج",
+  "rule": "علامة إرشاد كتبين الطريق مسدودة، ماشي إجبار ولا منع",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v82-09"
+  ]
+ },
+ {
+  "id": "signs-41",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "مسالك الأداء (الپياج)",
+  "rule": "مسلك فيه حرف ج للمشتركين بجواز بلا توقف؛ والمسلك اللي فيه ضرب أحمر مسدود",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-42",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "مسلك الحافلات",
+  "rule": "المسلك المخصص للحافلات ممنوع على السيارة العادية",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s38"
+  ]
+ },
+ {
+  "id": "signs-43",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "خطان فوسط الطريق",
+  "rule": "خطان فالوسط كيدلو على طريق باتجاهين",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-44",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "نقصان المسالك والاندماج",
+  "rule": "الأسهم البيضاء المائلة كتعلم بنهاية المسلك الأيسر، كنندمج فالأيمن بعد المراقبة وإعطاء الأسبقية",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-45",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "السكة الحديدية بحواجز",
+  "rule": "علامة كتعلم على ممر سكة حديدية بحواجز",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s03"
+  ]
+ },
+ {
+  "id": "signs-46",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "ممر خاص بالترامواي",
+  "rule": "الدائرة الزرقاء ديال الترامواي كتبين ممر ديالو: كنقص السرعة ونتأكد أنه خاوي",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-47",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "خطر الحريق فالغابة",
+  "rule": "علامة كتحذر من خطر الحريق فمنطقة غابوية",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-48",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "خطر تطاير الحصى",
+  "rule": "علامة خطر كتنبه على تطاير الحصى",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s20"
+  ]
+ },
+ {
+  "id": "signs-49",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "طريق مغمورة بالماء",
+  "rule": "علامة خطر كتعلم أن الطريق ساعات كتعمر بالماء",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-50",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة الأضواء قدام",
+  "rule": "مثلث خطر كينبه على وجود أضواء المرور",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s21"
+  ]
+ },
+ {
+  "id": "signs-51",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "تباعد المسالك",
+  "rule": "علامة كتنبه على انفصال المسالك فالطريق",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-52",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "خروج مركبات فلاحية",
+  "rule": "مثلث كينبه على خروج مركبات فلاحية؛ كنحضي وما كنفوتش السرعة المسموحة",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-53",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "خروج الخيالة",
+  "rule": "علامة خطر خروج الخيالة، والخطر يقدر يجي من الجهتين",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-54",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة خطر متنوع",
+  "rule": "علامة الخطر المتنوع (علامة التعجب) ماشي سقوط الأحجار",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s22"
+  ]
+ },
+ {
+  "id": "signs-55",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "السير غادي يولي فالاتجاهين",
+  "rule": "علامة كتعلم أن السير غادي يولي فالاتجاهين، وكتطبق من عند العلامة",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v82-14"
+  ]
+ },
+ {
+  "id": "signs-56",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة الملتقى الدوراني",
+  "rule": "دائرة الأسهم فوسط المثلث = ملتقى دوراني قدام، كنشد اليمين للطريق المناسبة",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s23",
+   "v82-16"
+  ]
+ },
+ {
+  "id": "signs-57",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "تحديد السرعة على جميع المسالك",
+  "rule": "تحديد السرعة كيطبق على جميع المسالك ماشي غير اليمين",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s40"
+  ]
+ },
+ {
+  "id": "signs-58",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "نهاية منع المنبه",
+  "rule": "نهاية المنع كتسمح بالمنبه، ولكن غير فحالات الخطر",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-59",
+  "ourCat": "signs",
+  "theirCat": "vehicle_documents",
+  "topic": "منع عربات المواد الملوثة للمياه",
+  "rule": "علامة كتمنع العربات اللي كتنقل مواد ملوثة للمياه، والمركبات ذات الأسبقية ما كتعنيهاش",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-60",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "منع نصف الدورة",
+  "rule": "علامة منع نصف الدورة ما كتمنعش الدوران العادي لليسار",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s24"
+  ]
+ },
+ {
+  "id": "signs-61",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "منع الدوران لليسار",
+  "rule": "علامة منع الدوران لليسار كتمنع ندور يسار فالملتقى",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s25"
+  ]
+ },
+ {
+  "id": "signs-62",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "منع العرض فوق 2 م",
+  "rule": "الدائرة الحمراء فيها 2 م كتمنع العربات اللي عرضها كيفوت 2 م، والمساوي يدوز",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s16"
+  ]
+ },
+ {
+  "id": "signs-63",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "حمولة القنطرة",
+  "rule": "قنطرة محدودة فـ5 طن: مركبة ديال 2.8 طن تقدر تدوز",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s17"
+  ]
+ },
+ {
+  "id": "signs-64",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "سرعة 80 ومنع التجاوز المؤقت",
+  "rule": "علامات صفراء مؤقتة كتحدد السرعة فـ80 كلم/س وكتمنع التجاوز نهارا وليلا",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-65",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "فوات المخرج",
+  "rule": "إلا فاتني المخرج ما كنرجعش للور ولا نوقف، كنكمل للمخرج الجاي",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s36"
+  ]
+ },
+ {
+  "id": "signs-66",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "طريق باتجاه واحد",
+  "rule": "علامة إرشاد كتعلم أن الطريق باتجاه واحد، ماشي إجبار لقدام",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s26"
+  ]
+ },
+ {
+  "id": "signs-67",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "مكان التوقف الاضطراري",
+  "rule": "علامة إرشاد كتعلم على مكان التوقف الاضطراري",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-68",
+  "ourCat": "signs",
+  "theirCat": "road_safety",
+  "topic": "مسلك الشاحنات اللي ضاعت ليها الفرامل",
+  "rule": "علامة كتدل على مسلك مخصص للمركبات اللي ضاعت ليها الفرامل، ماشي مخرج ولا باحة",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-69",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة مراقبة الرادار",
+  "rule": "علامة كتنبه بوجود مراقبة السرعة بالرادار قريبة",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-70",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "لوحة اسم المكان",
+  "rule": "اللوحة الزرقاء فيها اسم (مثلا جبل) كتعرف بالمكان، ماشي مجرى ماء ولا موقع سياحي",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-71",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "علامة المستشفى",
+  "rule": "العلامة الزرقاء فيها سرير وهلال أحمر = مستشفى، ماشي فندق",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s27"
+  ]
+ },
+ {
+  "id": "signs-72",
+  "ourCat": "signs",
+  "theirCat": "vehicle_documents",
+  "topic": "علامة خدمة نفخ العجلات",
+  "rule": "العلامة الزرقاء ديال نفخ العجلات إرشادية فقط، ماشي إجبارية",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-73",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "مسلك العربات البطيئة",
+  "rule": "علامة زرقاء كتخصص المسلك للعربات البطيئة اللي ما كتفوتش 60 كلم/س",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-74",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "تفرق الطريق لمسارين مؤقتا",
+  "rule": "عند تفرق الطريق مؤقتا كنبقى فالمسار الأيمن، والأيسر للاتجاه المعاكس",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "signs-75",
+  "ourCat": "signs",
+  "theirCat": "road_signs",
+  "topic": "السهم الأخضر مع الضو الأحمر",
+  "rule": "السهم الأخضر لليمين فالضو كيسمح ندور يمين واخا الضو أحمر",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-s39"
+  ]
+ },
+ {
+  "id": "priority-01",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "مسلك الاندماج",
+  "rule": "اللي كيندمج ما عندوش الأسبقية: كيعطي للي فالطريق على اليسار، كيراقب المرايا والزاوية الميتة وكيتسنى حتى يخوا المسلك",
+  "weight": 9,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "priority-02",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "المدار بعلامة: الأسبقية للي داخل",
+  "rule": "فمدار فيه علامة (ولا خط متقطع فالمدخل) الأسبقية للي داخل المدار (جاي من اليسار)، ما ندخلش حتى يخوا",
+  "weight": 8,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-p10",
+   "v82-16"
+  ]
+ },
+ {
+  "id": "priority-03",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "طريق ذات أسبقية (المعين الأصفر)",
+  "rule": "المعين الأصفر = الأسبقية فجميع الملتقيات الجاية حتى علامة النهاية، ما نعطيش لا لليمين لا لليسار؛ واللوحة تحتو كتبين مسار الأسبقية",
+  "weight": 8,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v82-02",
+   "o-p05"
+  ]
+ },
+ {
+  "id": "priority-04",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "أسبقية الراجلين فالممر",
+  "rule": "الراجل عندو الأسبقية فالممر ويقدر يجي من اليمين ولا اليسار: كنقص السرعة ونكون مستعد نوقف، بلا منبه",
+  "weight": 6,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-t07"
+  ]
+ },
+ {
+  "id": "priority-05",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "علامة قف",
+  "rule": "قف = توقف تام عند الخط المتصل حتى الطريق خاوية، ومن بعد نعطي الأسبقية فجميع الاتجاهات",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-p03"
+  ]
+ },
+ {
+  "id": "priority-06",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "علامة الأسبقية لليمين",
+  "rule": "علامة الملتقى (X) كتعني نعطي غير لليمين وندوز قبل اللي على اليسار",
+  "weight": 4,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-p01"
+  ]
+ },
+ {
+  "id": "priority-07",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "ملتقى بلا علامة: الأسبقية لليمين",
+  "rule": "فملتقى بلا علامة ولا ضو الأسبقية للي جاي من اليمين، واللي جاي من اليسار كيعطيني",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-p01",
+   "o-p02"
+  ]
+ },
+ {
+  "id": "priority-08",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "إشارات شرطي المرور",
+  "rule": "إشارات الشرطي كتغلب الأضواء والعلامات: جنبو ليا = ندوز، وجهو ولا ظهرو ليا ولا يدو مرفوعة = نوقف",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-p07"
+  ]
+ },
+ {
+  "id": "priority-09",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "المدار بلا علامة: الأسبقية لليمين",
+  "rule": "فمدار بلا علامة الأسبقية لليمين، يعني اللي جاي من اليسار هو اللي كيعطي (تحقق)",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v82-16"
+  ]
+ },
+ {
+  "id": "priority-10",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "علامة إعطاء الأسبقية",
+  "rule": "نعطي الأسبقية يمين ويسار؛ الوقوف ماشي إجباري إلا الطريق خاوية؛ كتعاود العلامة 150 م قبل الملتقى",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-p04"
+  ]
+ },
+ {
+  "id": "priority-11",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "إعطاء الأسبقية + لوحة قف",
+  "rule": "إلا كانت تحت علامة إعطاء الأسبقية لوحة قف، الوقوف إجباري ونعطي الأسبقية يمين ويسار حتى الطريق خاوية",
+  "weight": 2,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-p03"
+  ]
+ },
+ {
+  "id": "priority-12",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "الضو معطل",
+  "rule": "إلا الضو ما خدامش (ولا كيغمز بالأصفر بلا علامة) نرجع لقاعدة الأسبقية لليمين",
+  "weight": 2,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-p01"
+  ]
+ },
+ {
+  "id": "priority-13",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "قف الشرطة",
+  "rule": "عند علامة قف ديال الشرطة نوقف ونتسنى إشارة الشرطي، وماشي بالضرورة غادي يفتشني",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v80-10"
+  ]
+ },
+ {
+  "id": "priority-14",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "إعطاء الأسبقية مع لوحة شكل الملتقى",
+  "rule": "اللوحة تحت علامة إعطاء الأسبقية كتبين بالخط الغليظ الطريق اللي عندها الأسبقية",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "priority-15",
+  "ourCat": "priority",
+  "theirCat": "vehicle_documents",
+  "topic": "ملتقى مع طريق غير ذات أسبقية (المثلث)",
+  "rule": "المثلث ديال الأسبقية كيعطيني الأولوية غير فالملتقى الجاي، ماشي فاللي من بعد",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v82-02"
+  ]
+ },
+ {
+  "id": "priority-16",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "عربات الأولوية بالضو الدوار",
+  "rule": "سيارة الشرطة/الإسعاف بالضو الدوار عندها الأولوية والكل كيفسح ليها",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-p06"
+  ]
+ },
+ {
+  "id": "priority-17",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "الخروج من محطة الوقود ولا ملك خاص",
+  "rule": "اللي خارج من محطة الوقود (ولا باركينغ) كيعطي الأسبقية للطريق الرئيسية",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-p09"
+  ]
+ },
+ {
+  "id": "priority-18",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "الضو الأحمر",
+  "rule": "الضو الأحمر = نوقف حتى يولي أخضر",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "priority-19",
+  "ourCat": "priority",
+  "theirCat": "priorities",
+  "topic": "الضو أخضر والملتقى مسدود",
+  "rule": "ما ندخلش الملتقى واخا الضو أخضر إلا كنت غادي نبقى واقف فوسطو",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "priority-20",
+  "ourCat": "priority",
+  "theirCat": "driver",
+  "topic": "الضو أخضر: الحذر باقي",
+  "rule": "حتى بالضو الأخضر كنقص شوية وننتبه لراجل ولا سيارة مخالفة",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "priority-21",
+  "ourCat": "priority",
+  "theirCat": "overtaking_meeting",
+  "topic": "سيارة واقفة قبل ممر الراجلين",
+  "rule": "إلا وقفات سيارة قبل الممر غالبا كاين راجل كيقطع، كنوقف حتى أنا",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-t07"
+  ]
+ },
+ {
+  "id": "priority-22",
+  "ourCat": "priority",
+  "theirCat": "driver",
+  "topic": "الراجل اللي مازال ما دخلش للممر",
+  "rule": "إلا الراجل مازال ما دخلش للممر، السائق ما كيلزمش يوقف (تحقق)",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-01",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "المسافة الجانبية فالتجاوز",
+  "rule": "ملي كنتجاوز دراجة كنخلي على الأقل 1 م جانبيا",
+  "weight": 4,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "o-t10"
+  ]
+ },
+ {
+  "id": "overtaking-02",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "منع التجاوز على الشاحنات",
+  "rule": "علامة منع التجاوز اللي فيها شاحنة كتمنع غير الشاحنات (عربات البضائع) من التجاوز، والسيارة ما كتعنيهاش",
+  "weight": 4,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v82-07"
+  ]
+ },
+ {
+  "id": "overtaking-03",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "ملي شي واحد كيتجاوزني",
+  "rule": "إلا سيارة من اللور كتتجاوز ولا شاعلة الغمازة، كنبقى على اليمين وما نزيدش ولا نقص السرعة",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-t06"
+  ]
+ },
+ {
+  "id": "overtaking-04",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "علامة منع التجاوز العامة",
+  "rule": "علامة منع التجاوز كتهم جميع العربات بمحرك (تحقق)",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v76-10",
+   "v82-07"
+  ]
+ },
+ {
+  "id": "overtaking-05",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "التقابل مع شاحنة",
+  "rule": "عند التقابل مع شاحنة كنقص السرعة وكنشد اليمين",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-06",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "التقابل فالمنحدر",
+  "rule": "فالمنحدر النازل كيسهل للطالع، والخفيف للثقيل، والقليل للكثير (عدة عربات)",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-07",
+  "ourCat": "overtaking",
+  "theirCat": "vehicle_documents",
+  "topic": "مسلك التسريع فمدخل الطريق السيار",
+  "rule": "المسلك اليمين فمدخل الطريق السيار هو مسلك التسريع/الاندماج للداخلين، ماشي للبطيئين",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-08",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "الخط المتصل فالوسط",
+  "rule": "الخط المتصل فالوسط ما كيتخطاش، وكنبقى فالمسلك ديالي",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-t01"
+  ]
+ },
+ {
+  "id": "overtaking-09",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "التقابل مع عربة عريضة ولا طويلة",
+  "rule": "العربة اللي عرضها فوق 2 م ولا طولها فوق 7 م هي اللي كتسهل التقابل (تحقق)",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-10",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "ممر ضيق: علامة المنع",
+  "rule": "الدائرة الحمراء فممر ضيق = الأسبقية للي جاي من القدام، أنا نوقف ونخليه يدوز",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-t09"
+  ]
+ },
+ {
+  "id": "overtaking-11",
+  "ourCat": "overtaking",
+  "theirCat": "driver",
+  "topic": "تجاوز سيارة غادية تدور لليسار",
+  "rule": "إلا السيارة اللي قدامي بينات أنها غادية تدور يسار، يمكن نتجاوزها من اليمين بحذر",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-t03"
+  ]
+ },
+ {
+  "id": "overtaking-12",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "التجاوز فالطريق السيار",
+  "rule": "فالطريق السيار التجاوز ممكن حتى فالمنعرج؛ كنعرفوه بالخط المتصل على اليسار وشريط الوقوف الاستعجالي",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-13",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "الدراجة أكثر عرضة للخطر",
+  "rule": "مول الدراجة ما عندوش حماية، إذن أكثر عرضة للخطر",
+  "weight": 1,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "o-t10"
+  ]
+ },
+ {
+  "id": "overtaking-14",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "نهاية منع التجاوز على الشاحنات",
+  "rule": "علامة نهاية منع التجاوز على عربات نقل البضائع",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-15",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "الخط المتقطع من جهتي",
+  "rule": "الخط المتقطع من جهتي كيسمح بالتجاوز، والغمازة إجبارية",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-t02"
+  ]
+ },
+ {
+  "id": "overtaking-16",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "الخطوط المتقطعة المتقاربة",
+  "rule": "الخط المتقطع المتقارب (خط التنبيه) ما كيسمحش بالتجاوز (تحقق)",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-17",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "طريق ضيقة: اللي سبق",
+  "rule": "فطريق ضيقة السيارة اللي سبقات كتدوز اللولة، وأنا نوقف ونشد اليمين",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-t08"
+  ]
+ },
+ {
+  "id": "overtaking-18",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "التجاوز من اليسار",
+  "rule": "التجاوز كيتدار من اليسار، وممنوع من اليمين (من غير الاستثناء)",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "o-t03"
+  ]
+ },
+ {
+  "id": "overtaking-19",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "الريح الجانبية فالتجاوز",
+  "rule": "مع ريح جانبية كنشد المقود مزيان حيت السيارة تقدر تنحاز",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-20",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "ما نتبعش سيارة كتجاوز",
+  "rule": "فطريق عادية باتجاهين ما نتبعش سيارة كتجاوز، خطير",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-21",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "عربة وحدة فالمرة",
+  "rule": "فالطريق العادية كنتجاوز عربة وحدة بالمرة، ماشي بزاف",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-22",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "إشارة ضوئية قبل التجاوز",
+  "rule": "يمكن نعلم بنيتي فالتجاوز بإشارة ضوئية",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-23",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "مسلك التجاوز",
+  "rule": "المسلك الأيسر للتجاوز، والأيمن هو العادي",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-24",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "خطوات التجاوز",
+  "rule": "نراقب (المرايا والزاوية الميتة)، نعطي الإشارة، ومن بعد ننحاز لليسار",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "o-t05"
+  ]
+ },
+ {
+  "id": "overtaking-25",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "المسلك الأيسر فالطريق السيار",
+  "rule": "فالطريق السيار ما ندوزش للمسلك الأيسر حتى يكون آمن، ونخلي اللي كيتجاوز يدوز",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-26",
+  "ourCat": "overtaking",
+  "theirCat": "overtaking_meeting",
+  "topic": "مسلك التخزين",
+  "rule": "مسلك التخزين كيوجدني للدوران، ومفصول بسهم خاص (تحقق)",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-27",
+  "ourCat": "overtaking",
+  "theirCat": "vehicle_documents",
+  "topic": "المدار والخروج على اليسار",
+  "rule": "فالمدار إلا كان الخروج على اليسار كنكون فالمسلك ديال اليسار",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "overtaking-28",
+  "ourCat": "overtaking",
+  "theirCat": "road_signs",
+  "topic": "المسلك اليمين مفتوح للجميع",
+  "rule": "المسلك اليمين مفتوح لجميع المركبات، ماشي غير للبطيئة، إلا إلا التشوير قال العكس",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "parking-01",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "التوقف فالطريق السيار وشريط الاستعجال",
+  "rule": "فالطريق السيار التوقف ممنوع إلا لعطب ولا استعجال، فشريط الوقوف الاستعجالي على اليمين (الشريط كاين غير فالطريق السيار)",
+  "weight": 7,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "parking-02",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "السهم تحت علامة منع الوقوف",
+  "rule": "السهم تحت علامة المنع كيحدد فين كيطبق: من بعد العلامة فقط ولا فالجهتين؛ قبل العلامة مسموح",
+  "weight": 4,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "parking-03",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "محطة الحافلات",
+  "rule": "مكان توقف الحافلة (علامة، مثلثات صفراء) ممنوع فيه التوقف والوقوف حتى لإنزال راكب",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-k05"
+  ]
+ },
+ {
+  "id": "parking-04",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "الرصيف الأصفر ولا الأحمر والأبيض",
+  "rule": "الرصيف المصبوغ بالأصفر ولا بالأحمر والأبيض كيمنع التوقف والوقوف",
+  "weight": 4,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "parking-05",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "علامة منع التوقف",
+  "rule": "الدائرة الزرقاء بجوج خطوط حمرين كتمنع التوقف والوقوف (تحقق)",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-k03"
+  ],
+  "conflict": "مدخل كيقول التوقف لإنزال راكب ممكن مع هاد العلامة، وسؤالنا o-k03 كيقول ممنوع حتى لثانية"
+ },
+ {
+  "id": "parking-06",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "مسافة التوقف قرب الملتقى",
+  "rule": "قرب ملتقى: 5 م فالمدينة بلا تشوير، 12 م فالمدينة مع التشوير، و12 م خارج المدينة (تحقق)",
+  "weight": 3,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v83-02"
+  ]
+ },
+ {
+  "id": "parking-07",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "التوقف فالملتقى ولا فوق ممر الراجلين",
+  "rule": "ممنوع التوقف فوسط الملتقى ولا فوق ممر الراجلين، كنوقف قبلو",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-k04"
+  ]
+ },
+ {
+  "id": "parking-08",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "النفق",
+  "rule": "فالنفق الخط متصل وممنوع التوقف ولا تبديل العجلة",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "parking-09",
+  "ourCat": "parking",
+  "theirCat": "vehicle_documents",
+  "topic": "قبل ما نغادر السيارة",
+  "rule": "قبل ما نخرج: نشوف المرايا ونتأكد الطريق خاوية قبل ما نحل الباب، نشد فرامل اليد ومانع السرقة",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-k09",
+   "o-k10"
+  ]
+ },
+ {
+  "id": "parking-10",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "الوقوف فوق الرصيف",
+  "rule": "الوقوف فوق الرصيف ممنوع، الرصيف للراجلين",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "parking-11",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "التوقف قبل السكة الحديدية",
+  "rule": "كنوقف على الأقل 12 م قبل السكة (تحقق)",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "parking-12",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "الوقوف فالمنعرج حسب الخط",
+  "rule": "الخط المتقطع كيسمح بالتوقف والوقوف حتى فالمنعرج، والمتصل كيمنعهم",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-k08"
+  ],
+  "conflict": "هاد المدخل كيسمح بالوقوف فالمنعرج مع الخط المتقطع، وسؤالنا o-k08 كيقول التوقف والوقوف فالمنعرجات ممنوعين"
+ },
+ {
+  "id": "parking-13",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "مكان المعاقين",
+  "rule": "بلاصة الوقوف ديال الأشخاص فوضعية إعاقة ما عنديش الحق فيها",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "parking-14",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "التوقف بعيد على الخط",
+  "rule": "ملي كتوقف، خلي الطوموبيل لاصقة فالحاشية ومبعدة على الخط ديال الوسط، باش تبقى الطريق حلولة للي دايزين",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "parking-15",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "الوقوف بالخلف",
+  "rule": "فبلاصة ضيقة الأحسن ندخل بالخلف باش الخروج يكون واضح",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v79-05"
+  ]
+ },
+ {
+  "id": "parking-16",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "ما نخبيش العلامات",
+  "rule": "نخلي مسافة معقولة من علامة التشوير باش ما نحجبهاش",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "parking-17",
+  "ourCat": "parking",
+  "theirCat": "stopping_parking",
+  "topic": "موقف مؤدى عنه",
+  "rule": "فالطريق باتجاهين الوقوف فالموقف المؤدى عنه كيكون على اليمين",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-k06"
+  ]
+ },
+ {
+  "id": "speed-01",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "مسافة الأمان الدنيا 70 م",
+  "rule": "خارج المدينة/الطريق السيار مسافة الأمان على الأقل 70 م (اللوحة الإلكترونية المتغيرة كتفرضها)؛ الصدمة من اللور مسؤولية اللي ما خلاش المسافة (تحقق)",
+  "weight": 9,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v82-18"
+  ]
+ },
+ {
+  "id": "speed-02",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "المنعرج والقوة النابذة",
+  "rule": "فالمنعرج القوة النابذة كتدفع السيارة لبرا؛ كنقص السرعة قبل جميع المنعرجات وما نزيدش فيها",
+  "weight": 8,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v77-02"
+  ]
+ },
+ {
+  "id": "speed-03",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "حساب مسافة التوقف",
+  "rule": "نحيد الصفر ونضرب الرقم فراسو (+4 م فـ20/30/40): 30 كلم/س ≈ 13 م، 40 ≈ 20 م، 90 ≈ 81 م، 100 ≈ 100 م",
+  "weight": 7,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v68-05"
+  ]
+ },
+ {
+  "id": "speed-04",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "الطريق المبللة",
+  "rule": "فالشتا الالتحام كينقص (حتى بعجلات مزيانة) ومسافة الوقوف كتطول حتى للضعف",
+  "weight": 6,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v70-20",
+   "v72-01"
+  ]
+ },
+ {
+  "id": "speed-05",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "مسافة الأمان مع الشاحنات",
+  "rule": "الشاحنة عندها نقط عمياء: نخلي مسافة كبيرة موراها، وإلا ما شفتش المرايا ديالها هي ما كتشوفنيش",
+  "weight": 6,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v83-01"
+  ]
+ },
+ {
+  "id": "speed-06",
+  "ourCat": "speed",
+  "theirCat": "driver",
+  "topic": "السرعة فالفترة الاختبارية",
+  "rule": "طول السنتين الاختبارية السرعة القصوى 90 كلم/س، حتى فالطريق السيار",
+  "weight": 5,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v72-09",
+   "v82-06"
+  ]
+ },
+ {
+  "id": "speed-07",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "السرعة ومجال الرؤية",
+  "rule": "كلما زادت السرعة كيصغر مجال الرؤية وكتنقص القدرة على رؤية الإشارات؛ بسرعة قليلة كنشوف الأخطار مزيان",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v67-15",
+   "v71-20"
+  ]
+ },
+ {
+  "id": "speed-08",
+  "ourCat": "speed",
+  "theirCat": "driver",
+  "topic": "السرعة فالطريق السيار",
+  "rule": "فالطريق السيار الحد الأدنى 60 والأقصى 120 كلم/س",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v81-07",
+   "v78-14"
+  ]
+ },
+ {
+  "id": "speed-09",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "مسافة الأمان بالخطوط الوسطية",
+  "rule": "الشرطة المتقطعة فالوسط 3 م والفراغ 10 م، بيهم كنقدر مسافة الأمان",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-10",
+  "ourCat": "speed",
+  "theirCat": "driver",
+  "topic": "السرعة داخل المدينة",
+  "rule": "السرعة القصوى داخل التجمع العمراني 60 كلم/س (لوحة الدخول كتأكد)",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-11",
+  "ourCat": "speed",
+  "theirCat": "driver",
+  "topic": "السرعة خارج المدينة",
+  "rule": "خارج المدينة بلا علامة الحد العام 100 كلم/س",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-12",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "تعريف مسافة التوقف",
+  "rule": "مسافة التوقف = مسافة رد الفعل + مسافة الفرملة، من إدراك الخطر حتى الوقوف",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v78-03"
+  ]
+ },
+ {
+  "id": "speed-13",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "السرعة خلال رد الفعل",
+  "rule": "خلال وقت رد الفعل السيارة كتكمل بنفس السرعة",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v76-16"
+  ]
+ },
+ {
+  "id": "speed-14",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "السرعة السبب الأول",
+  "rule": "السرعة هي السبب الأول لحوادث السير",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v79-07"
+  ]
+ },
+ {
+  "id": "speed-15",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "السرعة ومسافة الحصر والصدمة",
+  "rule": "كلما زادت السرعة كتطول مسافة الحصر وكتقوى الصدمة",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-16",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "مسافة الأمان حسب السرعة",
+  "rule": "مسافة الأمان: 60 م فـ100 كلم/س، 72 م فـ120 كلم/س (تحقق)",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-17",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "الفرملة قبل المنعرج",
+  "rule": "نفرمل قبل المنعرج وبتقطع، ماشي ضغط متواصل فوسطو",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-18",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "نفرمل عاد نوجه",
+  "rule": "فحالة خطر نفرمل أولا ومن بعد نوجه المقود، باش نحافظ على التحكم",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-19",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "الانزلاق فطريق مبللة",
+  "rule": "ما نفرملش بقوة، نرفع الرجل ونوجه المقود بهدوء لجهة انزلاق المؤخرة، وما نستعملش الواصل",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v72-17",
+   "v82-12"
+  ]
+ },
+ {
+  "id": "speed-20",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "الطلعة",
+  "rule": "فالطلعة نزيد شوية فالسرعة باش نحافظ على العزم (تحقق)",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-21",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "النزول فمنحدر خطير",
+  "rule": "فالهبطة كنقص السرعات تدريجيا ونفرمل بتقطع باش ما يسخنوش الفرامل، وما نستعملش الحياد",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-22",
+  "ourCat": "speed",
+  "theirCat": "driver",
+  "topic": "السرعة فالطريق السريعة",
+  "rule": "الطريق السريعة محددة فـ100 كلم/س",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v83-17"
+  ]
+ },
+ {
+  "id": "speed-23",
+  "ourCat": "speed",
+  "theirCat": "driver",
+  "topic": "بداية 120 فالطريق السيار",
+  "rule": "120 كلم/س كتبدا غير ملي ندخل فعلا للطريق السيار، ماشي من اللوحة اللي كتعلن عليه",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-24",
+  "ourCat": "speed",
+  "theirCat": "driver",
+  "topic": "السرعة قرب جماعة ديال الراجلين",
+  "rule": "ملي كنتلاقى ولا كنتجاوز جماعة راجلين (مدنيين ولا عسكريين) السرعة 30 كلم/س",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-25",
+  "ourCat": "speed",
+  "theirCat": "driver",
+  "topic": "الضباب والسرعة",
+  "rule": "فالضباب السرعة خاصها تناسب المسافة اللي كنشوف فيها",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-26",
+  "ourCat": "speed",
+  "theirCat": "driver",
+  "topic": "الطريق المغمورة بالمطر",
+  "rule": "فالطريق المغمورة كنقص السرعة ونبعد على الراجلين باش ما نرشهمش",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-27",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "وقت رد الفعل العادي",
+  "rule": "وقت رد الفعل العادي تقريبا ثانية وحدة",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v68-02",
+   "v75-12"
+  ]
+ },
+ {
+  "id": "speed-28",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "شنو كيطول رد الفعل",
+  "rule": "وقت رد الفعل كيطول بالعيا، المرض، الكحول وقلة التركيز",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v75-12"
+  ]
+ },
+ {
+  "id": "speed-29",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "الرجل قريبة من الفرامل",
+  "rule": "ملي كنشوف خطر كنقرب رجلي من الفرامل باش ينقص وقت رد الفعل",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v74-16"
+  ]
+ },
+ {
+  "id": "speed-30",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "الطاقة الحركية",
+  "rule": "إلا ضاعفت السرعة مرتين، الطاقة الحركية كتضرب فـ4",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-31",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "الهبطة ومسافة الفرملة",
+  "rule": "فالنزول مسافة الفرملة كتطول والجاذبية كتزيد فالسرعة",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v78-12"
+  ]
+ },
+ {
+  "id": "speed-32",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "الرمل فالطريق",
+  "rule": "الرمل كيضعف التماسك وكيطول مسافة الحصر",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-33",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "مسافة الأمان بأعمدة الإنارة",
+  "rule": "إلا كانو عمودين ديال الإنارة بيني وبين الشاحنة، المسافة كتفوت 30 م (تحقق)",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "speed-34",
+  "ourCat": "speed",
+  "theirCat": "road_safety",
+  "topic": "شنو كيزيد القوة النابذة",
+  "rule": "القوة النابذة كتزيد مع السرعة والوزن، وكلما ضاق المنعرج",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "lights-01",
+  "ourCat": "lights",
+  "theirCat": "road_safety",
+  "topic": "مدى الأضواء",
+  "rule": "ضوء الطريق كيضوي حوالي 100 م، ضوء التقابل 30 م، وأضواء الوضع كتبين السيارة من 150 م (تحقق)",
+  "weight": 6,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v69-09"
+  ]
+ },
+ {
+  "id": "lights-02",
+  "ourCat": "lights",
+  "theirCat": "road_safety",
+  "topic": "حوادث الليل",
+  "rule": "حوالي 40% من الحوادث كتوقع بالليل وهي أخطر (سرعة زايدة ورؤية ضعيفة)",
+  "weight": 6,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v66-06",
+   "v78-05"
+  ]
+ },
+ {
+  "id": "lights-03",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "الأضواء فمدينة مضيئة",
+  "rule": "فالليل داخل مدينة فيها الإنارة العمومية تكفي أضواء الوضع، والأحسن التقابل",
+  "weight": 5,
+  "visual": true,
+  "covered": "no",
+  "ours": [],
+  "conflict": "جوج مداخل كيقولو أضواء الوضع كافيين، ومدخل كيقول ما كاين لزوم حتى لأضواء الوضع مع الإنارة العمومية"
+ },
+ {
+  "id": "lights-04",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "زر ضبط علو الأضواء",
+  "rule": "الزر اللي عليه رمز الضو كيطلع ويهبط علو الأضواء الأمامية",
+  "weight": 5,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "lights-05",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "التبديل لضوء التقابل",
+  "rule": "ضوء الطريق كنطفيه ونشعل التقابل ملي كاين سائق قدامي (جاي ولا كنتبعو)",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-l01",
+   "o-l02"
+  ]
+ },
+ {
+  "id": "lights-06",
+  "ourCat": "lights",
+  "theirCat": "road_safety",
+  "topic": "الشمس والإبهار",
+  "rule": "الشمس المقابلة ولا الخروج من النفق كيبهرو: نقص السرعة وننتبه أكثر",
+  "weight": 4,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "o-l09"
+  ]
+ },
+ {
+  "id": "lights-07",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "أضواء الضباب",
+  "rule": "فالضباب: أضواء الوضع + التقابل + أضواء الضباب؛ أضواء النهار وحدها ما كافياش",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-l04",
+   "v75-09"
+  ]
+ },
+ {
+  "id": "lights-08",
+  "ourCat": "lights",
+  "theirCat": "road_signs",
+  "topic": "المنبه والإشارة الضوئية",
+  "rule": "المنبه غير للضرورة/الخطر؛ نقدر ننبه بالإشارة الضوئية بلا منبه، وما نزمرش على اللي جاي كيتجاوز",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-l07"
+  ]
+ },
+ {
+  "id": "lights-09",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "ضوء التقابل اليسار",
+  "rule": "ضوء التقابل اليسار كينزل شوية باش ما يعميش المقابل",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "lights-10",
+  "ourCat": "lights",
+  "theirCat": "driver",
+  "topic": "الإبهار بالسيارة المقابلة",
+  "rule": "إلا بهرني ضو المقابل: نقص السرعة، نشوف لليمين ونشد اليمين، ونقدر نشير بالضو",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-l05"
+  ]
+ },
+ {
+  "id": "lights-11",
+  "ourCat": "lights",
+  "theirCat": "driver",
+  "topic": "زر أضواء النجدة",
+  "rule": "الزر بالمثلث الأحمر كيشعل أضواء النجدة (الاستغاثة)",
+  "weight": 2,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-l06"
+  ]
+ },
+ {
+  "id": "lights-12",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "الأضواء الحمراء الخلفية",
+  "rule": "الضو الأحمر القوي من اللور كيشعل ملي السائق كيفرمل",
+  "weight": 2,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-l10"
+  ]
+ },
+ {
+  "id": "lights-13",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "نظافة وضبط الأضواء",
+  "rule": "خاص نراقب ديما نظافة الأضواء وضبطها",
+  "weight": 2,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v77-18"
+  ]
+ },
+ {
+  "id": "lights-14",
+  "ourCat": "lights",
+  "theirCat": "road_safety",
+  "topic": "المنبه فمنعرج خطير بالنهار",
+  "rule": "نهارا فمنعرج خطير يمكن نستعمل المنبه حيت الضو ما كيبانش مزيان (تحقق)",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-l07"
+  ]
+ },
+ {
+  "id": "lights-15",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "الإشارة الضوئية فالمنعرج ليلا",
+  "rule": "ليلا قبل منعرج كنستعمل الإشارة الضوئية باش نبين وجودي",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "o-l07"
+  ]
+ },
+ {
+  "id": "lights-16",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "إجبارية التقابل فالنفق",
+  "rule": "علامة الإجبار فالنفق كتلزم نشعل أضواء التقابل",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "o-l03"
+  ]
+ },
+ {
+  "id": "lights-17",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "أضواء الوضع وضو اللوحة",
+  "rule": "ملي كنشعل أضواء الوضع كيشعل معاها ضو لوحة التسجيل",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "lights-18",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "أضواء الزاوية",
+  "rule": "أضواء الزاوية كيشعلو مع الغمازة فالدوران",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "lights-19",
+  "ourCat": "lights",
+  "theirCat": "vehicle_documents",
+  "topic": "مؤشرات الأضواء فاللوحة",
+  "rule": "التعرف على مؤشر ضوء التقابل ومؤشر أضواء الوضع فلوحة القيادة",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "lights-20",
+  "ourCat": "lights",
+  "theirCat": "road_safety",
+  "topic": "السياقة تحت الشتا",
+  "rule": "تحت الشتا القوية نشد اليمين ونزيد سرعة المساحات",
+  "weight": 1,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "o-l08"
+  ]
+ },
+ {
+  "id": "safety-01",
+  "ourCat": "safety",
+  "theirCat": "road_signs",
+  "topic": "نسبة الراجلين من القتلى",
+  "rule": "الراجلين كيمثلو أكثر من 25% من قتلى حوادث السير فالمغرب (تقريبا 10 فاليوم) (تحقق)",
+  "weight": 8,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v76-15"
+  ]
+ },
+ {
+  "id": "safety-02",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "أول حاجة فحادثة: نحمي المكان",
+  "rule": "نأمن مكان الحادث (مثلث، أضواء الاستغاثة، مصباح)، ننبه السائقين، ومن بعد نعلم الإسعاف؛ ما نحركش الضحية ولا السيارات",
+  "weight": 5,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-03",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "حزام السلامة داخل وخارج المدينة",
+  "rule": "الحزام إجباري داخل المدينة وخارجها (تحقق)",
+  "weight": 4,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v76-03"
+  ],
+  "conflict": "مدخل كيقول الحزام إجباري داخل وخارج المدينة، وسؤال آخر كيقول غير خارج المدينة"
+ },
+ {
+  "id": "safety-04",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "نجاة الراجل حسب السرعة",
+  "rule": "فسرعة 60 كلم/س نجاة الراجل حوالي 20%، وبسرعات أقل حوالي 50% (تحقق)",
+  "weight": 4,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-05",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "الوضعية الصحيحة للحزام",
+  "rule": "الحزام كيدوز فوق الكتف ووسط الصدر، والجزء التحتاني فوق الحوض",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-06",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "نداء الإغاثة",
+  "rule": "قبل ما نعيط نشوف حالة المصاب، ونعطي المكان، نوع الحادث وعدد المركبات والمصابين",
+  "weight": 3,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-07",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "كرسي الرضيع والطفل",
+  "rule": "الرضيع/الطفل خاصو كرسي معتمد مناسب لحجمو؛ فحضن الراكب القدامي ما كيتحماش فالصدمة",
+  "weight": 2,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v79-06"
+  ]
+ },
+ {
+  "id": "safety-08",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "الأطفال قرب الطريق",
+  "rule": "جسم الطفل هش: قرب الدراري كنقص السرعة ونكون مستعد نفرمل",
+  "weight": 2,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-09",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "مثلث العطب",
+  "rule": "مثلث العطب: 30 م إلا الرؤية مزيانة و100 م إلا ضعيفة، وفالمنعرج كنحطو قبل المنعرج",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v83-04"
+  ]
+ },
+ {
+  "id": "safety-10",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "التنفس الاصطناعي",
+  "rule": "نفتح مجرى التنفس (نميل الراس ونرفع الذقن)؛ البالغ 12 حتى 15 نفخة فالدقيقة، والطفل الصغير 24 حتى 30",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-11",
+  "ourCat": "safety",
+  "theirCat": "road_signs",
+  "topic": "حافلة ولا سيارة واقفة",
+  "rule": "قرب حافلة ولا سيارة واقفة نقص السرعة والرجل على الفرامل، راجل يقدر يخرج من قدامها",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-12",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "الخطر الأقرب",
+  "rule": "اللي قريب مني (فالجهة ديالي) هو أول مصدر خطر محتمل",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-13",
+  "ourCat": "safety",
+  "theirCat": "violations_offenses",
+  "topic": "الطفل أقل من 10 سنين فالقدام",
+  "rule": "الطفل أقل من 10 سنين ما يركبش فالقدام، وإلا مخالفة من الدرجة الثانية",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v79-06"
+  ]
+ },
+ {
+  "id": "safety-14",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "الوسادة الهوائية",
+  "rule": "الوسادة الهوائية ما كتعوضش الحزام",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-15",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "رقم إغاثة الطريق السيار",
+  "rule": "رقم الإغاثة ديال الطريق السيار هو 5050",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-16",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "وضعية المصاب",
+  "rule": "المصاب اللي كيتنفس كيتحط على جنبو (وضعية الأمان) باش يبقى يتنفس (تحقق)",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-17",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "التعامل مع المصابين",
+  "rule": "نغطيهم من البرد ونهضر معاهم باش نهدنهم",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-18",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "سيارة إسعاف قدامي",
+  "rule": "ما نوقفش عشوائيا باش ما نعرقلش الإسعاف وحركة السير",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-19",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "انفجار العجلة",
+  "rule": "نشد المقود مزيان ونرفع الرجل من دواسة السرعة بلا فرملة قوية",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v74-03"
+  ]
+ },
+ {
+  "id": "safety-20",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "الكاميرا وسيلة مساعدة",
+  "rule": "كاميرا الرجوع مساعدة فقط، خاص المرايات ونلتفت بالراس",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v83-01"
+  ]
+ },
+ {
+  "id": "safety-21",
+  "ourCat": "safety",
+  "theirCat": "vehicle_documents",
+  "topic": "الزاوية الميتة",
+  "rule": "الزاوية الميتة هي المنطقة اللي ما كتبانش لا مباشرة لا فالمرايا",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v83-01"
+  ]
+ },
+ {
+  "id": "safety-22",
+  "ourCat": "safety",
+  "theirCat": "road_signs",
+  "topic": "نشوف دوار السيارة قبل الانطلاق",
+  "rule": "قبل ما نتحرك نتأكد ما كاين حتى طفل ولا عائق حدا السيارة",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-23",
+  "ourCat": "safety",
+  "theirCat": "road_signs",
+  "topic": "الحوادث فالطرق المزيانة",
+  "rule": "أغلب الحوادث كتوقع فالطرق المزيانة بسبب السرعة والتهور",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-24",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "عمر السيارات فالحوادث",
+  "rule": "أغلب السيارات المتسببة فالحوادث عمرها كثر من 15 عام",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-25",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "الطريق المعتادة",
+  "rule": "الطريق اللي متعود عليها كتنقص الانتباه",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-26",
+  "ourCat": "safety",
+  "theirCat": "road_safety",
+  "topic": "السياقة خارج المدينة",
+  "rule": "خارج المدينة السرعة والمسافات كيكبرو وأخطاء السائق كتولي أخطر",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-27",
+  "ourCat": "safety",
+  "theirCat": "road_signs",
+  "topic": "الخطر من الجهتين",
+  "rule": "فالطرق بلا إشارات واضحة الخطر يقدر يجي من اليمين واليسار",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-28",
+  "ourCat": "safety",
+  "theirCat": "driver",
+  "topic": "الأشغال والراجلين حدا الرصيف",
+  "rule": "فالأشغال مع راجلين على اليمين: كنقص السرعة ونبعد شوية لليسار",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-29",
+  "ourCat": "safety",
+  "theirCat": "violations_offenses",
+  "topic": "الدراجات بين الصفوف",
+  "rule": "فالزحام نراقب المرايا ونحافظ على المسافة حيت الموطورات كيدوزو بين الصفوف",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "safety-30",
+  "ourCat": "safety",
+  "theirCat": "vehicle_documents",
+  "topic": "الدراجة عكس الاتجاه",
+  "rule": "سير الدراجة عكس الاتجاه ممنوع",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "driver-01",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "الكحول: الرؤية والتركيز ورد الفعل",
+  "rule": "الكحول كيضعف النظر وكيقلص الحقل البصري (العادي 180°)، كينقص التركيز وكيطول رد الفعل",
+  "weight": 10,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v83-09",
+   "v76-04"
+  ]
+ },
+ {
+  "id": "driver-02",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "العيا والتعب",
+  "rule": "العيا كيضعف التركيز ويطول رد الفعل؛ ملي نحس بيه نوقف نرتاح، والمبتدئ كيعيا بسرعة",
+  "weight": 7,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v81-04",
+   "v74-18"
+  ]
+ },
+ {
+  "id": "driver-03",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "الدوا والنعاس",
+  "rule": "بعض الأدوية كتنعس وكتنقص التركيز؛ نقرا النشرة ولا نسول الطبيب قبل السياقة",
+  "weight": 6,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v77-20",
+   "v80-12"
+  ]
+ },
+ {
+  "id": "driver-04",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "مستويات علبة الدوا",
+  "rule": "المستوى 1 (أصفر) نقرا النشرة، 2 (برتقالي) نسول الطبيب ولا الصيدلي، 3 (أحمر، الأخطر) نستشير الطبيب قبل السياقة",
+  "weight": 5,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v76-11",
+   "v82-15"
+  ]
+ },
+ {
+  "id": "driver-05",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "الكحول مع الدوا ولا المخدرات",
+  "rule": "خلط الكحول مع الدوا ولا المخدرات كيزيد خطر الحادثة، كيطول رد الفعل وكينعس",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v65-09",
+   "v81-17"
+  ]
+ },
+ {
+  "id": "driver-06",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "وقت زوال الكحول",
+  "rule": "تأثير الكحول ما كيزولش بسرعة: خاص على الأقل 3 سوايع، والراحة وحدها ما كافياش (تحقق)",
+  "weight": 4,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v80-07"
+  ]
+ },
+ {
+  "id": "driver-07",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "عتبة الكحول فالنفس",
+  "rule": "من 0.10 ملغ/ل فالهواء المزفور وطالع = جنحة؛ أقل من 0.10 مسموح (تحقق)",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v74-01"
+  ]
+ },
+ {
+  "id": "driver-08",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "أوقات النعاس",
+  "rule": "النعاس كيكثر من 2 حتى 5 الصباح ومن 1 حتى 4 العشية، ومن بعد الغدا",
+  "weight": 3,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v77-13"
+  ]
+ },
+ {
+  "id": "driver-09",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "الموسيقى العالية",
+  "rule": "الصوت العالي كيشتت الانتباه على الطريق",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v67-09"
+  ]
+ },
+ {
+  "id": "driver-10",
+  "ourCat": "driver",
+  "theirCat": "driver",
+  "topic": "الفحص الطبي والنظر",
+  "rule": "الفحص الطبي قبل الرخصة كيشمل العينين حيت الرؤية ضرورية",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v71-13"
+  ]
+ },
+ {
+  "id": "driver-11",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "الراحة كل جوج سوايع",
+  "rule": "راحة 15 دقيقة على الأقل كل جوج سوايع ديال السياقة",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v79-14",
+   "v81-02"
+  ]
+ },
+ {
+  "id": "driver-12",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "وهم الثقة مع الكحول",
+  "rule": "الكحول كيخلي السائق يحس راسو بطيء وهو مسرع",
+  "weight": 1,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v76-04"
+  ]
+ },
+ {
+  "id": "driver-13",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "الكبد والكحول",
+  "rule": "الكبد هو اللي كيصفي الدم من الكحول",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "driver-14",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "عتبة الكحول فالدم",
+  "rule": "نسبة الكحول فالدم اللي كتولي جنحة: 0.25 غ/ل حسب المدخل (تحقق)",
+  "weight": 1,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v82-01"
+  ],
+  "conflict": "المدخل كيقول 0.25 غ/ل فالدم، وسؤالنا v82-01 كيقول 0.20"
+ },
+ {
+  "id": "driver-15",
+  "ourCat": "driver",
+  "theirCat": "vehicle_documents",
+  "topic": "القدرات اللازمة للسياقة",
+  "rule": "السائق خاصو قدرات حركية وذهنية وحسية باش يسوق بأمان",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "driver-16",
+  "ourCat": "driver",
+  "theirCat": "driver",
+  "topic": "وضعية اليدين على المقود",
+  "rule": "اليدين متوازنين على جوج جناب المقود كيعطيو تحكم أحسن",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "driver-17",
+  "ourCat": "driver",
+  "theirCat": "road_safety",
+  "topic": "أزرار المقود",
+  "rule": "الأزرار فالمقود كيخليو نتحكم بلا ما نحيد يدي، أكثر أمانا",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v72-02"
+  ]
+ },
+ {
+  "id": "infractions-01",
+  "ourCat": "infractions",
+  "theirCat": "driver",
+  "topic": "الدورة التكوينية اختيارية",
+  "rule": "الدورة التكوينية فالسلامة الطرقية ماشي إجبارية بصفة عامة، السائق هو اللي كيختارها",
+  "weight": 5,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v78-06"
+  ]
+ },
+ {
+  "id": "infractions-02",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "تجاوز السرعة بحوالي 20 حتى 30",
+  "rule": "تجاوز السرعة بـ20 حتى أقل من 30: درجة ثانية، 500 حتى 1000 درهم ونقطتين (تحقق)",
+  "weight": 4,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v79-02"
+  ]
+ },
+ {
+  "id": "infractions-03",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "أجل أداء الغرامة",
+  "rule": "الغرامة تقدر تتخلص فالحين ولا فأجل 30 يوم، والتأخير كيزيد فالمبلغ",
+  "weight": 4,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v76-12"
+  ]
+ },
+ {
+  "id": "infractions-04",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "نصف الدورة والرجوع للور فالطريق السيار",
+  "rule": "نصف دورة ولا الرجوع للور فالطريق السيار جنحة وكتنقص 3 نقط (تحقق)",
+  "weight": 4,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-05",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "أقصى خصم فجنحة",
+  "rule": "أكبر خصم فجنحة وحدة (ولا مخالفات مع جنحة) هو 14 نقطة (تحقق)",
+  "weight": 4,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v80-01",
+   "v66-03"
+  ]
+ },
+ {
+  "id": "infractions-06",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "عقوبة الكحول",
+  "rule": "الكحول (0.10 ملغ/ل فالنفس وطالع): جنحة، 5000 حتى 10000 درهم، 6 نقط وتوقيف/حبس",
+  "weight": 4,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v72-13",
+   "v82-13"
+  ]
+ },
+ {
+  "id": "infractions-07",
+  "ourCat": "infractions",
+  "theirCat": "road_safety",
+  "topic": "الهاتف أثناء السياقة",
+  "rule": "الهاتف فاليد: مخالفة درجة ثانية ونقطة وحدة، وكيزيد خطر الحادثة",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v80-17",
+   "v80-18"
+  ]
+ },
+ {
+  "id": "infractions-08",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "تجاوز السرعة بـ30 حتى 49",
+  "rule": "تجاوز السرعة بين 30 وأقل من 50 = درجة أولى و4 نقط",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v74-13"
+  ]
+ },
+ {
+  "id": "infractions-09",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "حجز الرخصة من محرر المحضر",
+  "rule": "محرر المحضر يقدر يحتفظ بالرخصة، وكترجع ملي نخلص فأجل شهر",
+  "weight": 3,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v70-02",
+   "v78-18"
+  ]
+ },
+ {
+  "id": "infractions-10",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "عدم تقديم المساعدة",
+  "rule": "ترك شخص فخطر بلا مساعدة جنحة",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-11",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "الرخصة المزورة",
+  "rule": "السياقة برخصة مزورة: حبس حتى 3 سنين ومنع من الامتحان (سنتين حسب المدخل)",
+  "weight": 3,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v78-10",
+   "v81-01"
+  ]
+ },
+ {
+  "id": "infractions-12",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "أقصى خصم فعدة مخالفات",
+  "rule": "عدة مخالفات فمرة وحدة: أقصى خصم 8 نقط",
+  "weight": 3,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v70-10"
+  ]
+ },
+ {
+  "id": "infractions-13",
+  "ourCat": "infractions",
+  "theirCat": "driver",
+  "topic": "الدورة كترجع 4 نقط",
+  "rule": "الدورة كترجع 4 نقط، ولكن ما كتفوتش الرصيد الأقصى فالفترة الاختبارية",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v68-10"
+  ]
+ },
+ {
+  "id": "infractions-14",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "مخالفة علامة قف",
+  "rule": "عدم احترام قف: درجة أولى، 700 حتى 1400 درهم و4 نقط",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v69-14"
+  ]
+ },
+ {
+  "id": "infractions-15",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "ترتيب درجات المخالفات",
+  "rule": "الدرجة الأولى أخطر وأغلى من الثانية، والثانية من الثالثة",
+  "weight": 2,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v69-14"
+  ]
+ },
+ {
+  "id": "infractions-16",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "الفرار بعد حادثة",
+  "rule": "التسبب فحادثة والهروب = جنحة الفرار، 2000 حتى 10000 درهم",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-17",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "السير عكس الاتجاه فالطريق العادية",
+  "rule": "السير فالاتجاه المعاكس فطريق عادية مخالفة من الدرجة الأولى",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-18",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "تغيير الاتجاه رغم المنع",
+  "rule": "الدوران لليمين رغم المنع مخالفة من الدرجة الأولى مع خصم نقط",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-19",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "السياقة برخصة موقوفة",
+  "rule": "السياقة أثناء توقيف الرخصة جنحة",
+  "weight": 2,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-20",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "ترك المركبة فالطريق",
+  "rule": "ترك المركبة فالطريق العمومية: غرامة وحجز، والسائق كيخلص الجر، بلا خصم نقط",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v69-12"
+  ]
+ },
+ {
+  "id": "infractions-21",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "عدم الامتثال لأوامر الشرطي",
+  "rule": "عدم الوقوف ملي الشرطي كيأمر جنحة كتعرض لعقوبة وخصم نقط (تحقق)",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-22",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "السياقة بلا لوحات التسجيل",
+  "rule": "السياقة بلا لوحة تسجيل جنحة: غرامة وحجز المركبة",
+  "weight": 2,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v74-08"
+  ]
+ },
+ {
+  "id": "infractions-23",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "جهاز كشف الرادار",
+  "rule": "استعمال كاشف الرادار جنحة، 5000 حتى 10000 درهم",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-24",
+  "ourCat": "infractions",
+  "theirCat": "driver",
+  "topic": "الدورة كل 3 سنين",
+  "rule": "الحق فالدورة التكوينية مرة كل 3 سنين",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v68-09"
+  ]
+ },
+ {
+  "id": "infractions-25",
+  "ourCat": "infractions",
+  "theirCat": "driver",
+  "topic": "دورة إجبارية بعد القتل غير العمدي",
+  "rule": "الحكم بالقتل الخطأ فحادثة سير كيوجب دورة فالسلامة الطرقية (تحقق)",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v78-06"
+  ]
+ },
+ {
+  "id": "infractions-26",
+  "ourCat": "infractions",
+  "theirCat": "driver",
+  "topic": "استرجاع الرصيد كامل",
+  "rule": "3 سنين بلا مخالفة فيها خصم = الرصيد كيرجع كامل",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v76-01"
+  ]
+ },
+ {
+  "id": "infractions-27",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "الغرامة الجزافية التصالحية",
+  "rule": "أداؤها فأجل شهر كيسقط المتابعة، وإلا الملف كيمشي للمحكمة",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v73-05"
+  ]
+ },
+ {
+  "id": "infractions-28",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "حادثة مميتة مع السكر",
+  "rule": "حادثة مميتة والسائق سكران: حبس وغرامة توصل لـ60000 درهم",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v80-02"
+  ]
+ },
+ {
+  "id": "infractions-29",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "السياقة تحت تأثير الأدوية",
+  "rule": "الأدوية الممنوعة مع السياقة جنحة بحال الكحول، ولكن بنقطتين",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-30",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "السير عكس الاتجاه فالطريق السريعة",
+  "rule": "عكس الاتجاه فالطريق السريعة جنحة، 4 نقط وتوقيف الرخصة (تحقق)",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v83-18",
+   "v73-18"
+  ]
+ },
+ {
+  "id": "infractions-31",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "تخطي الخط المتصل",
+  "rule": "تخطي الخط المتصل مخالفة من الدرجة الأولى",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v69-14"
+  ]
+ },
+ {
+  "id": "infractions-32",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "التجاوز رغم علامة المنع",
+  "rule": "التجاوز فمقطع فيه منع التجاوز مخالفة",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-33",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "عيب ميكانيكي خطير",
+  "rule": "سياقة مركبة فيها عيب ميكانيكي خطير: 4000 حتى 30000 درهم وحبس من شهر لستة (تحقق)",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-34",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "عيب فالفرامل",
+  "rule": "عيب فأجهزة الحصر مخالفة درجة ثالثة بلا خصم نقط (تحقق)",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-35",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "رخصة ماشي باسمك",
+  "rule": "السياقة بلا رخصة باسمك جنحة، 2000 حتى 4000 درهم",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-36",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "رخصة ما كتناسبش الصنف",
+  "rule": "صنف غير مناسب: جنحة، 2000 حتى 4000 درهم ومنع حتى 3 شهور",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v76-02"
+  ]
+ },
+ {
+  "id": "infractions-37",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "رخصة منتهية الصلاحية",
+  "rule": "الرخصة المنتهية: درجة ثانية، 500 حتى 1000 درهم، بلا نقط",
+  "weight": 1,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v65-13"
+  ]
+ },
+ {
+  "id": "infractions-38",
+  "ourCat": "infractions",
+  "theirCat": "vehicle_documents",
+  "topic": "التأخر فتجديد الرخصة",
+  "rule": "عدم احترام أجل تجديد البطاقة ديال الرخصة كيعرض لسحبها",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v65-13"
+  ]
+ },
+ {
+  "id": "infractions-39",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "عدم احترام تقييدات الرخصة",
+  "rule": "عدم احترام القيود (نظارات...): درجة ثانية وتوقيف المركبة، بلا سحب الرخصة",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-40",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "لوحات تسجيل مزورة",
+  "rule": "اللوحات المزورة: حبس 6 شهور حتى 3 سنين، 2000 حتى 5000 درهم، حجز ومصادرة",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v74-08"
+  ]
+ },
+ {
+  "id": "infractions-41",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "الإفراط فالمنبه",
+  "rule": "الإفراط فالمنبه درجة ثالثة، 300 حتى 600 درهم",
+  "weight": 1,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v81-11"
+  ]
+ },
+ {
+  "id": "infractions-42",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "تكرار المخالفة",
+  "rule": "تكرار نفس المخالفة فنفس العام كيضاعف الغرامة",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v80-18"
+  ]
+ },
+ {
+  "id": "infractions-43",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "شهادة فحص تقني مزورة",
+  "rule": "شهادة فحص تقني مزورة = حجز المركبة",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v71-05",
+   "v80-05"
+  ]
+ },
+ {
+  "id": "infractions-44",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "بلا فحص تقني",
+  "rule": "غياب شهادة الفحص التقني: درجة أولى، 700 حتى 1400 درهم و3 نقط",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v73-10"
+  ]
+ },
+ {
+  "id": "infractions-45",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "أسبقية الراجلين (مخالفة)",
+  "rule": "عدم احترام أسبقية الراجلين فالممر مخالفة من الدرجة الثانية",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-46",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "السياقة فمسلك ممنوع",
+  "rule": "السياقة فمسلك ممنوع عادة درجة ثالثة، 300 حتى 600 درهم",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-47",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "نسخة المحضر فالسيارة",
+  "rule": "نسخة المحضر خاصها تبقى فالسيارة",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-48",
+  "ourCat": "infractions",
+  "theirCat": "violations_offenses",
+  "topic": "السياقة ليلا بلا أضواء",
+  "rule": "السياقة بالليل بلا أضواء كتعرض لغرامة بلا حبس",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "infractions-49",
+  "ourCat": "infractions",
+  "theirCat": "road_signs",
+  "topic": "المرايا المشققة",
+  "rule": "المرايا المشققة مخالفة درجة ثالثة، 300 حتى 600 درهم (تحقق)",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-01",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "البلوتوث",
+  "rule": "البلوتوث كيربط الهاتف بنظام السيارة للمكالمات والموسيقى بلا يد (تحقق)",
+  "weight": 7,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v79-18"
+  ]
+ },
+ {
+  "id": "vehicle-02",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "المؤشرات الحمراء",
+  "rule": "المؤشر الأحمر (زيت، فرامل...) = عطب خطير، نوقف فورا (تحقق)",
+  "weight": 5,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v75-04"
+  ]
+ },
+ {
+  "id": "vehicle-03",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "سائل غسل الزجاج",
+  "rule": "سائل خاص لغسل الزجاج (خزان بغطاء أزرق) وخاصو يبقى ديما عامر",
+  "weight": 4,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v81-08"
+  ]
+ },
+ {
+  "id": "vehicle-04",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "مؤشر تآكل العجلة",
+  "rule": "مؤشر التآكل بروز صغير وسط النقوش، والمثلث على جنب العجلة كيبين فين كاين",
+  "weight": 4,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-05",
+  "ourCat": "vehicle",
+  "theirCat": "road_signs",
+  "topic": "العمق الأدنى للنقوش",
+  "rule": "أقل عمق مسموح فنقوش العجلة 1.6 ملم (تحقق)",
+  "weight": 4,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-06",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "مثبت السرعة",
+  "rule": "مثبت السرعة كيصلح للطريق السيار والطرق الطويلة المستوية (كينقص الاستهلاك)، ماشي للمدينة",
+  "weight": 4,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v73-19"
+  ],
+  "conflict": "بعض المداخل كيسميو هاد الجهاز «محدد السرعة»، وسؤالنا v73-19 كيفرق: المحدد للمدينة والمثبت للطريق السيار"
+ },
+ {
+  "id": "vehicle-07",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "الحمولة القصوى وعدد الركاب",
+  "rule": "ما يجوزش نفوت الحمولة القصوى ولا عدد الركاب المكتوب فشهادة التأمين، بلا استثناء",
+  "weight": 4,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v66-15"
+  ]
+ },
+ {
+  "id": "vehicle-08",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "عجلة الإغاثة",
+  "rule": "عجلة الإغاثة الصغيرة محدودة فـ80 كلم/س",
+  "weight": 3,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v76-17"
+  ]
+ },
+ {
+  "id": "vehicle-09",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "ضغط العجلات",
+  "rule": "الضغط الناقص ولا الزايد خطير (انفجار، فقدان التحكم)، خاص نراقبو",
+  "weight": 3,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v74-03",
+   "v77-17"
+  ]
+ },
+ {
+  "id": "vehicle-10",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "مؤشر ضغط العجلات",
+  "rule": "المؤشر الأصفر (رمز العجلة) كيعلم بنقص الضغط",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-11",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "سلاسل الثلج",
+  "rule": "السلاسل كتركب على العجلات المحركة، وكتولي إجبارية بالعلامة",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v83-08",
+   "v73-20"
+  ]
+ },
+ {
+  "id": "vehicle-12",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "زر تدوير الهواء",
+  "rule": "زر تدوير الهواء كيخلي الهواء يدور داخل السيارة بلا ما يدخل الهواء البراني",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-13",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "أزرار الضباب والمكيف",
+  "rule": "كل زر عندو وظيفة: إزالة الضباب من القدام، من الزجاج اللوراني (مستطيل بخطوط التسخين)، والمكيف",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-14",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "ABS وAFU",
+  "rule": "ABS كيمنع بلوكاج العجلات (التحكم فالمسار)، وAFU كيعاون فالفرملة الاستعجالية",
+  "weight": 3,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v78-02"
+  ]
+ },
+ {
+  "id": "vehicle-15",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "مؤشر ABS ومؤشر محدد السرعة",
+  "rule": "مؤشر ABS برتقالي كيعلن عطب، ومؤشر محدد السرعة موجود فلوحة القيادة",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-16",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "الصيانة والاستهلاك",
+  "rule": "قلة الصيانة والزحام كيزيدو الاستهلاك والتلوث",
+  "weight": 3,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v81-19",
+   "v72-08"
+  ]
+ },
+ {
+  "id": "vehicle-17",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "تخفيض استهلاك الوقود",
+  "rule": "تبديل المصفاة، سد النوافذ فالسرعة، Start & Stop والـGPS (أقصر طريق) كينقصو الاستهلاك",
+  "weight": 3,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v83-05",
+   "v75-02"
+  ]
+ },
+ {
+  "id": "vehicle-18",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "المرايا الخارجية إجبارية",
+  "rule": "المرايا الخارجية إجبارية فجميع العربات بمحرك",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-19",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "توزيع الحمولة",
+  "rule": "الحمولة الزايدة ولا الموزعة غلط كتصعب التحكم وكتزيد الخطر",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-20",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "الحمولة فوق السقف",
+  "rule": "الحمولة خاصها تتشد مزيان وما تفوتش مقدمة المركبة، وإلا مخالفة",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v78-19"
+  ]
+ },
+ {
+  "id": "vehicle-21",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "قفل المقود",
+  "rule": "مانع السرقة مركب فعمود القيادة، وكيتقفل غير ملي نطفي بالساروت؛ الانطلاق والمقود مقفول خطير",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v71-03"
+  ]
+ },
+ {
+  "id": "vehicle-22",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "بلاصة الرافعة",
+  "rule": "المثلث على هيكل السيارة كيبين فين نحط الرافعة، وهي نقطة قوية (تحقق)",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-23",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "تبديل العجلة",
+  "rule": "نرخف البولونات شوية قبل ما نرفع السيارة، وما نهبطهاش حتى تتركب العجلة ونشدها مزيان",
+  "weight": 3,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-24",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "التحام العجلات",
+  "rule": "الالتحام كيتبدل حسب الضغط، حالة الطريق ودرجة التآكل",
+  "weight": 2,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v77-17",
+   "v72-01"
+  ]
+ },
+ {
+  "id": "vehicle-25",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "تناسق العجلات ومقاسها",
+  "rule": "العجلات بنفس البنية والمقاس ديال الصانع، والماركة تقدر تختلف",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v74-09"
+  ]
+ },
+ {
+  "id": "vehicle-26",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "تبديل السرعات حسب الدوران",
+  "rule": "نطلع السرعة حوالي 2500 دورة/د ونهبط تحت 1500",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-27",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "ما نغطيش المراية الداخلية",
+  "rule": "ما يجوزش نغطي المراية الوسطانية، كتبين اللي موراي",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-28",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "الفرامل: الصفائح والأقراص",
+  "rule": "الصفائح تقريبا 30000 كلم، والأقراص 80000 كلم",
+  "weight": 2,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-29",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "ممتص الصدمات",
+  "rule": "ممتصات الصدمات حوالي 80000 كلم، والقدام كيطولو مسافة الحصر",
+  "weight": 2,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v71-14"
+  ]
+ },
+ {
+  "id": "vehicle-30",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "عطب الفرامل الرئيسية",
+  "rule": "نهبط السرعات تدريجيا ونرفع فرامل اليد شوية بشوية حتى نوقف",
+  "weight": 2,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-31",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "السوائل قبل السفر",
+  "rule": "قبل سفر طويل نراقب جميع السوائل",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v77-18"
+  ]
+ },
+ {
+  "id": "vehicle-32",
+  "ourCat": "vehicle",
+  "theirCat": "road_safety",
+  "topic": "تعديل مركبة ذوي الاحتياجات",
+  "rule": "الأشخاص فوضعية إعاقة يقدرو يعدلو المركبة حسب حالتهم",
+  "weight": 2,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v65-08"
+  ]
+ },
+ {
+  "id": "vehicle-33",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "العجلة الاحتياطية إجبارية",
+  "rule": "كل مركبة خاصها عجلة احتياطية",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-34",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "ضغط العجلات فالطريق السيار",
+  "rule": "فالطريق السيار الضغط كيكون شوية فوق العادي حسب الحمولة وكتاب السيارة",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-35",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "مراقبة العجلات",
+  "rule": "خاص نراقب حالة العجلات ديما",
+  "weight": 1,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v77-17"
+  ]
+ },
+ {
+  "id": "vehicle-36",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "عمر العجلة",
+  "rule": "العجلة كتتبدل تقريبا بعد 30000 كلم ولا 5 سنين",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-37",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "مؤشر البطارية والزيت",
+  "rule": "التعرف على مؤشر عطب البطارية ومؤشر نقص الزيت",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-38",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "جهاز ملصق فالزجاج",
+  "rule": "جهاز ملصق فالزجاج الأمامي كيعيق الرؤية إلا كان فبلاصة ماشي مناسبة",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-39",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "اختلال قوة الفرامل",
+  "rule": "اختلال الفرامل بين الجهتين كيخلي السيارة ما ثابتاش فالفرملة",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v65-10"
+  ]
+ },
+ {
+  "id": "vehicle-40",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "فرامل اليد",
+  "rule": "فرامل اليد كتشد العجلات اللورانيين",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-41",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "نظام الحفاظ على المسار",
+  "rule": "نظام الحفاظ على المسار مساعدة، كيخدم غير فظروف معينة",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-42",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "حمولة صلبة كتتحرك",
+  "rule": "حمولة صلبة ما مشدوداش كتتحرك ممنوعة",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-43",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "قياس زيت المحرك",
+  "rule": "نقيس الزيت والمحرك بارد والسيارة فبلاصة مستوية",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-44",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "عصا قياس الزيت",
+  "rule": "مقياس الزيت هو العصا الصفراء، ماشي غطاء التعبئة ولا خزان الزجاج",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-45",
+  "ourCat": "vehicle",
+  "theirCat": "road_signs",
+  "topic": "خزان سائل التبريد",
+  "rule": "خزان التبريد عليه رمز محرار بموجات، وممنوع نحلو والمحرك سخون",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v82-10"
+  ]
+ },
+ {
+  "id": "vehicle-46",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "لون فوهة الوقود",
+  "rule": "الفوهة البرتقالية = الديزل",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v82-20"
+  ]
+ },
+ {
+  "id": "vehicle-47",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "السيارة الأوتوماتيكية",
+  "rule": "السيارة الأوتوماتيكية ماشي مخصوصة للمعاقين",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v65-08"
+  ]
+ },
+ {
+  "id": "vehicle-48",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "تشغيل الأوتوماتيك",
+  "rule": "فالأوتوماتيك كندوس على الفرامل قبل ما نشعل المحرك",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-49",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "كتاب السيارة",
+  "rule": "كتاب التعليمات فيه ضغط العجلات وطريقة تبديل العجلة",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-50",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "زر إضاءة العدادات",
+  "rule": "الزر كيزيد وينقص ضو العدادات فلوحة القيادة",
+  "weight": 1,
+  "visual": true,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "vehicle-51",
+  "ourCat": "vehicle",
+  "theirCat": "vehicle_documents",
+  "topic": "معدات السلامة",
+  "rule": "السترة العاكسة، مثلث العطب والمصابيح الاحتياطية",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "admin-01",
+  "ourCat": "admin",
+  "theirCat": "priorities",
+  "topic": "المقطورة بصنف ب",
+  "rule": "صنف ب كيجر مقطورة حتى 750 كلغ؛ المقطورة فوق 750 كلغ خاصها تسجيل خاص (تحقق)",
+  "weight": 7,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v72-11"
+  ]
+ },
+ {
+  "id": "admin-02",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "محتوى الفحص التقني",
+  "rule": "الفحص التقني كيشمل 10 وظائف و77 نقطة مراقبة، فالداخل والبراني",
+  "weight": 6,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "admin-03",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "رموز القيود فالرخصة",
+  "rule": "القيود الطبية كتكتب بأكواد كيحددها الطبيب: 01 = النظارات، 01.02 = العدسات اللاصقة، 02.02 = جهاز السمع (تحقق)",
+  "weight": 5,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v79-03",
+   "v80-15"
+  ],
+  "conflict": "المداخل كيقولو العدسات = 01.02 و02.02 = جهاز السمع، وسؤالنا v80-15 كيقول الرمز 02 = العدسات"
+ },
+ {
+  "id": "admin-04",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "الوثائق الإجبارية",
+  "rule": "خاص معايا: الرخصة، البطاقة الرمادية، التأمين، الضريبة ومحضر الفحص التقني",
+  "weight": 5,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v69-10",
+   "v81-06"
+  ]
+ },
+ {
+  "id": "admin-05",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "نفاد النقط وإلغاء الرخصة",
+  "rule": "ملي كيسالي الرصيد كتتلغى الرخصة، وما نعاودش الامتحان حتى يدوزو 6 شهور",
+  "weight": 4,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v67-13",
+   "v72-12"
+  ]
+ },
+ {
+  "id": "admin-06",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "الدراجة بثلاث عجلات وصنف ب",
+  "rule": "الدراجة بثلاث عجلات بمحرك (تريبورتور) كتسوق بصنف ب (تحقق)",
+  "weight": 4,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v80-20"
+  ]
+ },
+ {
+  "id": "admin-07",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "التأمين: المسؤولية المدنية والشامل",
+  "rule": "التأمين الإجباري (المسؤولية المدنية) كيعوض الغير والضحايا فقط، والشامل كيغطي حتى السائق والسيارة",
+  "weight": 4,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v70-11"
+  ]
+ },
+ {
+  "id": "admin-08",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "رصيد النقط: 20 ثم 30",
+  "rule": "الرخصة الأولى كتبدا بـ20 نقطة، ومن بعد سنتين الفترة الاختبارية كتولي 30",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v77-06",
+   "v72-10"
+  ]
+ },
+ {
+  "id": "admin-09",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "صنف ب والدراجة النارية",
+  "rule": "صنف ب ما كيسمحش بالدراجة النارية الثقيلة، خاص صنف أ",
+  "weight": 3,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v83-10",
+   "v68-18"
+  ]
+ },
+ {
+  "id": "admin-10",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "عدد الركاب بصنف ب",
+  "rule": "صنف ب كيسمح بـ8 ركاب على الأكثر، إلا المقاعد والتأمين كيسمحو",
+  "weight": 3,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v66-15"
+  ]
+ },
+ {
+  "id": "admin-11",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "دور المعاينة الودية",
+  "rule": "المعاينة الودية للحوادث اللي فيها غير أضرار مادية، وكتمشي لشركة التأمين ماشي للشرطة",
+  "weight": 3,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "admin-12",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "ضياع ثلثي النقط فالفترة الاختبارية",
+  "rule": "ضياع ثلثي النقط ولا كثر فالفترة الاختبارية كيوجب دورة تكوينية",
+  "weight": 2,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v73-13"
+  ]
+ },
+ {
+  "id": "admin-13",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "ضياع 4 نقط فالفترة الاختبارية",
+  "rule": "ضياع 4 نقط فالفترة الاختبارية ما كيوجبش الدورة",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v73-13"
+  ]
+ },
+ {
+  "id": "admin-14",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "رخصة جديدة = فترة اختبارية جديدة",
+  "rule": "الرخصة اللي كناخدها بعد الإلغاء كتعاود فترة اختبارية جديدة ديال سنتين",
+  "weight": 2,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "admin-15",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "الخصم على جميع الأصناف",
+  "rule": "النقط اللي كتنقص كتنقص من جميع أصناف الرخص اللي عند السائق",
+  "weight": 2,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "admin-16",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "صنف أ للدراجات",
+  "rule": "رخصة الدراجة النارية صنف أ كتقدر تاخدها من 16 عام",
+  "weight": 2,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "admin-17",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "الوزن الأقصى لصنف ب",
+  "rule": "صنف ب: الوزن الإجمالي المرخص ما كيفوتش 3500 كلغ",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v73-02"
+  ]
+ },
+ {
+  "id": "admin-18",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "أجل إصلاح العيوب",
+  "rule": "إلا بان عيب فالفحص التقني عندي شهر نصلح وندير الفحص التكميلي",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v68-03"
+  ]
+ },
+ {
+  "id": "admin-19",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "الفحص الإرادي",
+  "rule": "إلا شكيت فحالة السيارة ما نتسناش الفحص الدوري، ندير فحص إرادي",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v74-04"
+  ]
+ },
+ {
+  "id": "admin-20",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "السيارات الكهربائية والهجينة",
+  "rule": "الكهربائية والهجينة معفية من الضريبة السنوية",
+  "weight": 2,
+  "visual": false,
+  "covered": "partly",
+  "ours": [
+   "v69-11"
+  ]
+ },
+ {
+  "id": "admin-21",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "المعاينة الودية: الأجل والتوقيع",
+  "rule": "المعاينة الودية كتسلم للتأمين فأجل 5 أيام، والتوقيع آخر خطوة وما كتتبدلش من بعدو",
+  "weight": 2,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v79-08"
+  ]
+ },
+ {
+  "id": "admin-22",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "السن وفترة الاختبار",
+  "rule": "السن الأدنى لصنف ب 18 عام، مع فترة اختبارية ديال سنتين",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v65-19",
+   "v68-08"
+  ]
+ },
+ {
+  "id": "admin-23",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "تجديد الرخصة كل 10 سنين",
+  "rule": "الرخصة صالحة 10 سنين وكتجدد مع فحص طبي",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v67-16"
+  ]
+ },
+ {
+  "id": "admin-24",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "الفحص الطبي فوق 65 عام",
+  "rule": "السائق اللي فاتو 65 عام كيدير فحص طبي كل عامين (تحقق)",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "admin-25",
+  "ourCat": "admin",
+  "theirCat": "violations_offenses",
+  "topic": "السحب بسبب العجز الطبي",
+  "rule": "الإدارة تقدر تسحب الرخصة إلا ثبت العجز بفحص طبي",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "admin-26",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "رخصة مناسبة وصالحة",
+  "rule": "باش نسوق خاص رخصة كتناسب صنف المركبة وتكون صالحة",
+  "weight": 1,
+  "visual": true,
+  "covered": "yes",
+  "ours": [
+   "v71-12"
+  ]
+ },
+ {
+  "id": "admin-27",
+  "ourCat": "admin",
+  "theirCat": "driver",
+  "topic": "غرامة التأخر فالضريبة",
+  "rule": "التأخر فخلاص الضريبة: 15% زيادة فالشهر الأول و0.5% على كل شهر (تحقق)",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "admin-28",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "الفحص التقني كل عام بعد 5 سنين",
+  "rule": "من بعد 5 سنين من عمر السيارة الفحص التقني كيولي كل عام",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v78-17",
+   "v65-02"
+  ]
+ },
+ {
+  "id": "admin-29",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "الفحص التقني عند تغيير الملكية",
+  "rule": "الفحص الخاص بتغيير الملكية كيدار قبل نقل الملكية",
+  "weight": 1,
+  "visual": true,
+  "covered": "partly",
+  "ours": [
+   "v81-12"
+  ]
+ },
+ {
+  "id": "admin-30",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "ضريبة المحور",
+  "rule": "ضريبة المحور كيخلصها غير اللي وزنها 3000 كلغ وطالع",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v69-13"
+  ]
+ },
+ {
+  "id": "admin-31",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "صلاحية البطاقة الرمادية",
+  "rule": "شهادة التسجيل صالحة 10 سنين",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v81-12"
+  ]
+ },
+ {
+  "id": "admin-32",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "الحجز بلا بطاقة رمادية",
+  "rule": "السيارة بلا شهادة التسجيل كتمشي للمحجز",
+  "weight": 1,
+  "visual": false,
+  "covered": "yes",
+  "ours": [
+   "v73-11"
+  ]
+ },
+ {
+  "id": "admin-33",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "معلومة غالطة فالمعاينة",
+  "rule": "معلومة غالطة فالمعاينة الودية تقدر تبدل المسؤولية والتعويض",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ },
+ {
+  "id": "admin-34",
+  "ourCat": "admin",
+  "theirCat": "vehicle_documents",
+  "topic": "نموذج المعاينة موحد",
+  "rule": "ورقة المعاينة الودية بنموذج موحد واخا تتبدل اللغة",
+  "weight": 1,
+  "visual": false,
+  "covered": "no",
+  "ours": []
+ }
+]

@@ -9,8 +9,11 @@
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 import path from 'node:path';
+import { addOriginals } from '../original/add-to-bank.mjs';
 
 const APP = path.resolve('../../app');
+// Without the pictures (out/storyboards is not in git) repeats cannot be recognised and hundreds would come back.
+if (!fs.existsSync('out/storyboards')) { console.error('out/storyboards is missing: run the download step first (see app/README.md). To only add our own questions: node ../original/add-to-bank.mjs'); process.exit(1); }
 const CHECK = process.argv.includes('--check');
 const SIZE = 40;
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -62,7 +65,7 @@ for (const v of read('out/videos.json').reverse()) { // oldest first
 
 /* ---- pictures ---- */
 const old = fs.existsSync(`${APP}/data/series.json`) ? read(`${APP}/data/series.json`) : { questions: [], series: [] };
-const oldIds = new Set(old.questions.map((q) => q.id));
+const oldIds = new Set(old.questions.map((q) => q.id).filter((id) => !id.startsWith('o-'))); // o-… = our own questions, added at the end
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage();
 const byVid = Map.groupBy(all, (x) => x.vid);
@@ -279,8 +282,8 @@ const questions = kept.map(({ q, id, i, key, jpg }) => {
     answers: q.answers.map((text, k) => ({ n: k + 1, text })), correct: [...q.correct].sort(), explanation: q.explanation, topic: q.topic,
   };
 });
-const data = { version: 2, passMark: 32, examSize: SIZE, categories: CATEGORIES.map(([id, title, fr]) => ({ id, title, fr })), videos: vids, questions, series, signSeries };
+const data = addOriginals({ version: 2, passMark: 32, examSize: SIZE, categories: CATEGORIES.map(([id, title, fr]) => ({ id, title, fr })), videos: vids, questions, series, signSeries });
 fs.writeFileSync(`${APP}/data/series.json`, JSON.stringify(data, null, 1));
 fs.writeFileSync(`${APP}/data/series.js`, '// AUTO-GENERATED from series.json by tools/youtube/build-series.mjs - do not edit by hand\n'
   + `window.PERMIS_DATA = ${JSON.stringify(data)};\n`);
-console.log(`${questions.length} questions, ${series.length} series, ${signSeries.length} sign series written`);
+console.log(`${data.questions.length} questions, ${data.series.length} series, ${signSeries.length} sign series written`);
